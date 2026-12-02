@@ -42,6 +42,10 @@ sentence/test that kills each (G4) · 5–8 families, ≤ 10 requirements (G5) �
 
 ## 4. Clear upstream
 
+First search **public forks and descendant projects** for an implementation of the idea (this killed goja `using`
+and wazero multi-memory). Then measure collapse with a disposable shortcut (PLAYBOOK step 2).
+
+
 `gh search prs/issues --repo <o>/<r> "<synonyms>" --state all`, read bodies and reviews, Discussions, closed/unmerged
 PRs (a closed PR that implements it rules it out), maintainer rulings, things removed on purpose. Record links + quotes.
 

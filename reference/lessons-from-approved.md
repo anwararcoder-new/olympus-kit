@@ -107,3 +107,4 @@ Read the originals when a rule here is not enough. Each bullet says where it bit
 - 2026-11-30: Accepted solutions DID touch pre-existing tests in a few cases (prql/fe snapshot regeneration, ferret compile
   fixes, ladybug's contract-changed copy.test kept out of base). Rule refined in RULES.md: only mechanical maintenance,
   never a file `base` runs.
+- 2026-12-01: Search public forks and descendant projects for an implementation of the idea before anything else (killed goja `using` and wazero multi-memory). Measure collapse with a disposable shortcut before calling an idea LONG.

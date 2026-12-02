@@ -5,7 +5,7 @@ description: Drive the full Olympus pipeline end to end - suggest an eligible re
 
 # Olympus orchestrator
 
-Load `CLAUDE.md`, `RULES.md`, `reference/long-horizon-256k.md` first. Then run the stages in order, each with its skill.
+Load `CLAUDE.md`, `PLAYBOOK.md`, `RULES.md`, `reference/long-horizon-256k.md` first. `PLAYBOOK.md` is authoritative for step order and gates; the phases below summarize it. Then run the stages in order, each with its skill.
 Keep one task list item per stage. Stop at every point that spends site tokens and ask the user.
 
 ## Phase A — Repo and idea (Stage 00, skill `olympus-repo-scout`)

@@ -17,6 +17,9 @@ Open the folder in Claude Code (`claude` in this directory). `CLAUDE.md` loads a
 
 ## Use
 
+Follow `PLAYBOOK.md`: 12 steps from repo suggestion to submit, each with the prompt to paste and a gate.
+
+
 | You want | Say / run |
 |---|---|
 | A repo suggestion | `/olympus-scout suggest repos` (or "suggest a repo for Olympus") |
@@ -31,6 +34,7 @@ Open the folder in Claude Code (`claude` in this directory). `CLAUDE.md` loads a
 
 ```
 CLAUDE.md                 operating instructions (entry point)
+PLAYBOOK.md               12 steps with prompts and gates, from repo suggestion to submit
 RULES.md                  the bar and every hard number, one page
 stages/00..06             the seven stage procedures, updated for the Nov 2026 platform
 skills/                   olympus-* skills (one per stage + orchestrator + run reader) and humanizer (MIT, blader/humanizer)

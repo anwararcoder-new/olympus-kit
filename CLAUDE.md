@@ -5,6 +5,8 @@ accepted on the first full pass: original, fair, hard, long-horizon (every Orion
 ≤ 10 requirements, a natural human description, strong fair tests, a maintainer-quality reference solution, and a clean
 offline Docker environment.
 
+**`PLAYBOOK.md` is the step-by-step procedure (12 steps, each with a GATE). Always tell the user which step they are on and whether its gate is green before moving on.**
+
 Read in this order at the start of a session (cheap, do it every time):
 0. `workspace/repos/SHORTLIST-*.md` (latest) when the task is choosing a repo; `reference/approved/anatomy.md` before Stage 01.
 1. `RULES.md` — numbers and hard gates (single source of truth).
