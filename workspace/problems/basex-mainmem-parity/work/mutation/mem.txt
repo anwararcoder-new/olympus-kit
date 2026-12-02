@@ -1,0 +1,539 @@
+CREATE DB Sandbox <root/> -> ok
+db:delete('Sandbox', 'd/e/f') -> 
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> 
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> 
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+RENAME a d/b -> ok
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> 
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> 
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+db:put('Sandbox', <x>{3}</x>, 'e') -> 
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> 
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> 
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+db:put-binary('Sandbox', xs:hexBinary('05'), 'd/e/f') -> 
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+d/e/f binary application/octet-stream 1
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> d/e/f=BQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> 
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+BINARY PUT TO b /tmp/Sandbox-36062/input-ef072f/a.bin -> ok
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+b binary application/octet-stream 10
+d/e/f binary application/octet-stream 1
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> b=AQIDIGJpbmFyeQ==
+d/e/f=BQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> 
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+DELETE v1 -> ok
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+b binary application/octet-stream 10
+d/e/f binary application/octet-stream 1
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> b=AQIDIGJpbmFyeQ==
+d/e/f=BQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> 
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+db:put-value('Sandbox', 70, 'w/v') -> 
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+b binary application/octet-stream 10
+d/e/f binary application/octet-stream 1
+w/v value application/octet-stream
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> b=AQIDIGJpbmFyeQ==
+d/e/f=BQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> w/v=70
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+RENAME b a -> ok
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+a binary application/octet-stream 10
+d/e/f binary application/octet-stream 1
+w/v value application/octet-stream
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> a=AQIDIGJpbmFyeQ==
+d/e/f=BQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> w/v=70
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+BINARY PUT TO d/a /tmp/Sandbox-36062/input-ef072f/a.bin -> ok
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+a binary application/octet-stream 10
+d/a binary application/octet-stream 10
+d/e/f binary application/octet-stream 1
+w/v value application/octet-stream
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> a=AQIDIGJpbmFyeQ==
+d/a=AQIDIGJpbmFyeQ==
+d/e/f=BQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> w/v=70
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+RENAME b e -> ok
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+a binary application/octet-stream 10
+d/a binary application/octet-stream 10
+d/e/f binary application/octet-stream 1
+w/v value application/octet-stream
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> a=AQIDIGJpbmFyeQ==
+d/a=AQIDIGJpbmFyeQ==
+d/e/f=BQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> w/v=70
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+db:put-binary('Sandbox', xs:hexBinary('00'), 'd/b') -> 
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+a binary application/octet-stream 10
+d/a binary application/octet-stream 10
+d/b binary application/octet-stream 1
+d/e/f binary application/octet-stream 1
+w/v value application/octet-stream
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> a=AQIDIGJpbmFyeQ==
+d/a=AQIDIGJpbmFyeQ==
+d/b=AA==
+d/e/f=BQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> w/v=70
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+BINARY PUT TO c /tmp/Sandbox-36062/input-ef072f/a.bin -> ok
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+a binary application/octet-stream 10
+c binary application/octet-stream 10
+d/a binary application/octet-stream 10
+d/b binary application/octet-stream 1
+d/e/f binary application/octet-stream 1
+w/v value application/octet-stream
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> a=AQIDIGJpbmFyeQ==
+c=AQIDIGJpbmFyeQ==
+d/a=AQIDIGJpbmFyeQ==
+d/b=AA==
+d/e/f=BQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> w/v=70
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+DELETE w/v -> ok
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+a binary application/octet-stream 10
+c binary application/octet-stream 10
+d/a binary application/octet-stream 10
+d/b binary application/octet-stream 1
+d/e/f binary application/octet-stream 1
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> a=AQIDIGJpbmFyeQ==
+c=AQIDIGJpbmFyeQ==
+d/a=AQIDIGJpbmFyeQ==
+d/b=AA==
+d/e/f=BQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> 
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+DELETE w -> ok
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+a binary application/octet-stream 10
+c binary application/octet-stream 10
+d/a binary application/octet-stream 10
+d/b binary application/octet-stream 1
+d/e/f binary application/octet-stream 1
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> a=AQIDIGJpbmFyeQ==
+c=AQIDIGJpbmFyeQ==
+d/a=AQIDIGJpbmFyeQ==
+d/b=AA==
+d/e/f=BQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> 
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+db:put-value('Sandbox', 51, 'w/v') -> 
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+a binary application/octet-stream 10
+c binary application/octet-stream 10
+d/a binary application/octet-stream 10
+d/b binary application/octet-stream 1
+d/e/f binary application/octet-stream 1
+w/v value application/octet-stream
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> a=AQIDIGJpbmFyeQ==
+c=AQIDIGJpbmFyeQ==
+d/a=AQIDIGJpbmFyeQ==
+d/b=AA==
+d/e/f=BQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> w/v=51
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+db:delete('Sandbox', 'b') -> 
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+a binary application/octet-stream 10
+c binary application/octet-stream 10
+d/a binary application/octet-stream 10
+d/b binary application/octet-stream 1
+d/e/f binary application/octet-stream 1
+w/v value application/octet-stream
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> a=AQIDIGJpbmFyeQ==
+c=AQIDIGJpbmFyeQ==
+d/a=AQIDIGJpbmFyeQ==
+d/b=AA==
+d/e/f=BQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> w/v=51
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+DELETE w/v -> ok
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+a binary application/octet-stream 10
+c binary application/octet-stream 10
+d/a binary application/octet-stream 10
+d/b binary application/octet-stream 1
+d/e/f binary application/octet-stream 1
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> a=AQIDIGJpbmFyeQ==
+c=AQIDIGJpbmFyeQ==
+d/a=AQIDIGJpbmFyeQ==
+d/b=AA==
+d/e/f=BQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> 
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+DELETE b -> ok
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+a binary application/octet-stream 10
+c binary application/octet-stream 10
+d/a binary application/octet-stream 10
+d/b binary application/octet-stream 1
+d/e/f binary application/octet-stream 1
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> a=AQIDIGJpbmFyeQ==
+c=AQIDIGJpbmFyeQ==
+d/a=AQIDIGJpbmFyeQ==
+d/b=AA==
+d/e/f=BQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> 
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+db:add('Sandbox', xs:hexBinary('0A'), 'd/b') -> error db:conflict
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+a binary application/octet-stream 10
+c binary application/octet-stream 10
+d/a binary application/octet-stream 10
+d/b binary application/octet-stream 1
+d/e/f binary application/octet-stream 1
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> a=AQIDIGJpbmFyeQ==
+c=AQIDIGJpbmFyeQ==
+d/a=AQIDIGJpbmFyeQ==
+d/b=AA==
+d/e/f=BQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> 
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+db:delete('Sandbox', 'd') -> 
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+a binary application/octet-stream 10
+c binary application/octet-stream 10
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> a=AQIDIGJpbmFyeQ==
+c=AQIDIGJpbmFyeQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> 
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+db:put-value('Sandbox', 39, 'w') -> 
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+a binary application/octet-stream 10
+c binary application/octet-stream 10
+w value application/octet-stream
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> a=AQIDIGJpbmFyeQ==
+c=AQIDIGJpbmFyeQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> w=39
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+db:rename('Sandbox', 'd/a', 'e') -> 
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+a binary application/octet-stream 10
+c binary application/octet-stream 10
+w value application/octet-stream
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> a=AQIDIGJpbmFyeQ==
+c=AQIDIGJpbmFyeQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> w=39
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+db:put('Sandbox', <x>{6}</x>, 'd') -> 
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+d xml application/xml 3
+a binary application/octet-stream 10
+c binary application/octet-stream 10
+w value application/octet-stream
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> a=AQIDIGJpbmFyeQ==
+c=AQIDIGJpbmFyeQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> w=39
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+d=<x>6</x>
+RENAME a c -> failed
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+d xml application/xml 3
+a binary application/octet-stream 10
+c binary application/octet-stream 10
+w value application/octet-stream
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> a=AQIDIGJpbmFyeQ==
+c=AQIDIGJpbmFyeQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> w=39
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+d=<x>6</x>
+db:rename('Sandbox', 'b', 'e') -> 
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+d xml application/xml 3
+a binary application/octet-stream 10
+c binary application/octet-stream 10
+w value application/octet-stream
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> a=AQIDIGJpbmFyeQ==
+c=AQIDIGJpbmFyeQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> w=39
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+d=<x>6</x>
+db:rename('Sandbox', 'd/b', 'd') -> 
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+d xml application/xml 3
+a binary application/octet-stream 10
+c binary application/octet-stream 10
+w value application/octet-stream
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> a=AQIDIGJpbmFyeQ==
+c=AQIDIGJpbmFyeQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> w=39
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+d=<x>6</x>
+db:rename('Sandbox', 'b', 'd/e/f') -> 
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+d xml application/xml 3
+a binary application/octet-stream 10
+c binary application/octet-stream 10
+w value application/octet-stream
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> a=AQIDIGJpbmFyeQ==
+c=AQIDIGJpbmFyeQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> w=39
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+d=<x>6</x>
+RENAME a e -> ok
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+d xml application/xml 3
+c binary application/octet-stream 10
+e binary application/octet-stream 10
+w value application/octet-stream
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> c=AQIDIGJpbmFyeQ==
+e=AQIDIGJpbmFyeQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> w=39
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+d=<x>6</x>
+db:delete('Sandbox', 'b') -> 
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+d xml application/xml 3
+c binary application/octet-stream 10
+e binary application/octet-stream 10
+w value application/octet-stream
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> c=AQIDIGJpbmFyeQ==
+e=AQIDIGJpbmFyeQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> w=39
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+d=<x>6</x>
+RENAME d d -> ok
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+d xml application/xml 3
+c binary application/octet-stream 10
+e binary application/octet-stream 10
+w value application/octet-stream
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> c=AQIDIGJpbmFyeQ==
+e=AQIDIGJpbmFyeQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> w=39
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+d=<x>6</x>
+db:put-value('Sandbox', 16, 'w') -> 
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+d xml application/xml 3
+c binary application/octet-stream 10
+e binary application/octet-stream 10
+w value application/octet-stream
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> c=AQIDIGJpbmFyeQ==
+e=AQIDIGJpbmFyeQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> w=16
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+d=<x>6</x>
+DELETE v1 -> ok
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+d xml application/xml 3
+c binary application/octet-stream 10
+e binary application/octet-stream 10
+w value application/octet-stream
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> c=AQIDIGJpbmFyeQ==
+e=AQIDIGJpbmFyeQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> w=16
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+d=<x>6</x>
+db:add('Sandbox', xs:hexBinary('0A'), 'a') -> 
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+e xml application/xml 3
+d xml application/xml 3
+a binary application/octet-stream 1
+c binary application/octet-stream 10
+e binary application/octet-stream 10
+w value application/octet-stream
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> a=Cg==
+c=AQIDIGJpbmFyeQ==
+e=AQIDIGJpbmFyeQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> w=16
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+e=<x>3</x>
+d=<x>6</x>
+db:rename('Sandbox', 'e', 'd/b') -> 
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+d/b xml application/xml 3
+d xml application/xml 3
+a binary application/octet-stream 1
+c binary application/octet-stream 10
+d/b binary application/octet-stream 10
+w value application/octet-stream
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> a=Cg==
+c=AQIDIGJpbmFyeQ==
+d/b=AQIDIGJpbmFyeQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> w=16
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+d/b=<x>3</x>
+d=<x>6</x>
+db:put('Sandbox', <x>{1}</x>, 'e') -> 
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+d/b xml application/xml 3
+d xml application/xml 3
+e xml application/xml 3
+a binary application/octet-stream 1
+c binary application/octet-stream 10
+d/b binary application/octet-stream 10
+w value application/octet-stream
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> a=Cg==
+c=AQIDIGJpbmFyeQ==
+d/b=AQIDIGJpbmFyeQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> w=16
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+d/b=<x>3</x>
+d=<x>6</x>
+e=<x>1</x>
+BINARY PUT TO a /tmp/Sandbox-36062/input-ef072f/a.bin -> ok
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+d/b xml application/xml 3
+d xml application/xml 3
+e xml application/xml 3
+a binary application/octet-stream 10
+c binary application/octet-stream 10
+d/b binary application/octet-stream 10
+w value application/octet-stream
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> a=AQIDIGJpbmFyeQ==
+c=AQIDIGJpbmFyeQ==
+d/b=AQIDIGJpbmFyeQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> w=16
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+d/b=<x>3</x>
+d=<x>6</x>
+e=<x>1</x>
+db:put-value('Sandbox', 8, 'v2') -> 
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+d/b xml application/xml 3
+d xml application/xml 3
+e xml application/xml 3
+a binary application/octet-stream 10
+c binary application/octet-stream 10
+d/b binary application/octet-stream 10
+v2 value application/octet-stream
+w value application/octet-stream
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> a=AQIDIGJpbmFyeQ==
+c=AQIDIGJpbmFyeQ==
+d/b=AQIDIGJpbmFyeQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> v2=8
+w=16
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+d/b=<x>3</x>
+d=<x>6</x>
+e=<x>1</x>
+BINARY PUT TO a /tmp/Sandbox-36062/input-ef072f/a.bin -> ok
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+d/b xml application/xml 3
+d xml application/xml 3
+e xml application/xml 3
+a binary application/octet-stream 10
+c binary application/octet-stream 10
+d/b binary application/octet-stream 10
+v2 value application/octet-stream
+w value application/octet-stream
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> a=AQIDIGJpbmFyeQ==
+c=AQIDIGJpbmFyeQ==
+d/b=AQIDIGJpbmFyeQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> v2=8
+w=16
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+d/b=<x>3</x>
+d=<x>6</x>
+e=<x>1</x>
+db:delete('Sandbox', 'c') -> 
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+d/b xml application/xml 3
+d xml application/xml 3
+e xml application/xml 3
+a binary application/octet-stream 10
+d/b binary application/octet-stream 10
+v2 value application/octet-stream
+w value application/octet-stream
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> a=AQIDIGJpbmFyeQ==
+d/b=AQIDIGJpbmFyeQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> v2=8
+w=16
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+d/b=<x>3</x>
+d=<x>6</x>
+e=<x>1</x>
+db:rename('Sandbox', 'b', 'd/a') -> 
+db:list-details('Sandbox') ! string-join((string(), @type, @content-type, @size[../@type != 'value']), ' ') -> Sandbox.xml xml application/xml 2
+d/b xml application/xml 3
+d xml application/xml 3
+e xml application/xml 3
+a binary application/octet-stream 10
+d/b binary application/octet-stream 10
+v2 value application/octet-stream
+w value application/octet-stream
+let $m := db:get-binary('Sandbox') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> a=AQIDIGJpbmFyeQ==
+d/b=AQIDIGJpbmFyeQ==
+let $m := db:get-value('Sandbox') return sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' })) -> v2=8
+w=16
+db:get('Sandbox') ! (db:path(.) || '=' || serialize(.)) -> Sandbox.xml=<root/>
+d/b=<x>3</x>
+d=<x>6</x>
+e=<x>1</x>
+INFO DB -> DOCUMENTS: 4, BINARIES: 2, VALUES: 2, FTINDEX: false

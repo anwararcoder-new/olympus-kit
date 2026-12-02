@@ -1,0 +1,11 @@
+A	A1	temp file created and removed while index files are written	died=binaryResources,fullTextIndexHistories,fullTextIndexIncludes,fullTextIndexLifecycle,fullTextIndexOptions,fullTextIndexUpdates,noFiles,rawResources,resourceErrors,resourceExport,resourceListings,samePath,valueResources	passed=0
+A	A2	headline path only: full-text index, resources still refused	died=binaryResources,noFiles,resourceErrors,resourceExport,resourceListings,samePath,valueResources	passed=6
+A	A3	resources only: no full-text index in main memory	died=fullTextIndexHistories,fullTextIndexIncludes,fullTextIndexLifecycle,fullTextIndexOptions,fullTextIndexUpdates,noFiles	passed=7
+A	A4	index built once, updates not applied	died=fullTextIndexHistories,fullTextIndexUpdates,noFiles	passed=10
+A	A5	stemming option ignored in main memory	died=fullTextIndexOptions	passed=12
+A	A7	resources missing in directory listings	died=resourceListings	passed=12
+A	A8	binaries not exported	died=resourceExport	passed=12
+A	A9	resources of another type at the same path not deleted	died=binaryResources,noFiles,samePath,valueResources	passed=9
+A	A10	no error for a resource below a file	died=resourceErrors	passed=12
+A	A11	config-only: MAINMEM ignored, database created on disk	died=binaryResources,fullTextIndexHistories,fullTextIndexIncludes,fullTextIndexLifecycle,fullTextIndexOptions,fullTextIndexUpdates,noFiles,rawResources,resourceErrors,resourceExport,resourceListings,samePath,valueResources	passed=0
+A	A12	renamed index files lost	died=fullTextIndexHistories,fullTextIndexUpdates,noFiles	passed=10

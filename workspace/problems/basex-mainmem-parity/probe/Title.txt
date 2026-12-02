@@ -1,0 +1,1 @@
+Let main-memory databases store everything a disk database stores

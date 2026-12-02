@@ -1,0 +1,13 @@
+fullTextIndexLifecycle
+fullTextIndexOptions
+fullTextIndexIncludes
+fullTextIndexUpdates
+fullTextIndexHistories
+binaryResources
+rawResources
+valueResources
+resourceListings
+resourceExport
+samePath
+resourceErrors
+noFiles

@@ -5,7 +5,7 @@ Entry fields: name · eligibility (AVAILABLE / IDEA HOLD / DISQUALIFIED) · life
 ## 1. Available
 
 ### main-memory-parity
-- Eligibility: **AVAILABLE (EDGE, one Orion quick check first)** · Lifecycle: UNSELECTED
+- Eligibility: **AVAILABLE (EDGE, one Orion quick check first)** · Lifecycle: IN PROGRESS (problem `basex-mainmem-parity`)
 - First seen: 2026-12-02 · Last reviewed: 2026-12-02 · Verified SHA: `15d4e61884affecc68d60de0f88e4f627c9cb99d`
 - Outcome: a main-memory database supports the full-text index and binary and value resources like a disk database,
   without any disk representation.
@@ -18,6 +18,9 @@ Entry fields: name · eligibility (AVAILABLE / IDEA HOLD / DISQUALIFIED) · life
 - Rank reason: only available idea; strong oracle, real collapse resistance only with the no-files promise.
 - History:
   - 2026-12-02: entered as AVAILABLE (EDGE). Evidence in `Stage 00 Record.md` §6.
+  - 2026-12-02: SELECTED; PLAYBOOK step 3 novelty probe prepared in `workspace/problems/basex-mainmem-parity/probe/`.
+    Found a pre-existing disk bug: value-resource rename drops the `.basex` suffix (see the problem LEDGER, Known gaps).
+  - 2026-12-02: Step 3 prechecks: plagiarism PASS, Predicted Orion run length no < 200K warning, repo PASS → novelty gate GREEN; lifecycle → IN PROGRESS.
 
 ## 2. Selected or in progress
 

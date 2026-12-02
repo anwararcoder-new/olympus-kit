@@ -1,0 +1,283 @@
+diff --git a/basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java b/basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java
+new file mode 100644
+index 0000000000..e8013db2ac
+--- /dev/null
++++ b/basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java
+@@ -0,0 +1,137 @@
++package org.basex.core;
++
++import static org.junit.jupiter.api.Assertions.*;
++
++import java.io.*;
++import java.nio.file.*;
++import java.util.*;
++import java.util.List;
++import java.util.stream.*;
++
++import org.basex.*;
++import org.basex.core.cmd.*;
++import org.basex.core.parse.Commands.*;
++import org.basex.util.*;
++import org.junit.jupiter.api.*;
++import org.junit.jupiter.api.Test;
++
++/**
++ * Main-memory databases: full-text index, binary and value resources, compared with disk databases.
++ *
++ * @author BaseX Team, BSD License
++ */
++public final class MainMemDatabaseef072fTest extends SandboxTest {
++  /** Input document. */
++  private static final String DOC =
++    "<docs><doc>The quick brown foxes</doc><doc>Lazy dogs sleep all day</doc></docs>";
++
++  /** Closes and drops the test database. */
++  @AfterEach public void cleanUp() {
++    execute(new Close());
++    set(MainOptions.MAINMEM, false);
++    execute(new DropDB(NAME));
++  }
++
++  /** Full-text index: creation, queries, updates and removal. */
++  @Test public void fullTextIndex() {
++    compareWithDisk(() -> List.of(
++      index(new CreateIndex(CmdIndex.FULLTEXT)),
++      query("ft:search('" + NAME + "', 'dogs') ! string()"),
++      query("count(db:get('" + NAME + "')//doc[text() contains text 'quick'])"),
++      query("insert node <doc>Dogs bark</doc> into db:get('" + NAME + "')/docs"),
++      query("ft:search('" + NAME + "', 'dogs') ! string()"),
++      query("delete node db:get('" + NAME + "')//doc[1]"),
++      query("ft:search('" + NAME + "', 'quick') ! string()"),
++      index(new DropIndex(CmdIndex.FULLTEXT))));
++  }
++
++  /** Binary resources: store, read, list, rename and delete. */
++  @Test public void binaryResources() {
++    compareWithDisk(() -> List.of(
++      query("db:put-binary('" + NAME + "', xs:base64Binary('AQID'), 'bin/a.bin')"),
++      query("string(db:get-binary('" + NAME + "', 'bin/a.bin'))"),
++      dir(),
++      query("db:rename('" + NAME + "', 'bin/a.bin', 'bin/b.bin')"),
++      dir(),
++      query("db:delete('" + NAME + "', 'bin/b.bin')"),
++      dir()));
++  }
++
++  /** Value resources: store, read, replace, list and delete. */
++  @Test public void valueResources() {
++    compareWithDisk(() -> List.of(
++      query("db:put-value('" + NAME + "', (1, 'two', { 'k': 3 }), 'v/x')"),
++      query("serialize(db:get-value('" + NAME + "', 'v/x'), { 'method': 'adaptive' })"),
++      dir(),
++      query("db:put-value('" + NAME + "', [ 4, 5 ], 'v/x')"),
++      query("serialize(db:get-value('" + NAME + "', 'v/x'), { 'method': 'adaptive' })"),
++      dir(),
++      query("db:delete('" + NAME + "', 'v/x')"),
++      dir()));
++  }
++
++  /**
++   * Runs a scenario on a disk database and on a main-memory database and compares the results.
++   * No file must be created while the main-memory database is in use.
++   * @param scenario scenario
++   */
++  private static void compareWithDisk(final Scenario scenario) {
++    set(MainOptions.MAINMEM, false);
++    execute(new CreateDB(NAME, DOC));
++    final List<String> disk = scenario.run();
++    execute(new DropDB(NAME));
++
++    final TreeSet<String> before = files();
++    set(MainOptions.MAINMEM, true);
++    execute(new CreateDB(NAME, DOC));
++    final List<String> mainmem = scenario.run();
++    execute(new Close());
++    assertEquals(disk, mainmem);
++    assertEquals(before, files());
++  }
++
++  /**
++   * Runs an index command and returns the full-text index flag of the database.
++   * @param cmd index command
++   * @return full-text index flag
++   */
++  private static String index(final Command cmd) {
++    execute(cmd);
++    return query("db:info('" + NAME + "')//ftindex/string()");
++  }
++
++  /**
++   * Returns the resources of the database.
++   * @return resource list
++   */
++  private static String dir() {
++    return query("db:list('" + NAME + "'), db:dir('" + NAME + "', '') ! " +
++      "string-join((name(), string(), @type, @size), ' ')");
++  }
++
++  /**
++   * Returns the paths of all files in the sandbox and in the temporary directory.
++   * @return file paths
++   */
++  private static TreeSet<String> files() {
++    final TreeSet<String> files = new TreeSet<>();
++    try(Stream<Path> paths = Files.walk(Paths.get(sandbox().path()))) {
++      paths.forEach(p -> files.add(p.toString()));
++    } catch(final IOException ex) {
++      fail(ex);
++    }
++    final String[] tmp = new File(Prop.TEMPDIR).list();
++    if(tmp != null) files.addAll(Arrays.asList(tmp));
++    return files;
++  }
++
++  /** Scenario. */
++  @FunctionalInterface
++  private interface Scenario {
++    /**
++     * Runs the scenario.
++     * @return results
++     */
++    List<String> run();
++  }
++}
+diff --git a/test.sh b/test.sh
+new file mode 100755
+index 0000000000..ae6d07c143
+--- /dev/null
++++ b/test.sh
+@@ -0,0 +1,134 @@
++#!/usr/bin/env bash
++# Runs the basex-core tests for commands, the db/ft modules and the indexes (base) or the tests for
++# main-memory databases (new) and writes one JUnit report.
++#
++#   ./test.sh --output_path <junit.xml> {base|new}
++#
++# base: CommandTest, XMLCommandTest, DbModuleTest, FtModuleTest, FTIndexUpdateTest, FTIndexQueryTest, ValueIndexTest
++# new:  MainMemDatabaseef072fTest
++set -uo pipefail
++
++usage() { echo "usage: $0 --output_path <junit.xml> {base|new}" >&2; exit 2; }
++
++OUTPUT_PATH=""
++MODE=""
++while [ $# -gt 0 ]; do
++  case "$1" in
++    --output_path | --output-path)
++      [ $# -ge 2 ] || usage
++      [ -z "$OUTPUT_PATH" ] || [ "$OUTPUT_PATH" = "$2" ] || usage
++      OUTPUT_PATH="$2"; shift 2 ;;
++    --output_path=* | --output-path=*)
++      OUTPUT_PATH="${1#*=}"; shift ;;
++    base | new)
++      [ -z "$MODE" ] || [ "$MODE" = "$1" ] || usage
++      MODE="$1"; shift ;;
++    *) usage ;;
++  esac
++done
++[ -n "$OUTPUT_PATH" ] && [ -n "$MODE" ] || usage
++case "$OUTPUT_PATH" in /*) ;; *) OUTPUT_PATH="$PWD/$OUTPUT_PATH" ;; esac
++if [ -d "$OUTPUT_PATH" ] || [ -L "$OUTPUT_PATH" ]; then echo "output path must be a regular file" >&2; exit 2; fi
++mkdir -p "$(dirname "$OUTPUT_PATH")" || exit 2
++rm -f "$OUTPUT_PATH"
++
++cd "$(dirname "${BASH_SOURCE[0]}")" || exit 2
++ROOT="$PWD"
++export TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8
++
++SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/repo-tests.XXXXXX")" || exit 2
++cleanup() { rm -rf "$SCRATCH"; }
++trap cleanup EXIT INT TERM
++LOG="$SCRATCH/run.log"
++REPORTS="$SCRATCH/reports"
++mkdir -p "$REPORTS"
++
++# Build parallelism from available memory (about 2 GB per job), never above the CPU count.
++mem_kb=$(awk '/MemAvailable/ {print $2}' /proc/meminfo 2>/dev/null || echo 4194304)
++if [ -r /sys/fs/cgroup/memory.max ] && [ "$(cat /sys/fs/cgroup/memory.max)" != max ]; then
++  cg_kb=$(( $(cat /sys/fs/cgroup/memory.max) / 1024 )); [ "$cg_kb" -lt "$mem_kb" ] && mem_kb=$cg_kb
++fi
++JOBS=$(( mem_kb / 2097152 )); [ "$JOBS" -ge 1 ] || JOBS=1
++CPUS=$(nproc 2>/dev/null || echo 1); [ "$JOBS" -le "$CPUS" ] || JOBS=$CPUS
++export JOBS
++
++# ---- BLOCK 1: identities -------------------------------------------------------------------------
++MVN=(mvn -o -B -ntp -pl basex-core -Dsurefire.failIfNoSpecifiedTests=false -DtrimStackTrace=false)
++[ -d /opt/m2 ] && MVN+=(-Dmaven.repo.local=/opt/m2)
++NEW_FILES=( "basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java" )
++NEW_ID_REGEX='@Test\s+public\s+void\s+(\w+)\('
++MIN_BASE_CASES=150
++REPORT_DIR="basex-core/target/surefire-reports"
++# ---- END BLOCK 1 ---------------------------------------------------------------------------------
++
++# ---- BLOCK 2: base ------------------------------------------------------------------------------
++run_base() {
++  rm -rf "$REPORT_DIR"
++  "${MVN[@]}" test \
++    -Dtest='CommandTest,XMLCommandTest,DbModuleTest,FtModuleTest,FTIndexUpdateTest,FTIndexQueryTest,ValueIndexTest'
++  local s=$?
++  cp "$REPORT_DIR"/TEST-*.xml "$REPORTS"/ 2>/dev/null
++  return $s
++}
++# ---- END BLOCK 2 ---------------------------------------------------------------------------------
++
++# ---- BLOCK 3: new -------------------------------------------------------------------------------
++run_new() {
++  rm -rf "$REPORT_DIR"
++  "${MVN[@]}" test -Dtest='MainMemDatabaseef072fTest'
++  local s=$?
++  cp "$REPORT_DIR"/TEST-*.xml "$REPORTS"/ 2>/dev/null
++  return $s
++}
++# ---- END BLOCK 3 ---------------------------------------------------------------------------------
++
++if [ "$MODE" = new ]; then run_new >"$LOG" 2>&1 </dev/null; else run_base >"$LOG" 2>&1 </dev/null; fi
++STATUS=$?
++cat "$LOG"
++
++python3 - "$MODE" "$REPORTS" "$OUTPUT_PATH.part" "$LOG" "$NEW_ID_REGEX" "$MIN_BASE_CASES" "$STATUS" "${NEW_FILES[@]}" <<'PY'
++import glob, os, re, sys
++import xml.etree.ElementTree as ET
++mode, reports, out, log, id_re, min_base, status = sys.argv[1:8]
++new_files = sys.argv[8:]
++root = ET.Element("testsuites")
++seen = set()
++for path in sorted(glob.glob(os.path.join(reports, "**", "*.xml"), recursive=True)):
++    try:
++        r = ET.parse(path).getroot()
++    except ET.ParseError:
++        continue
++    suites = [r] if r.tag == "testsuite" else r.findall("testsuite")
++    for s in suites:
++        root.append(s)
++        for c in s.iter("testcase"):
++            if c.find("skipped") is None:
++                seen.add(c.get("name"))
++tail = open(log, errors="replace").read()[-4000:]
++def add_failures(name, names, msg):
++    s = ET.SubElement(root, "testsuite", name=name, tests=str(len(names)), failures=str(len(names)), errors="0")
++    for n in names:
++        c = ET.SubElement(s, "testcase", classname=name, name=n)
++        ET.SubElement(c, "failure", message=msg).text = tail
++if mode == "new":
++    declared = []
++    for f in new_files:
++        if os.path.exists(f):
++            declared += re.findall(id_re, open(f, errors="replace").read())
++    missing = [n for n in dict.fromkeys(declared) if n not in seen]
++    if missing:
++        add_failures("not-run", missing, "the test did not run (build, collection or crash); see log tail")
++    if not declared and not seen:
++        add_failures("harness", ["new_tests_selected"], "no new tests were found")
++else:
++    total = sum(1 for _ in root.iter("testcase"))
++    if total < int(min_base):
++        add_failures("harness", ["base_tests_selected"], f"only {total} base tests ran")
++ET.ElementTree(root).write(out, encoding="utf-8", xml_declaration=True)
++bad = any(c.find("failure") is not None or c.find("error") is not None for c in root.iter("testcase"))
++sys.exit(1 if bad else 0)
++PY
++REPORT_STATUS=$?
++mv -f "$OUTPUT_PATH.part" "$OUTPUT_PATH" 2>/dev/null || { echo "could not write report" >&2; exit 2; }
++if [ "$STATUS" -ne 0 ]; then exit "$STATUS"; fi
++exit "$REPORT_STATUS"
