@@ -12,7 +12,7 @@
 [INFO] --- buildnumber:3.4.0:create (default) @ basex ---
 [INFO] maven is executed in offline mode, Updating project files from SCM: skipped.
 [INFO] ShortRevision tag detected. The value is '7'.
-[INFO] Storing buildNumber: 15d4e61 at timestamp: 1796215659937
+[INFO] Storing buildNumber: 15d4e61 at timestamp: 1796216310609
 [WARNING] Cannot get the branch information from the git repository: 
 Detecting the current branch failed: fatal: ref HEAD is not a symbolic ref
 
@@ -422,7 +422,7 @@ Sandbox.xml: Updates are not written back.
 Sandbox.xml: Updates are not written back.
 Sandbox.xml: Updates are not written back.
 Sandbox.xml: Updates are not written back.
-[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.600 s -- in org.basex.core.MainMemDatabaseef072fTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.597 s -- in org.basex.core.MainMemDatabaseef072fTest
 [INFO] 
 [INFO] Results:
 [INFO] 
@@ -431,6 +431,6 @@ Sandbox.xml: Updates are not written back.
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  14.028 s
-[INFO] Finished at: 2026-12-02T12:47:53Z
+[INFO] Total time:  18.762 s
+[INFO] Finished at: 2026-12-02T12:58:48Z
 [INFO] ------------------------------------------------------------------------
