@@ -159,3 +159,7 @@ shortcut. Stage 02 must make it observable (watch DBPATH and the temp dir during
   succeeded in main memory. Fixed in MemFiles.move, test steps added to resourceErrors, mutant A13 dies on it.
   Probe rerun with U2/U4/U5 kept out: parity on all 48 histories.
 
+- 2026-12-02: Step 5 frozen results (final test + solution files, sequential runs, no concurrent JVMs):
+  tests-only new 13/13 red (feature reason, no compile error); tests-only base 967 passed + 1 pre-existing skip / 968;
+  tests+solution base 967 + 1 skip / 968; tests+solution new 13/13 green x3. ledger_check OK (9 req, 13 tests).
+  Evidence: work/proof/*.xml, work/mutation/results.tsv. Next: Step 6 (Stages 04-05, patches + Docker).
