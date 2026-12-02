@@ -4,6 +4,7 @@
 # Ownership comes from repo/.olympus-owners/{test,solution}.paths (one repo-relative path per line, deletions included).
 # Every changed path must be owned by exactly one owner; unexplained changes abort the export.
 set -euo pipefail
+export LC_ALL=C  # sort and comm must agree on collation
 P="$(cd "$1" && pwd)"; R="$P/repo"
 PIN="$(tr -d '[:space:]' < "$P/Base Commit.txt")"
 OWN="$R/.olympus-owners"
@@ -37,6 +38,8 @@ export_owner() { # <list> <out>
       GIT_INDEX_FILE="$idx" git update-index --force-remove -- "$path"
     fi
   done < "$1"
+  # filesystems without exec bits (core.fileMode=false, e.g. NTFS/fuseblk) stage new files as 100644
+  if grep -qx 'test.sh' "$1"; then GIT_INDEX_FILE="$idx" git update-index --chmod=+x -- test.sh; fi
   GIT_INDEX_FILE="$idx" git diff --cached --binary --full-index --no-ext-diff --no-textconv --no-color \
     --ignore-submodules=none --submodule=short --no-renames "$PIN" > "$P/$2"
   GIT_INDEX_FILE="$idx" git write-tree > "$TMP/tree.$2"
@@ -52,6 +55,7 @@ cat "$TMP/test" "$TMP/sol" | while IFS= read -r path; do
   if [ -e "$path" ] || [ -L "$path" ]; then GIT_INDEX_FILE="$TMP/index.all" git update-index --add -- "$path"
   else GIT_INDEX_FILE="$TMP/index.all" git update-index --force-remove -- "$path"; fi
 done
+GIT_INDEX_FILE="$TMP/index.all" git update-index --chmod=+x -- test.sh
 GIT_INDEX_FILE="$TMP/index.all" git write-tree > "$P/.tree.combined"
 ls -l "$P/test.patch" "$P/solution.patch"
 echo "intended trees: test=$(cat "$P/.tree.test") solution=$(cat "$P/.tree.solution") combined=$(cat "$P/.tree.combined")"

@@ -3,6 +3,7 @@
 # keep test.sh executable, stay under 6 MB together, and pass the leak scan.
 #   bash scripts/verify_patches.sh <problem-dir>
 set -uo pipefail
+export LC_ALL=C  # sort and comm must agree on collation
 P="$(cd "$1" && pwd)"; R="$P/repo"; KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PIN="$(tr -d '[:space:]' < "$P/Base Commit.txt")"
 fail=0; ok() { echo "PASS $*"; }; bad() { echo "FAIL $*"; fail=1; }
