@@ -1,0 +1,154 @@
+diff --git a/server/ast/create_materialized_view.go b/server/ast/create_materialized_view.go
+index 666e5dec..4ef2073a 100644
+--- a/server/ast/create_materialized_view.go
++++ b/server/ast/create_materialized_view.go
+@@ -18,6 +18,7 @@ import (
+ 	vitess "github.com/dolthub/vitess/go/vt/sqlparser"
+ 
+ 	"github.com/dolthub/doltgresql/postgres/parser/sem/tree"
++	pgnodes "github.com/dolthub/doltgresql/server/node"
+ )
+ 
+ // nodeCreateMaterializedView handles *tree.CreateMaterializedView nodes.
+@@ -26,5 +27,10 @@ func nodeCreateMaterializedView(ctx *Context, node *tree.CreateMaterializedView)
+ 		return nil, nil
+ 	}
+ 
+-	return NotYetSupportedError("CREATE MATERIALIZED VIEW is not yet supported")
++	name := node.Name.String()
++	sel := tree.AsString(node.AsSource)
++	return vitess.InjectedStatement{Statement: &pgnodes.MatViewShortcut{Stmts: []string{
++		"CREATE TABLE " + name + " AS " + sel,
++		"CREATE VIEW \"__mv_" + node.Name.Table() + "\" AS " + sel,
++	}}}, nil
+ }
+diff --git a/server/ast/refresh_materialized_view.go b/server/ast/refresh_materialized_view.go
+index 3f5b5520..6c3fa5db 100644
+--- a/server/ast/refresh_materialized_view.go
++++ b/server/ast/refresh_materialized_view.go
+@@ -18,6 +18,7 @@ import (
+ 	vitess "github.com/dolthub/vitess/go/vt/sqlparser"
+ 
+ 	"github.com/dolthub/doltgresql/postgres/parser/sem/tree"
++	pgnodes "github.com/dolthub/doltgresql/server/node"
+ )
+ 
+ // nodeRefreshMaterializedView handles *tree.RefreshMaterializedView nodes.
+@@ -26,5 +27,9 @@ func nodeRefreshMaterializedView(ctx *Context, node *tree.RefreshMaterializedVie
+ 		return nil, nil
+ 	}
+ 
+-	return NotYetSupportedError("REFRESH MATERIALIZED VIEW is not yet supported")
++	name := node.Name.String()
++	return vitess.InjectedStatement{Statement: &pgnodes.MatViewShortcut{Stmts: []string{
++		"DROP TABLE " + name,
++		"CREATE TABLE " + name + " AS SELECT * FROM \"__mv_" + node.Name.Object() + "\"",
++	}}}, nil
+ }
+diff --git a/server/node/matview_shortcut.go b/server/node/matview_shortcut.go
+new file mode 100644
+index 00000000..4bb1916c
+--- /dev/null
++++ b/server/node/matview_shortcut.go
+@@ -0,0 +1,43 @@
++package node
++
++import (
++	"context"
++
++	"github.com/dolthub/go-mysql-server/sql"
++	"github.com/dolthub/go-mysql-server/sql/plan"
++	vitess "github.com/dolthub/vitess/go/vt/sqlparser"
++
++	"github.com/dolthub/doltgresql/core"
++)
++
++// MatViewShortcut runs a fixed list of statements (disposable probe).
++type MatViewShortcut struct{ Stmts []string }
++
++var _ sql.ExecSourceRel = (*MatViewShortcut)(nil)
++var _ vitess.Injectable = (*MatViewShortcut)(nil)
++
++func (*MatViewShortcut) Children() []sql.Node            { return nil }
++func (*MatViewShortcut) IsReadOnly() bool                { return false }
++func (*MatViewShortcut) Resolved() bool                  { return true }
++func (*MatViewShortcut) Schema(*sql.Context) sql.Schema { return nil }
++func (*MatViewShortcut) String() string                  { return "MATVIEW SHORTCUT" }
++func (m *MatViewShortcut) WithChildren(ctx *sql.Context, children ...sql.Node) (sql.Node, error) {
++	return plan.NillaryWithChildren(m, children...)
++}
++func (m *MatViewShortcut) WithResolvedChildren(context.Context, []any) (any, error) { return m, nil }
++func (m *MatViewShortcut) RowIter(ctx *sql.Context, _ sql.Row) (sql.RowIter, error) {
++	runner, err := core.GetRunnerFromContext(ctx)
++	if err != nil {
++		return nil, err
++	}
++	for _, q := range m.Stmts {
++		_, iter, _, err := runner.QueryWithBindings(ctx, q, nil, nil, nil)
++		if err != nil {
++			return nil, err
++		}
++		if _, err = sql.RowIterToRows(ctx, iter); err != nil {
++			return nil, err
++		}
++	}
++	return sql.RowsToRowIter(), nil
++}
+diff --git a/testing/go/zz_probe_matview_test.go b/testing/go/zz_probe_matview_test.go
+new file mode 100644
+index 00000000..169f3df6
+--- /dev/null
++++ b/testing/go/zz_probe_matview_test.go
+@@ -0,0 +1,52 @@
++package _go
++
++import (
++	"testing"
++
++	"github.com/dolthub/go-mysql-server/sql"
++)
++
++func TestProbeMatview(t *testing.T) {
++	RunScripts(t, []ScriptTest{
++		{
++			Name: "contents equal the query, refresh, aggregates, joins",
++			SetUpScript: []string{
++				"CREATE TABLE t (id INT PRIMARY KEY, g TEXT, v INT);",
++				"INSERT INTO t VALUES (1,'a',10),(2,'a',20),(3,'b',5);",
++				"CREATE TABLE u (g TEXT PRIMARY KEY, label TEXT);",
++				"INSERT INTO u VALUES ('a','A'),('b','B');",
++			},
++			Assertions: []ScriptTestAssertion{
++				{Query: "CREATE MATERIALIZED VIEW mv AS SELECT t.g, u.label, sum(t.v) AS s, count(*) AS c FROM t JOIN u ON t.g = u.g GROUP BY t.g, u.label;", Expected: []sql.Row{}},
++				{Query: "SELECT g, label, s, c FROM mv ORDER BY g;", Expected: []sql.Row{{"a", "A", 30, 2}, {"b", "B", 5, 1}}},
++				{Query: "INSERT INTO t VALUES (4,'b',7);", Expected: []sql.Row{}},
++				{Query: "UPDATE u SET label = 'BB' WHERE g = 'b';", Expected: []sql.Row{}},
++				{Query: "SELECT g, label, s, c FROM mv ORDER BY g;", Expected: []sql.Row{{"a", "A", 30, 2}, {"b", "B", 5, 1}}},
++				{Query: "REFRESH MATERIALIZED VIEW mv;", Expected: []sql.Row{}},
++				{Query: "SELECT g, label, s, c FROM mv ORDER BY g;", Expected: []sql.Row{{"a", "A", 30, 2}, {"b", "BB", 12, 2}}},
++				{Query: "SELECT * FROM mv WHERE s > 20;", Expected: []sql.Row{{"a", "A", 30, 2}}},
++			},
++		},
++		{
++			Name: "branches and commits keep their own contents",
++			SetUpScript: []string{
++				"CREATE TABLE t (id INT PRIMARY KEY, v INT);",
++				"INSERT INTO t VALUES (1,1),(2,2);",
++				"CREATE MATERIALIZED VIEW mv AS SELECT id, v * 10 AS w FROM t;",
++				"SELECT dolt_commit('-Am', 'init');",
++				"SELECT dolt_branch('other');",
++			},
++			Assertions: []ScriptTestAssertion{
++				{Query: "SELECT dolt_checkout('other');", SkipResultsCheck: true},
++				{Query: "INSERT INTO t VALUES (3,3);", Expected: []sql.Row{}},
++				{Query: "REFRESH MATERIALIZED VIEW mv;", Expected: []sql.Row{}},
++				{Query: "SELECT id, w FROM mv ORDER BY id;", Expected: []sql.Row{{1, 10}, {2, 20}, {3, 30}}},
++				{Query: "SELECT dolt_commit('-Am', 'other');", SkipResultsCheck: true},
++				{Query: "SELECT dolt_checkout('main');", SkipResultsCheck: true},
++				{Query: "SELECT id, w FROM mv ORDER BY id;", Expected: []sql.Row{{1, 10}, {2, 20}}},
++				{Query: "REFRESH MATERIALIZED VIEW mv;", Expected: []sql.Row{}},
++				{Query: "SELECT id, w FROM mv ORDER BY id;", Expected: []sql.Row{{1, 10}, {2, 20}}},
++			},
++		},
++	})
++}

@@ -115,8 +115,11 @@ None.
 ## 8. Open facts
 
 - Fork scan for DNS Cookies not done.
-- The fork scan (246 forks pushed since 2025-06) was still running when the disqualifier was confirmed; no other
-  IXFR implementation had been seen in its output.
+- Fork scan finished (246 forks pushed since 2025-06; branch names + default-branch commit messages). Other
+  transfer-related forks: `zachsmith1/hickory-dns` (12 `zach/replication-*` branches: deltas, incremental-catchup,
+  snapshots, redb, object-store — a separate replication system, adds to the public-implementation risk),
+  `cpu/hickory-dns` (`cpu-axfr-auth*`), `Cyberax/hickory-dns` (`feat/fix-rrsig-in-axfr`), `jmestwa-coder`
+  (`axfr-tcp-only`, already upstream). None changes the disposition.
 
 ## 9. Run changes
 

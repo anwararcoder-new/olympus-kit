@@ -103,3 +103,56 @@ Risks:
 
 To finish item 4 for real (on a machine with Maven): build at the pin, implement the temp-dir shortcut in a disposable
 branch, count lines, confirm it passes FT + binary scenarios; then confirm a no-files test kills it.
+
+## Update 03:50 — second scout (shapes (a) DB-mode parity and (b) compiler/VM only)
+
+Gate runs: `scripts/repo_gate.py` on 36 repos. Forks searched by default-branch commit messages (compare API) before any
+shortcut. Shortcuts built and run for real on disposable branches; diffs kept next to each checkout.
+
+### Finalist (1): boa-dev/boa — ES decorators + `accessor` (Rust, 7.7k, MIT, head 2d8a534c 2026-11-24)
+
+- Gap: no decorator code at all; `test262_config.toml` lists `decorators` under pending proposals.
+  Upstream: 0 issues / PRs / branches. Forks: 348 pushed since 2025-06, 38 ahead of main, 0 decorator commits
+  (largest fork ieee0824/boa, 303 ahead, scanned in full).
+- Oracle: proposal semantics, checked against a twin (the same class with the decorator applied by hand) run on Boa
+  itself. test262 has only ~20 decorator files (syntax), so it cannot be the main oracle.
+- **Measured shortcut** (`boa-dev__boa/probe-decorators-shortcut.diff`, probes in `boa-dev__boa/probe-js/`):
+  `@` token + decorator lists on methods/class + application in `bytecompiler/class.rs` = **157 lines, 7 files**.
+  Passes: public/static method, getter, class decorators, stacking order. Fails: `addInitializer`, field decorators,
+  `accessor` (syntax error), private elements + `context.access`.
+- Layers a full solution reworks: lexer/parser (class_decl 1,299 · statement 1,050 · export 371), AST (class 903 ·
+  visitor 712 · scope_analyzer 2,581 · printer), bytecompiler (class 724 · mod 2,841), runtime (function 1,227 instance
+  fields/initializers · private element opcodes ~830 · jsobject 1,339).
+- Reading ≈ 13-15K lines ≈ 130-150K tokens → model ≈ 220-245K before the code it writes.
+- Cheapest full route: a parser-level desugar plus a JS helper (Babel/TS style). It skips the VM and is the main length risk.
+- **§3 verdict: EDGE.** Needs one Orion quick-check first. Build 4 min (debug CLI).
+
+### Measured and discarded
+
+| Repo / lead | Shortcut measured | Result |
+|---|---|---|
+| dolthub/doltgresql — `CREATE/REFRESH MATERIALIZED VIEW` | CTAS + hidden view with the query + REFRESH = DROP + CTAS: **56 lines, 3 files** (`dolthub__doltgresql/probe-matview-shortcut.diff`) | passes contents = SELECT, joins/aggregates, refresh, per-branch commits → **SHORT** |
+
+### Disqualified without a build (do not retry)
+
+| Repo / lead | Why |
+|---|---|
+| boa-dev/boa — explicit resource management (`using`) | open upstream PR #5079 + issue #4445 |
+| traefik/yaegi — range-over-func (#1743) | engine replaced by yaegi v2 (go/types based, Go 1.26/1.27) on 2026-11-12 |
+| rune-rs/rune — or-patterns / pattern features | or-patterns merged 2026-11-09 (#1055) |
+| luau-lang/luau — classes / export RFCs | being built upstream behind `DebugLuauUserDefinedClasses` / `LuauExportValueSyntax` |
+| apple/pkl — accepted SPICEs | all accepted SPICEs implemented; varargs (#1155) has no settled syntax; nested types (#563) maintainer "bearish" |
+| cue-lang/cue — proposals | all open proposals are Discuss/NeedsDecision (author-invented policy) |
+| nutsdb/nutsdb — in-memory mode | removed on purpose upstream; engine ~11K lines (too little to read) |
+| dgraph-io/badger — InMemory parity | already at parity (only value-log GC refused) |
+| dolthub/doltgresql — statement-level triggers + transition tables | one execution iterator (`trigger_execution.go` 311 lines): collect rows + temp table = one path per layer |
+
+### Gate results (new today)
+
+Eligible: boa, hyrise (C++; full rebuild of encoding headers too slow for test.sh), nutsdb, expr, starlark-go, cue,
+gopher-lua, tengo, rune, go-mysql-server, doltgresql, gojq, luau, badger, pkl, kcl, steel, koto.
+Check: immudb, javaparser (licence by hand), sqlc (CLAUDE.md), redb (AGENTS.md + CLAUDE.md), gleam (AI policy in
+CONTRIBUTING), hugegraph / xgo (AGENTS.md), slang (AI policy), lobster (no licence detected).
+Reject: rhino (MPL-2.0 + two weak markers), h2 (MPL/EPL), noir / cairo / turso / iotdb / daScript / groovy (AI folders),
+souffle (UPL-1.0), inko (MPL-2.0), risinglight / chai (no commit in 12 months), eclipse-store (stars, EPL).
+Not explored yet: kcl-lang/kcl (Rust config language: parser → resolver → evaluator → fmt/LSP), mattwparas/steel.

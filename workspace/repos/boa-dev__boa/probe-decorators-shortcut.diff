@@ -1,0 +1,337 @@
+diff --git a/core/ast/src/function/class.rs b/core/ast/src/function/class.rs
+index 80b68efa..b0d13c08 100644
+--- a/core/ast/src/function/class.rs
++++ b/core/ast/src/function/class.rs
+@@ -28,12 +28,24 @@ pub struct ClassDeclaration {
+     pub(crate) super_ref: Option<Expression>,
+     pub(crate) constructor: Option<FunctionExpression>,
+     pub(crate) elements: Box<[ClassElement]>,
++    pub(crate) decorators: Vec<Expression>,
+ 
+     #[cfg_attr(feature = "serde", serde(skip))]
+     pub(crate) name_scope: Scope,
+ }
+ 
+ impl ClassDeclaration {
++    /// Sets the class decorators.
++    pub fn set_decorators(&mut self, decorators: Vec<Expression>) {
++        self.decorators = decorators;
++    }
++
++    /// Returns the class decorators.
++    #[must_use]
++    pub fn decorators(&self) -> &[Expression] {
++        &self.decorators
++    }
++
+     /// Creates a new class declaration.
+     #[inline]
+     #[must_use]
+@@ -48,6 +60,7 @@ impl ClassDeclaration {
+             super_ref,
+             constructor,
+             elements,
++            decorators: Vec::new(),
+             name_scope: Scope::default(),
+         }
+     }
+@@ -121,6 +134,9 @@ impl VisitWith for ClassDeclaration {
+     where
+         V: Visitor<'a>,
+     {
++        for d in &self.decorators {
++            visitor.visit_expression(d)?;
++        }
+         visitor.visit_identifier(&self.name)?;
+         if let Some(expr) = &self.super_ref {
+             visitor.visit_expression(expr)?;
+@@ -599,6 +615,9 @@ impl VisitWith for ClassElement {
+                         visitor.visit_private_name(pn)?;
+                     }
+                 }
++                for d in &m.decorators {
++                    visitor.visit_expression(d)?;
++                }
+                 visitor.visit_formal_parameter_list(&m.parameters)?;
+                 visitor.visit_function_body(&m.body)
+             }
+@@ -643,6 +662,9 @@ impl VisitWith for ClassElement {
+                         visitor.visit_private_name_mut(pn)?;
+                     }
+                 }
++                for d in &mut m.decorators {
++                    visitor.visit_expression_mut(d)?;
++                }
+                 visitor.visit_formal_parameter_list_mut(&mut m.parameters)?;
+                 visitor.visit_function_body_mut(&mut m.body)
+             }
+@@ -693,6 +715,7 @@ pub struct ClassMethodDefinition {
+     pub(crate) contains_direct_eval: bool,
+     kind: MethodDefinitionKind,
+     is_static: bool,
++    pub(crate) decorators: Vec<Expression>,
+ 
+     #[cfg_attr(feature = "serde", serde(skip))]
+     pub(crate) scopes: FunctionScopes,
+@@ -723,11 +746,23 @@ impl ClassMethodDefinition {
+             contains_direct_eval,
+             kind,
+             is_static,
++            decorators: Vec::new(),
+             scopes: FunctionScopes::default(),
+             linear_span: linear_span.into(),
+         }
+     }
+ 
++    /// Sets the decorators of this method.
++    pub fn set_decorators(&mut self, decorators: Vec<Expression>) {
++        self.decorators = decorators;
++    }
++
++    /// Returns the decorators of this method.
++    #[must_use]
++    pub fn decorators(&self) -> &[Expression] {
++        &self.decorators
++    }
++
+     /// Returns the name of the class method definition.
+     #[inline]
+     #[must_use]
+diff --git a/core/ast/src/punctuator/mod.rs b/core/ast/src/punctuator/mod.rs
+index 9806d980..4dedf510 100644
+--- a/core/ast/src/punctuator/mod.rs
++++ b/core/ast/src/punctuator/mod.rs
+@@ -23,6 +23,8 @@ mod tests;
+ #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+ #[derive(PartialEq, Eq, Clone, Copy, Debug, strum::EnumIter)]
+ pub enum Punctuator {
++    /// `@`
++    At,
+     /// `+`
+     Add,
+     /// `&`
+@@ -261,6 +263,7 @@ impl Punctuator {
+             Self::Sub => "-",
+             Self::URightSh => ">>>",
+             Self::Xor => "^",
++            Self::At => "@",
+         }
+     }
+ }
+diff --git a/core/engine/src/bytecompiler/class.rs b/core/engine/src/bytecompiler/class.rs
+index 9e7a0019..97d94707 100644
+--- a/core/engine/src/bytecompiler/class.rs
++++ b/core/engine/src/bytecompiler/class.rs
+@@ -45,6 +45,7 @@ pub(crate) struct ClassSpec<'a> {
+     elements: &'a [ClassElement],
+     has_binding_identifier: bool,
+     name_scope: Option<&'a Scope>,
++    decorators: &'a [Expression],
+ }
+ 
+ impl<'a> From<&'a ClassDeclaration> for ClassSpec<'a> {
+@@ -56,6 +57,7 @@ impl<'a> From<&'a ClassDeclaration> for ClassSpec<'a> {
+             elements: class.elements(),
+             has_binding_identifier: true,
+             name_scope: Some(class.name_scope()),
++            decorators: class.decorators(),
+         }
+     }
+ }
+@@ -69,6 +71,7 @@ impl<'a> From<&'a ClassExpression> for ClassSpec<'a> {
+             elements: class.elements(),
+             has_binding_identifier: class.name().is_some(),
+             name_scope: class.name_scope(),
++            decorators: &[],
+         }
+     }
+ }
+@@ -223,6 +226,15 @@ impl ByteCompiler<'_> {
+                     ClassElementName::PropertyName(PropertyName::Literal(name)) => {
+                         let index = self.get_or_insert_name(name.sym());
+                         let method = self.method(m.into());
++                        if !m.decorators().is_empty() {
++                            let kind = match m.kind() {
++                                MethodDefinitionKind::Get => "getter",
++                                MethodDefinitionKind::Set => "setter",
++                                _ => "method",
++                            };
++                            let name = name.sym().to_js_string(self.interner());
++                            self.apply_decorators(&method, m.decorators(), kind, name, m.is_static());
++                        }
+ 
+                         let object_register = if m.is_static() {
+                             &class_register
+@@ -709,6 +721,10 @@ impl ByteCompiler<'_> {
+         self.pop_declarative_scope(outer_scope);
+         self.bytecode.emit_pop_private_environment();
+ 
++        if !class.decorators.is_empty() {
++            self.apply_decorators(&class_register, class.decorators, "class", class_name.clone(), false);
++        }
++
+         if let Some(dst) = dst {
+             self.bytecode
+                 .emit_move(dst.variable(), class_register.variable());
+@@ -721,4 +737,52 @@ impl ByteCompiler<'_> {
+         // NOTE: Reset strict mode to before class declaration/expression evaluation.
+         self.code_block_flags.set(CodeBlockFlags::STRICT, strict);
+     }
++
++    fn apply_decorators(
++        &mut self,
++        target: &Register,
++        decorators: &[Expression],
++        kind: &str,
++        name: crate::JsString,
++        is_static: bool,
++    ) {
++        for dec in decorators.iter().rev() {
++            let f = self.register_allocator.alloc();
++            self.compile_expr(dec, &f);
++            let ctx = self.register_allocator.alloc();
++            self.bytecode.emit_store_empty_object(ctx.variable());
++            let key = self.register_allocator.alloc();
++            let val = self.register_allocator.alloc();
++            for (k, v) in [("kind", Some(crate::JsString::from(kind))), ("name", Some(name.clone())), ("static", None)] {
++                self.emit_store_literal(Literal::String(crate::JsString::from(k)), &key);
++                match v {
++                    Some(s) => self.emit_store_literal(Literal::String(s), &val),
++                    None if is_static => self.bytecode.emit_store_true(val.variable()),
++                    None => self.bytecode.emit_store_false(val.variable()),
++                }
++                self.bytecode.emit_define_own_property_by_value(val.variable(), key.variable(), ctx.variable());
++            }
++            if kind != "class" {
++                self.emit_store_literal(Literal::String(crate::JsString::from("private")), &key);
++                self.bytecode.emit_store_false(val.variable());
++                self.bytecode.emit_define_own_property_by_value(val.variable(), key.variable(), ctx.variable());
++            }
++            self.bytecode.emit_store_undefined(key.variable());
++            self.push_from_register(&key);
++            self.push_from_register(&f);
++            self.push_from_register(target);
++            self.push_from_register(&ctx);
++            self.bytecode.emit_call(2u32.into());
++            self.pop_into_register(&val);
++            let assign = self.jump_if_not_undefined(&val);
++            let end = self.jump();
++            self.patch_jump(assign);
++            self.bytecode.emit_move(target.variable(), val.variable());
++            self.patch_jump(end);
++            self.register_allocator.dealloc(val);
++            self.register_allocator.dealloc(key);
++            self.register_allocator.dealloc(ctx);
++            self.register_allocator.dealloc(f);
++        }
++    }
+ }
+diff --git a/core/parser/src/lexer/mod.rs b/core/parser/src/lexer/mod.rs
+index 21961a8c..a4da83d8 100644
+--- a/core/parser/src/lexer/mod.rs
++++ b/core/parser/src/lexer/mod.rs
+@@ -314,6 +314,11 @@ impl<R> Lexer<R> {
+                     start,
+                     self.cursor.pos_group(),
+                 )),
++                '@' => Ok(Token::new_by_position_group(
++                    Punctuator::At.into(),
++                    start,
++                    self.cursor.pos_group(),
++                )),
+                 '#' => PrivateIdentifier::new().lex(&mut self.cursor, start, interner),
+                 '/' => self.lex_slash_token(start, interner, false),
+                 #[cfg(feature = "annex-b")]
+diff --git a/core/parser/src/parser/statement/declaration/hoistable/class_decl/mod.rs b/core/parser/src/parser/statement/declaration/hoistable/class_decl/mod.rs
+index edc02c65..fd5cda65 100644
+--- a/core/parser/src/parser/statement/declaration/hoistable/class_decl/mod.rs
++++ b/core/parser/src/parser/statement/declaration/hoistable/class_decl/mod.rs
+@@ -305,11 +305,19 @@ where
+         loop {
+             let token = cursor.peek(0, interner).or_abrupt()?;
+             let position = token.span().start();
+-            let (parsed_constructor, element) = match token.kind() {
++            let decorators = parse_decorators(cursor, interner, self.allow_yield, self.allow_await)?;
++            let token = cursor.peek(0, interner).or_abrupt()?;
++            let (parsed_constructor, mut element) = match token.kind() {
+                 TokenKind::Punctuator(Punctuator::CloseBlock) => break,
+                 _ => ClassElement::new(self.name, self.allow_yield, self.allow_await)
+                     .parse(cursor, interner)?,
+             };
++            if !decorators.is_empty() {
++                match &mut element {
++                    Some(function::ClassElement::MethodDefinition(m)) => m.set_decorators(decorators),
++                    _ => return Err(Error::general("decorators are only supported on methods", position)),
++                }
++            }
+             if let Some(c) = parsed_constructor {
+                 if constructor.is_some() {
+                     return Err(Error::general(
+@@ -1297,3 +1305,27 @@ where
+         Ok((None, Some(element)))
+     }
+ }
++
++/// Parses a (possibly empty) list of `@decorator` expressions.
++pub(in crate::parser) fn parse_decorators<R: ReadChar>(
++    cursor: &mut Cursor<R>,
++    interner: &mut Interner,
++    allow_yield: AllowYield,
++    allow_await: AllowAwait,
++) -> ParseResult<Vec<boa_ast::Expression>> {
++    let mut decorators = Vec::new();
++    while let Some(tok) = cursor.peek(0, interner)? {
++        if tok.kind() != &TokenKind::Punctuator(Punctuator::At) {
++            break;
++        }
++        cursor.advance(interner);
++        let pos = cursor.peek(0, interner).or_abrupt()?.span().start();
++        let expr = crate::parser::expression::LeftHandSideExpression::new(allow_yield, allow_await)
++            .parse(cursor, interner)?;
++        let crate::parser::expression::FormalParameterListOrExpression::Expression(expr) = expr else {
++            return Err(Error::general("invalid decorator", pos));
++        };
++        decorators.push(expr);
++    }
++    Ok(decorators)
++}
+diff --git a/core/parser/src/parser/statement/declaration/mod.rs b/core/parser/src/parser/statement/declaration/mod.rs
+index 20122d71..f29e3bfa 100644
+--- a/core/parser/src/parser/statement/declaration/mod.rs
++++ b/core/parser/src/parser/statement/declaration/mod.rs
+@@ -8,7 +8,7 @@
+ //! [spec]: https://tc39.es/ecma262/#sec-declarations-and-the-variable-statement
+ 
+ mod export;
+-mod hoistable;
++pub(in crate::parser) mod hoistable;
+ mod import;
+ mod lexical;
+ #[cfg(test)]
+diff --git a/core/parser/src/parser/statement/mod.rs b/core/parser/src/parser/statement/mod.rs
+index c02d38cd..662c378d 100644
+--- a/core/parser/src/parser/statement/mod.rs
++++ b/core/parser/src/parser/statement/mod.rs
+@@ -424,6 +424,22 @@ where
+         let tok = cursor.peek(0, interner).or_abrupt()?;
+ 
+         match tok.kind().clone() {
++            TokenKind::Punctuator(Punctuator::At) => {
++                let position = tok.span().start();
++                let decorators = declaration::hoistable::class_decl::parse_decorators(
++                    cursor,
++                    interner,
++                    self.allow_yield,
++                    self.allow_await,
++                )?;
++                let mut decl = Declaration::new(self.allow_yield, self.allow_await)
++                    .parse(cursor, interner)?;
++                match &mut decl {
++                    ast::Declaration::ClassDeclaration(c) => c.set_decorators(decorators),
++                    _ => return Err(Error::general("decorators must precede a class", position)),
++                }
++                Ok(ast::StatementListItem::from(decl))
++            }
+             TokenKind::Keyword((
+                 Keyword::Function | Keyword::Class | Keyword::Const | Keyword::Using,
+                 _,
