@@ -23,10 +23,10 @@ index 5a2bd96405263f75796f9a82e2809fb30cdef382..f90a973090c2ac4e5f3264c067de2dec
    @Test public final void alterBackup() {
 diff --git a/basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java b/basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..fa480386a7b8e3e3daf6264a4f69411b979ae8d2
+index 0000000000000000000000000000000000000000..1aa84cf71421627a4b30671b952162fc6fc9e1e7
 --- /dev/null
 +++ b/basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java
-@@ -0,0 +1,843 @@
+@@ -0,0 +1,974 @@
 +package org.basex.core;
 +
 +import static java.nio.file.StandardWatchEventKinds.*;
@@ -104,6 +104,13 @@ index 0000000000000000000000000000000000000000..fa480386a7b8e3e3daf6264a4f69411b
 +    write(new IOFile(input, "dir/doc.xml"), "<doc>raw input with dogs</doc>");
 +    write(new IOFile(input, "dir/sub/d.bin"), "nested");
 +    write(new IOFile(input, "stopwords.txt"), "the\nund\na\nand\ndie\n");
++    final byte[] large = new byte[300000];
++    new Random(3).nextBytes(large);
++    try {
++      new IOFile(input, "large.bin").write(large);
++    } catch(final IOException ex) {
++      throw new UncheckedIOException(ex);
++    }
 +  }
 +
 +  /** Closes and drops the test database. */
@@ -144,6 +151,31 @@ index 0000000000000000000000000000000000000000..fa480386a7b8e3e3daf6264a4f69411b
 +    });
 +    assertTrue(disk.contains("db:info ftindex -> true"), disk::toString);
 +    assertTrue(disk.contains("db:info ftindex -> false"), disk::toString);
++    for(final boolean updindex : new boolean[] { false, true }) {
++      compare(r -> {
++        r.cmd(new Set(MainOptions.UPDINDEX, updindex));
++        r.cmd(new Set(MainOptions.FTINDEX, true));
++        r.cmd(new CreateDB(NAME));
++        r.index();
++        r.query(search("dogs"));
++        r.cmd(new Add("x.xml", DOCS));
++        r.probe();
++        r.cmd(new Delete("x.xml"));
++        r.query(tokens());
++        r.cmd(new Set(MainOptions.FTINDEX, false));
++        r.cmd(new Add("y.xml", DOCS));
++        r.cmd(new CreateIndex(CmdIndex.FULLTEXT));
++        r.index();
++        r.query("insert node <doc>late lazy dogs</doc> into db:get('" + NAME + "', 'y.xml')/docs");
++        r.probe();
++        r.query("db:optimize('" + NAME + "', false(), { 'ftindex': true(), 'stemming': true(), " +
++          "'language': 'de', 'casesens': true() })");
++        r.index();
++        r.query(search("Hunde"));
++        r.query(search("hund"));
++        r.query(tokens());
++      });
++    }
 +  }
 +
 +  /** Full-text results for all combinations of the index options. */
@@ -215,6 +247,48 @@ index 0000000000000000000000000000000000000000..fa480386a7b8e3e3daf6264a4f69411b
 +    }
 +  }
 +
++  /** Full-text results for query options, operators and functions. */
++  @Test public void fullTextQueryOptions() {
++    for(final boolean stemming : new boolean[] { false, true }) {
++      compare(r -> {
++        r.cmd(new Set(MainOptions.STEMMING, stemming));
++        r.cmd(new Set(MainOptions.FTINDEX, true));
++        r.cmd(new CreateDB(NAME, DOCS));
++        for(final String options : new String[] { "'mode': 'any'", "'mode': 'any word'",
++            "'mode': 'all'", "'ordered': true()",
++            "'distance': { 'min': 0, 'max': 2, 'unit': 'words' }",
++            "'window': { 'size': 4, 'unit': 'words' }",
++            "'scope': { 'same': true(), 'unit': 'sentence' }", "'content': 'at start'",
++            "'content': 'at end'", "'content': 'entire content'" }) {
++          for(final String term : new String[] { "the dogs", "dogs lazy", "lazy dogs", "the",
++              "fox dog", "quick brown foxes jumped over the lazy dogs" }) {
++            r.query(search(term, options));
++          }
++        }
++        final String docs = "db:get('" + NAME + "')//doc";
++        for(final String selection : new String[] {
++            "'dogs' ftand 'fox'", "'dogs' ftor 'café'", "'dogs' ftand ftnot 'lazy'",
++            "'dogs' not in 'lazy dogs'", "'the' at start", "'dogs' at end",
++            "'dogs are running a fox runs and a dog ran' entire content",
++            "('quick' ftand 'dogs') distance at most 6 words",
++            "('quick' ftand 'dogs') window 3 words", "('dogs' ftand 'quick') ordered",
++            "'dog' occurs at least 2 times", "('fox' ftand 'dog') same sentence",
++            "'the lazy dogs' using stop words ('the')", "'dogs' weight { 0.5 } ftor 'fox'",
++            "{ 'lazy', 'dogs' } all words", "{ 'lazy', 'brown' } any word" }) {
++          r.query("string-join(" + docs + "[text() contains text " + selection +
++            "] ! string(), '|')");
++        }
++        r.query("for $d score $s in " + docs + "[text() contains text 'dogs' ftor 'fox'] " +
++          "return string($d) || ' ' || round($s, 6)");
++        r.query("ft:search('" + NAME + "', ('dogs', 'fox')) ! (string() || ' ' || " +
++          "round(ft:score(.), 6))");
++        r.query("serialize(ft:extract(" + docs + "[text() contains text 'fox'], 'b', 1))");
++        r.query("serialize(ft:mark(" + docs + "[text() contains text 'dogs' ftor 'fox'], 'hit'))");
++        r.query("string-join(ft:tokens('" + NAME + "', 'd') ! (. || ':' || @count), ' ')");
++      });
++    }
++  }
++
 +  /** Full-text results after document and node updates, with and without UPDINDEX. */
 +  @Test public void fullTextIndexUpdates() {
 +    for(final boolean updindex : new boolean[] { false, true }) {
@@ -248,6 +322,15 @@ index 0000000000000000000000000000000000000000..fa480386a7b8e3e3daf6264a4f69411b
 +        r.probe();
 +        r.cmd(new Delete("more.xml"));
 +        r.probe();
++        r.cmd(new Add("a/one.xml", "<doc>first dogs</doc>"));
++        r.cmd(new Add("a/two.xml", "<doc>second fox</doc>"));
++        r.cmd(new Rename("a/one.xml", "b/one.xml"));
++        r.probe();
++        r.query("db:rename('" + NAME + "', 'a', 'c')");
++        r.query("db:put('" + NAME + "', <doc>put dogs</doc>, 'c/two.xml')");
++        r.cmd(new Add("dir", path("dir")));
++        r.probe();
++        r.query("db:get('" + NAME + "') ! db:path(.)");
 +        r.cmd(new Optimize());
 +        r.probe();
 +        r.query(tokens());
@@ -324,6 +407,24 @@ index 0000000000000000000000000000000000000000..fa480386a7b8e3e3daf6264a4f69411b
 +      r.query("let $m := db:get-binary('" + NAME + "') return " +
 +        "sort(map:keys($m)) ! (. || '=' || string($m(.)))");
 +    });
++    final String target = export.path();
++    compare(r -> {
++      r.cmd(new CreateDB(NAME, "<root/>"));
++      r.cmd(new BinaryPut("large.bin", path("large.bin")));
++      r.query("string(hash:md5(db:get-binary('" + NAME + "', 'large.bin')))");
++      r.query("db:put-binary('" + NAME + "', db:get-binary('" + NAME + "', 'large.bin'), " +
++        "'copy.bin')");
++      r.query("db:put-binary('" + NAME + "', string-join((1 to 100000) ! string()), 'text.bin')");
++      r.cmd(new Rename("copy.bin", "moved/copy.bin"));
++      for(final String path : new String[] { "moved/copy.bin", "text.bin" }) {
++        r.query("string(hash:md5(db:get-binary('" + NAME + "', '" + path + "')))");
++      }
++      r.query("db:list-details('" + NAME + "') ! string-join((string(), @size), ' ')");
++      export.delete();
++      r.cmd(new Export(target));
++      r.query("string(hash:md5(file:read-binary('" + target + "/moved/copy.bin')))");
++      export.delete();
++    });
 +  }
 +
 +  /** Binary resources that are added as raw input. */
@@ -391,6 +492,7 @@ index 0000000000000000000000000000000000000000..fa480386a7b8e3e3daf6264a4f69411b
 +      r.query("db:put-value('" + NAME + "', 'value', 'dir/v')");
 +      r.query("db:put-value('" + NAME + "', 'top', 'top')");
 +      r.info();
++      for(final String dir : new String[] { "", "dir", "dir/sub", "missing" }) r.listing(dir);
 +      r.query("db:info('" + NAME + "')//(documents, binaries, values) ! string()");
 +      for(final String dir : new String[] { "", "dir", "dir/sub", "dir/", "missing" }) {
 +        r.query("db:list('" + NAME + "', '" + dir + "')");
@@ -465,6 +567,24 @@ index 0000000000000000000000000000000000000000..fa480386a7b8e3e3daf6264a4f69411b
 +      r.cmd(new Delete("e"));
 +      r.resources();
 +    });
++    for(final boolean updindex : new boolean[] { false, true }) {
++      compare(r -> {
++        r.cmd(new Set(MainOptions.UPDINDEX, updindex));
++        r.cmd(new Set(MainOptions.FTINDEX, true));
++        r.cmd(new CreateDB(NAME, DOCS));
++        r.cmd(new Add("p.xml", "<doc>lazy dogs in p</doc>"));
++        r.query("db:put-value('" + NAME + "', 'v', 'val')");
++        r.query("db:put-binary('" + NAME + "', xs:hexBinary('02'), 'p.xml')");
++        r.probe();
++        r.query("db:put('" + NAME + "', <doc>back again dogs</doc>, 'val')");
++        r.probe();
++        r.cmd(new Optimize());
++        r.resources();
++        r.index();
++        r.query("db:optimize('" + NAME + "', false(), { 'ftindex': false() })");
++        r.resources();
++      });
++    }
 +  }
 +
 +  /** Errors raised for resources. */
@@ -714,6 +834,17 @@ index 0000000000000000000000000000000000000000..fa480386a7b8e3e3daf6264a4f69411b
 +      final String output = output(new InfoIndex(CmdIndexInfo.FULLTEXT));
 +      list.add("INFO INDEX FULLTEXT -> " +
 +        (output == null ? "failed" : output.contains(Text.NOT_AVAILABLE) ? "absent" : "present"));
++    }
++
++    /**
++     * Records the resources listed by the LIST command, without the sizes of value resources.
++     * @param path path
++     */
++    void listing(final String path) {
++      final Command cmd = new org.basex.core.cmd.List(NAME, path);
++      final String output = output(cmd);
++      list.add(cmd + " -> " + (output == null ? "failed" :
++        output.replaceAll("(?m)^(\\S+ +value +\\S+ +)\\d+", "$1")));
 +    }
 +
 +    /**

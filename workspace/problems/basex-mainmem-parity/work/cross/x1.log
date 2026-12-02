@@ -1,0 +1,64 @@
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+[ERROR] Tests run: 7, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 3.895 s <<< FAILURE! -- in org.basex.core.CrossProbeef072fTest
+[ERROR] org.basex.core.CrossProbeef072fTest.xList -- Time elapsed: 0.069 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+Step 6 differs ==> expected: <LIST Sandbox -> Input path   Type    Content-Type              Size  
+---------------------------------------------------
+dir/b.xml    xml     application/xml           2     
+dir/c.bin    binary  application/x-binary      10    
+dir/v        value   application/octet-stream  8     
+Sandbox.xml  xml     application/xml           2     
+top.bin      binary  application/x-binary      2     
+
+5 resource(s).
+> but was: <LIST Sandbox -> failed>
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1210)
+	at org.basex.core.CrossProbeef072fTest.compare(CrossProbeef072fTest.java:721)
+	at org.basex.core.CrossProbeef072fTest.xList(CrossProbeef072fTest.java:508)
+
+[ERROR] Failures: 
+[ERROR]   CrossProbeef072fTest.xList:508->compare:721 Step 6 differs ==> expected: <LIST Sandbox -> Input path   Type    Content-Type              Size  
+---------------------------------------------------
+dir/b.xml    xml     application/xml           2     
+dir/c.bin    binary  application/x-binary      10    
+dir/v        value   application/octet-stream  8     
+Sandbox.xml  xml     application/xml           2     
+top.bin      binary  application/x-binary      2     
+
+5 resource(s).
+> but was: <LIST Sandbox -> failed>
+[ERROR] Tests run: 7, Failures: 1, Errors: 0, Skipped: 0
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project basex: There are test failures.
+[ERROR] 
+[ERROR] See /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/work/mutation/repo/basex-core/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

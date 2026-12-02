@@ -284,6 +284,32 @@ index 2b5cd3d405f751e3496561f4a9cf88281c764f40..e2ba793bc744c4b4791f6124e9d37229
        if(export != null) export.progPos++;
      }
    }
+diff --git a/basex-core/src/main/java/org/basex/core/cmd/List.java b/basex-core/src/main/java/org/basex/core/cmd/List.java
+index 3833cb48bae6b56b238a060cffcb77c353162c01..d387fb186185b7d8c6d9d92b4756fbcc876fbb09 100644
+--- a/basex-core/src/main/java/org/basex/core/cmd/List.java
++++ b/basex-core/src/main/java/org/basex/core/cmd/List.java
+@@ -10,6 +10,7 @@ import org.basex.core.users.*;
+ import org.basex.data.*;
+ import org.basex.index.resource.*;
+ import org.basex.io.*;
++import org.basex.io.random.*;
+ import org.basex.util.*;
+ import org.basex.util.list.*;
+ 
+@@ -118,10 +119,12 @@ public final class List extends Command {
+           add(table, string, data.size(pre, Data.DOC), ResourceType.XML);
+         }
+         // list file resources
++        final MemFiles files = data.meta.files();
+         for(final ResourceType type : Resources.BINARIES) {
+           final IOFile bin = data.meta.dir(type);
+           for(final String path : resources.paths(root, type)) {
+-            add(table, path, type.filePath(bin, path).length(), type);
++            add(table, path, files != null ? files.get(type.filePath(path)).length() :
++              type.filePath(bin, path).length(), type);
+           }
+         }
+       } finally {
 diff --git a/basex-core/src/main/java/org/basex/core/cmd/Rename.java b/basex-core/src/main/java/org/basex/core/cmd/Rename.java
 index 23d1271d61ebc666b9e3bc5ec23d8fd2ca1deee0..e298f039860286c60b09b7d38084a501fbb89e68 100644
 --- a/basex-core/src/main/java/org/basex/core/cmd/Rename.java

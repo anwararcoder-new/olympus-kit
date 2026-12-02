@@ -3,34 +3,35 @@
 Private authoring record. Never upload. Never copy into the repo.
 
 ## Requirements (<= 10)
+v5 (2026-12-03, after DQ requirementCount FAIL on v4): 9 requirements in 14 sentences with long enumerations were
+merged into 7 families; R4+R5 (binary/value) and R7+R8 (same path/errors) became one each. Scope and tests unchanged.
 | R# | observable promise | sentence in meta.md (quote) | basis (SELECTED / REPOSITORY / AUTHORITY) |
 |---|---|---|---|
-| R1 | the full-text index is built on a main-memory database by FTINDEX at creation, CREATE INDEX and optimizing with the option on; dropped the same ways; INFO INDEX / INFO DB / db:info report it like the disk counterpart | "It can be removed the same ways, and `INFO INDEX`, `INFO DB` and `db:info` indicate its presence as they do for the disk equivalent" | SELECTED (routes: REPOSITORY) |
-| R2 | full-text expressions and `ft` functions return the disk counterpart's results for every language/stemming/case/diacritics/stop-word setting, wildcards and fuzzy | "full-text expressions and the `ft` functions return the same results as the disk equivalent" | SELECTED (oracle: disk counterpart) |
-| R3 | full-text results stay equal to the disk counterpart after document add/replace/delete and node updates, UPDINDEX on and off, and after optimize | "This holds after documents are inserted, updated or deleted, after node updates with and without `UPDINDEX`, and after a subsequent `OPTIMIZE`" | SELECTED |
-| R4 | binary resources: store, read, replace, rename, delete via commands and db functions like disk | "Binary and value resources may be added, written, retrieved, overwritten, moved and removed using the corresponding commands and `db` functions" | SELECTED |
-| R5 | value resources: store, read, replace, delete like disk (value rename untested: disk oracle bug, see Known gaps) | "Binary and value resources may be added, written, retrieved, overwritten, moved and removed" | SELECTED |
-| R6 | listings (DIR, db:dir, db:list, db:list-details), INFO DB / db:info counts and EXPORT / db:export show resources like the disk counterpart | "They appear in listings and resource details, are counted in the database information, and binaries are exported as on the disk equivalent" | SELECTED |
-| R7 | a document, binary or value at the same path is handled as on disk (replacement across kinds, rename onto a path) | "Where a document, binary or value is stored under the same path, it is treated as on the disk equivalent" | REPOSITORY (disk rules) |
-| R8 | every refusal raises the disk counterpart's error code | "wherever the disk equivalent fails with an error here, the main-memory database fails with the same error" | REPOSITORY |
-| R9 | no file is created under DBPATH or the temp dir while a main-memory database is in use (incl. files deleted again); exports write only to their target | "No new files will appear under the database path or within the temp folder while it is in use, even if they are immediately removed. Files are only produced by an export (`EXPORT` or `db:export`), and only into the target path" | SELECTED + maintainer statement "no disk representation" |
+| R1 | the full-text index is created and dropped by every route the disk counterpart has (FTINDEX at creation, CREATE INDEX, OPTIMIZE/db:optimize with the option on; DROP INDEX, optimize with it off); INFO INDEX / INFO DB / db:info report it like the disk counterpart | "A full-text index may be created and dropped in all the ways a disk database allows" | SELECTED (routes: REPOSITORY) |
+| R2 | full-text expressions and `ft` functions return the disk counterpart's results for every index option (language, stemming, case, diacritics, stop words, FTINCLUDE) and query option (wildcards, fuzzy) | "all valid full-text expressions and functions give the same results with any index and query options" | SELECTED (oracle: disk counterpart) |
+| R3 | full-text results stay equal to the disk counterpart after document and node updates, UPDINDEX on and off, and after OPTIMIZE | "also after updates with or without UPDINDEX and after OPTIMIZE" | SELECTED |
+| R4 | binary and value resources: store (PUT, ADD raw, db:add, ADDRAW), read, replace, rename, delete via commands and db functions like disk (value rename untested: disk oracle bug, see Known gaps) | "Binary and value resources can be stored and used with all valid commands and db functions" | SELECTED |
+| R5 | listings (DIR, db:dir, db:list, db:list-details), resource details (db:type, db:content-type, db:exists), INFO DB / db:info counts and EXPORT / db:export show resources like the disk counterpart | "should return the same results as running the same series of commands and queries against an equivalent database on disk" | SELECTED |
+| R6 | a document, binary or value at the same path is handled as on disk, and every refusal raises the disk counterpart's error code | "down to the outcome when a document and a resource share a path and the error returned when an operation fails" | REPOSITORY (disk rules) |
+| R7 | no file is created under DBPATH or the temp dir while a main-memory database is in use (incl. files deleted again); exports write only to their target | "No files are created on disk while the database is in use, not even ones that are deleted right away, except by an export into its target location" | SELECTED + maintainer statement "no disk representation" |
 
 ## Rule matrix (every authored test id appears exactly once here)
 | test id | R# | oracle | base-red reason | wrong implementation it kills |
 |---|---|---|---|---|
-| fullTextIndexLifecycle | R1 | disk twin (same commands/queries) | CREATE DB with FTINDEX and CREATE INDEX FULLTEXT fail with NO_MAINMEM | index built by one route only; drop or optimize routes not wired; INFO/db:info not reporting it |
+| fullTextIndexLifecycle | R1 | disk twin (same commands/queries) | CREATE DB with FTINDEX and CREATE INDEX FULLTEXT fail with NO_MAINMEM | index built by one route only; drop or optimize routes not wired; index of an empty or later-filled database, CREATE INDEX after updates or db:optimize index options not handled; INFO/db:info not reporting it |
 | fullTextIndexOptions | R2 | disk twin, 32 combinations of language x stemming x case x diacritics x stop words | CREATE DB with FTINDEX fails | index ignoring language/stemming/case/diacritics/stop words; wildcard/fuzzy/phrase search not supported |
+| fullTextQueryOptions | R2 | disk twin, ft:search query options x stemming, full-text operators, score, ft:score, ft:extract | CREATE DB with FTINDEX fails | positions, scores or operator evaluation differing for main-memory indexes ("every ... query option") |
 | fullTextIndexIncludes | R2 | disk twin, FTINCLUDE x FTMIXED | CREATE DB with FTINDEX fails | index ignoring included elements or mixed content ("identical settings") |
-| fullTextIndexUpdates | R3 | disk twin, UPDINDEX on/off, document and node updates, OPTIMIZE | CREATE DB with FTINDEX fails | index built once and not maintained; stale or missing hits after updates |
+| fullTextIndexUpdates | R3 | disk twin, UPDINDEX on/off, document and node updates, OPTIMIZE | CREATE DB with FTINDEX fails | index built once and not maintained; stale or missing hits after updates, document renames or directory input |
 | fullTextIndexHistories | R3 | disk twin, 4 seeds x UPDINDEX on/off, 40 random updates, small segment threshold | CREATE DB with FTINDEX fails | broken segment writes, merges, renames or buffer logs in main memory |
-| binaryResources | R4 | disk twin | BINARY PUT fails with NO_MAINMEM, db:put-binary with db:mainmem | binaries stored but not readable, replaceable, renamable or deletable through commands and functions |
+| binaryResources | R4 | disk twin | BINARY PUT fails with NO_MAINMEM, db:put-binary with db:mainmem | binaries stored but not readable, replaceable, renamable or deletable through commands and functions; large binaries truncated or not exported |
 | rawResources | R4 | disk twin (raw ADD, db:add binary/value/raw parser, CREATE DB with ADDRAW) | ADD with raw parser fails with NO_MAINMEM, db:add with db:mainmem | raw input and db:add of resources still refused ("added") |
-| valueResources | R5 | disk twin | db:put-value fails with db:mainmem | values not stored, not replaced, map form of db:get-value missing, delete not wired |
-| resourceListings | R6 | disk twin (DIR, db:dir sorted, db:list, db:list-details, INFO DB, db:info, db:type/content-type/exists) | BINARY PUT fails | resources stored but missing in listings, details or counts |
-| resourceExport | R6 | disk twin (EXPORT, db:export; documents and binaries only) | BINARY PUT fails | binaries not exported |
-| samePath | R7 | disk twin | db:put-binary fails with db:mainmem | documents, binaries and values at one path not replacing each other as on disk; REPLACE false ignored |
-| resourceErrors | R8 | disk twin (error codes only) | db:put-binary fails with db:mainmem, so the codes differ | different error codes for missing resources, directory paths, file parents, conflicts, renames |
-| noFiles | R9 | WatchService on DBPATH and the temp folder (creations seen even if removed), database directory absent; disk twin for results | CREATE DB with FTINDEX fails | temp-directory shortcut (35 lines, measured at Stage 00); spill files; temporary databases on disk |
+| valueResources | R4 | disk twin | db:put-value fails with db:mainmem | values not stored, not replaced, map form of db:get-value missing, delete not wired |
+| resourceListings | R5 | disk twin (DIR, LIST <db> without value sizes, db:dir sorted, db:list, db:list-details, INFO DB, db:info, db:type/content-type/exists) | BINARY PUT fails | resources stored but missing in listings, details or counts |
+| resourceExport | R5 | disk twin (EXPORT, db:export; documents and binaries only) | BINARY PUT fails | binaries not exported |
+| samePath | R6 | disk twin | db:put-binary fails with db:mainmem | documents, binaries and values at one path not replacing each other as on disk; REPLACE false ignored; full-text index keeping a document replaced by a resource |
+| resourceErrors | R6 | disk twin (error codes only) | db:put-binary fails with db:mainmem, so the codes differ | different error codes for missing resources, directory paths, file parents, conflicts, renames |
+| noFiles | R7 | WatchService on DBPATH and the temp folder (creations seen even if removed), database directory absent; disk twin for results | CREATE DB with FTINDEX fails | temp-directory shortcut (35 lines, measured at Stage 00); spill files; temporary databases on disk |
 
 ## Blind read (fresh subagent, description + clean repo only)
 2026-12-02, fresh general-purpose subagent, inputs: meta.md v1 + clean clone at the pin (no tests, no target/).
@@ -61,28 +62,65 @@ shortcut. Stage 02 must make it observable (watch DBPATH and the temp dir during
 |---|---|
 
 ## Crossing table (every clause x every named mode, run on the reference)
+2026-12-03. Every cell is a disk-twin comparison on the reference (same commands and queries, results equal step by
+step, no file created). Cells first run as a disposable probe (work/cross/CrossProbeef072fTest.java + the SQ probe
+work/cross/SqProbeef072fTest.java, never in a patch); the cells marked "new" were then added to the hidden test.
 | clause | mode | reference result | ok? |
 |---|---|---|---|
+| R1 created / dropped | CREATE DB with FTINDEX; CREATE INDEX; DROP INDEX (twice); OPTIMIZE with FTINDEX on/off; db:optimize ftindex true/false | parity; fullTextIndexLifecycle | ok |
+| R1 created / dropped | empty CREATE DB with FTINDEX, documents added and deleted later (UPDINDEX on/off) | parity; fullTextIndexLifecycle (new) | ok |
+| R1 created / dropped | CREATE INDEX after updates; db:optimize changing language/stemming/case of the index | parity; fullTextIndexLifecycle (new) | ok |
+| R1 created / dropped | AUTOOPTIMIZE on/off during updates | parity; fullTextIndexHistories + 24 SQ histories | ok |
+| R1 info | db:info ftindex, INFO DB FTINDEX, INFO INDEX FULLTEXT presence after every route | parity; index() in R1 cells | ok |
+| R2 index options | language en/de x stemming x case x diacritics x stop-word file (32 combinations) | parity; fullTextIndexOptions | ok |
+| R2 index options | FTINCLUDE none / p / b,i x FTMIXED on/off | parity; fullTextIndexIncludes | ok |
+| R2 query options | ft:search wildcards, fuzzy (+errors), mode phrase / all words | parity; fullTextIndexOptions | ok |
+| R2 query options | ft:search mode any / any word / all, ordered, distance, window, scope sentence, content at start / at end / entire content, x stemming on/off | parity; fullTextQueryOptions (new) | ok |
+| R2 expressions | contains text with ftand, ftor, ftnot, not in, at start, at end, entire content, distance, window, ordered, occurs, same sentence, using stop words, weight, all words, any word; score variables | parity; fullTextQueryOptions (new) | ok |
+| R2 ft functions | ft:search, ft:count, ft:mark, ft:tokens (all / prefix), ft:score, ft:extract | parity; fullTextIndexOptions + fullTextQueryOptions (new) | ok |
+| R3 node updates | insert, replace value, delete, rename, replace node, insert text x UPDINDEX on/off | parity; fullTextIndexUpdates, fullTextIndexHistories, 24 SQ histories (80 updates each, threshold 64) | ok |
+| R3 document updates | ADD, PUT, DELETE, db:add, db:put, db:delete x UPDINDEX on/off | parity; fullTextIndexUpdates | ok |
+| R3 document updates | RENAME and db:rename of documents and directories, ADD of an input directory | parity; fullTextIndexUpdates (new) | ok |
+| R3 then OPTIMIZE | OPTIMIZE after each history | parity; fullTextIndexUpdates/Histories | ok |
+| R4 binaries | BINARY PUT/GET, db:put-binary/get-binary (single, map), RENAME, db:rename, DELETE, db:delete | parity; binaryResources | ok |
+| R4 binaries | 300 KB binary from a file, binary copied from another binary, 100000-item string binary; rename, list sizes, export | parity; binaryResources (new) | ok |
+| R4 binaries | ADD with raw parser, db:add binary / raw parser, CREATE DB with ADDRAW from a directory | parity; rawResources | ok |
+| R4 values | db:put-value (sequence, map, empty array, empty sequence), replace, db:get-value (single, map), db:delete, DELETE, db:add value | parity; valueResources, rawResources | ok |
+| R4 values | value rename | not compared: disk oracle bug (U2) | n/a |
+| R5 listings | DIR, db:dir, db:list, db:list-details on root / dir / sub / missing | parity; resourceListings | ok |
+| R5 listings | LIST <db> [path] | **FAIL found by the crossing probe**: "LIST Sandbox -> failed" (sizes read from the file system). Fixed in List.java (sizes from MemFiles, like db:list-details); now parity; resourceListings (new), mutant A14 | ok after fix |
+| R5 details | db:exists, db:type, db:content-type for documents, binaries, values, directories, missing | parity; resourceListings | ok |
+| R5 info | INFO DB and db:info document/binary/value counts | parity; resourceListings | ok |
+| R5 export | EXPORT and db:export of documents and binaries | parity; resourceExport, binaryResources (new) | ok |
+| R6 same path | document / binary / value replacing each other, REPLACE false, rename onto a file | parity; samePath | ok |
+| R6 same path | same, with a full-text index and UPDINDEX on/off (document replaced by a binary and back, then OPTIMIZE) | parity; samePath (new) | ok |
+| R6 errors | missing, directory, file parent, conflicts, double renames, directory into itself | parity; resourceErrors (+A13 fix) | ok |
+| R6 histories | 24 random resource histories (put/delete/rename/add over commands and functions) | parity with U2/U4/U5 kept out | ok |
+| R7 no files | watch on DBPATH and temp folder during every scenario; 4000-element index + resources | no file created; noFiles + every test | ok |
+| R7 export only | EXPORT / db:export write only below the target | parity; resourceExport | ok |
+| out of scope | loading a disk database into main memory, OPTIMIZE ALL, data after closing, db:create (closes the database it creates) | not run | n/a |
 
 ## Mutation gate
+2026-12-03 rerun on the 14-test suite (work/mutation/results2.tsv); 2026-12-02 run on 13 tests in results.tsv.
 | id | family (A wrong / B correct-different / U accepted gap) | mutation | expected | observed (test that died) |
 |---|---|---|---|---|
-| A1 | A | temp file created and removed whenever an in-memory file is written | die: noFiles (+ watch in all) | died: all 13 |
-| A2 | A | headline path only: full-text index works, put-binary/BINARY PUT still refused | die: resource tests | died: binaryResources, valueResources, resourceListings, resourceExport, samePath, resourceErrors, noFiles |
-| A3 | A | resources only: CREATE INDEX FULLTEXT still refused | die: full-text tests | died: fullTextIndexLifecycle, Options, Includes, Updates, Histories, noFiles |
-| A4 | A | index built once, updates not applied (no finishUpdate) | die: fullTextIndexUpdates/Histories | died: fullTextIndexUpdates, fullTextIndexHistories, noFiles |
-| A5 | A | stemming ignored for main-memory indexes | die: fullTextIndexOptions | died: fullTextIndexOptions |
+| A1 | A | temp file created and removed whenever an in-memory file is written | die: noFiles (+ watch in all) | died: all 14 |
+| A2 | A | headline path only: full-text index works, put-binary/BINARY PUT still refused | die: resource tests | died: binaryResources, noFiles, resourceErrors, resourceExport, resourceListings, samePath, valueResources |
+| A3 | A | resources only: CREATE INDEX FULLTEXT still refused | die: full-text tests | died: fullTextIndexHistories, fullTextIndexIncludes, fullTextIndexLifecycle, fullTextIndexOptions, fullTextIndexUpdates, fullTextQueryOptions, noFiles, samePath |
+| A4 | A | index built once, updates not applied (no finishUpdate) | die: fullTextIndexUpdates/Histories | died: fullTextIndexHistories, fullTextIndexLifecycle, fullTextIndexUpdates, noFiles, samePath |
+| A5 | A | stemming ignored for main-memory indexes | die: fullTextIndexOptions | died: fullTextIndexLifecycle, fullTextIndexOptions, fullTextQueryOptions |
 | A7 | A | resources missing in DIR and db:dir | die: resourceListings | died: resourceListings |
 | A8 | A | binaries not exported | die: resourceExport | died: resourceExport |
-| A9 | A | resources of another type at the same path not deleted | die: samePath | died: samePath, binaryResources, valueResources, noFiles |
+| A9 | A | resources of another type at the same path not deleted | die: samePath | died: binaryResources, noFiles, samePath, valueResources |
 | A10 | A | no error for a resource stored below a file | die: resourceErrors | died: resourceErrors |
-| A11 | A | config-only: MAINMEM ignored, CREATE DB builds a disk database | die: all (database directory, watch) | died: all 13 |
-| A12 | A | segment renames lost in main memory | die: fullTextIndexUpdates/Histories | died: fullTextIndexUpdates, fullTextIndexHistories, noFiles |
+| A11 | A | config-only: MAINMEM ignored, CREATE DB builds a disk database | die: all (database directory, watch) | died: all 14 |
+| A12 | A | segment renames lost in main memory | die: fullTextIndexUpdates/Histories | died: fullTextIndexHistories, fullTextIndexUpdates, noFiles, samePath |
 | A13 | A | RENAME moves a directory into its own subdirectory (SQ probe finding, fixed in MemFiles.move) | die: resourceErrors | died: resourceErrors |
-| B1 | B | exact growth of in-memory files | pass | passed 13/13 |
-| B2 | B | directory entries listed in reverse order | pass | passed 13/13 |
-| B3 | B | INFO DB SIZE reports the size of the files in main memory | pass | passed 13/13 |
-| B4 | B | value resources report size 0 | pass | passed 13/13 |
+| A14 | A | LIST reads resource sizes from the file system (crossing table finding, fixed in List.java) | die: resourceListings | died: resourceListings |
+| B1 | B | exact growth of in-memory files | pass | passed 14/14 |
+| B2 | B | directory entries listed in reverse order | pass | passed 14/14 |
+| B3 | B | INFO DB SIZE reports the size of the files in main memory | pass | passed 14/14 |
+| B4 | B | value resources report size 0 | pass | passed 14/14 |
 | U1 | U | stop words re-read from the file instead of the snapshot | not tested (file never changes during a test) | - |
 | U2 | U | value rename (disk oracle drops the .basex suffix) | not tested | - |
 | U3 | U | modified dates, directory sizes, value sizes | not compared | - |
@@ -106,14 +144,12 @@ shortcut. Stage 02 must make it observable (watch DBPATH and the temp dir during
 | R# | public route | semantic owner | code | evidence |
 |---|---|---|---|---|
 | R1 | CREATE DB + FTINDEX, CREATE/DROP INDEX, OPTIMIZE, db:optimize, INFO INDEX/DB, db:info | MemData.createIndex/dropIndex/finishUpdate | MemData builds FTBuilder like DiskData; index files live in MetaData's MemFiles | fullTextIndexLifecycle |
-| R2 | contains text, ft:search/count/tokens/mark | FTIndex/FTSegment/FTList (unchanged logic) | DataAccess over MemFile (Storage seam); MetaData.access/output/input/length/exists; StopWords snapshot in memory | fullTextIndexOptions, fullTextIndexIncludes |
-| R3 | XQUF updates, ADD/PUT/DELETE, db:add/put/delete, OPTIMIZE, UPDINDEX | SegmentedIndex/IndexBuffer/IndexSegment | log append/truncate/read, segment rename/orphans/drop by name through MetaData; MemData.finishUpdate flushes indexes like DiskData | fullTextIndexUpdates, fullTextIndexHistories |
-| R4 | BINARY PUT/GET, RENAME, DELETE, raw ADD, CREATE DB ADDRAW, db:put-binary/get-binary/rename/delete/add | Resources, Binaries, update primitives | memory routes over MemFiles at the disk-relative paths raw/...; Builder.binary writes into memory; DBNew builds in memory for main-memory targets | binaryResources, rawResources |
-| R5 | db:put-value/get-value/delete/add | DBPut, DbGetValue, Resources | values/....basex in MemFiles, read through IOContent | valueResources |
-| R6 | DIR, db:dir, db:list, db:list-details, INFO DB, db:info, EXPORT, db:export | Binaries.paths/children, MetaData.resources/diskStats, Export | memory listings and counts; export copies memory binaries | resourceListings, resourceExport |
-| R7 | same-path replacement across documents/binaries/values | DbNew.putFile/deleteFiles, BinaryPut, Resources.delete | Resources.exists/io/delete shared by disk and memory | samePath |
-| R8 | error codes | existing checks reused; MemFiles.create/move refuse a file parent like the file system | IOException -> FOUP0002 / NAME_INVALID as on disk | resourceErrors |
-| R9 | no files | MetaData (dir == null -> MemFiles) | no temporary database, no spill builder, no index files on disk for main-memory targets | noFiles + watch in every test |
+| R2 | contains text, ft:search/count/tokens/mark/score/extract | FTIndex/FTSegment/FTList (unchanged logic) | DataAccess over MemFile (Storage seam); MetaData.access/output/input/length/exists; StopWords snapshot in memory | fullTextIndexOptions, fullTextIndexIncludes, fullTextQueryOptions |
+| R3 | XQUF updates, ADD/PUT/DELETE/RENAME, db:add/put/delete/rename, OPTIMIZE, UPDINDEX | SegmentedIndex/IndexBuffer/IndexSegment | log append/truncate/read, segment rename/orphans/drop by name through MetaData; MemData.finishUpdate flushes indexes like DiskData | fullTextIndexUpdates, fullTextIndexHistories |
+| R4 | BINARY PUT/GET, RENAME, DELETE, raw ADD, CREATE DB ADDRAW, db:put-binary/get-binary/put-value/get-value/rename/delete/add | Resources, Binaries, DBPut, DbGetValue, update primitives | memory routes over MemFiles at the disk-relative paths raw/... and values/....basex; Builder.binary writes into memory; DBNew builds in memory for main-memory targets | binaryResources, rawResources, valueResources |
+| R5 | DIR, LIST <db>, db:dir, db:list, db:list-details, INFO DB, db:info, EXPORT, db:export | Binaries.paths/children, MetaData.resources/diskStats, List, Export | memory listings, sizes and counts; export copies memory binaries | resourceListings, resourceExport |
+| R6 | same-path replacement across documents/binaries/values; error codes | DbNew.putFile/deleteFiles, BinaryPut, Resources.delete; MemFiles.create/move refuse a file parent like the file system | Resources.exists/io/delete shared by disk and memory; IOException -> FOUP0002 / NAME_INVALID as on disk | samePath, resourceErrors |
+| R7 | no files | MetaData (dir == null -> MemFiles) | no temporary database, no spill builder, no index files on disk for main-memory targets | noFiles + watch in every test |
 
 ## Predictions (write BEFORE every paid step)
 | date | step | prediction | actual | lesson |
@@ -184,3 +220,77 @@ shortcut. Stage 02 must make it observable (watch DBPATH and the temp dir during
   local_gate ALL 4 CELLS PASS (--network none, uid 1000): test-base 967+1skip/968 rc0; test-new 13/13 red rc1, all
   "Step N differs"; combined-base 967+1skip/968 rc0; combined-new 13/13 rc0. Fingerprint a58f5b1bf77986dd supersedes
   d72091eb35bd3403 (only the Dockerfile changed). No site action taken.
+
+- upload fingerprint 4dbd5ebdb3199ff3: Title.txt dedcc1680926c019; Category.txt 84dec3f4aa2c68de; meta.md 2921e27753dfc74d; test.patch aa51e7f5804d71ae; solution.patch d3b87649090e95fa; Dockerfile 980b633fbd83c2fb; Base 2957ba144860dc08; Repo.txt b8f9b31c8bf97cac; .tree.test 090b89aba01f9730f7d109ee53cb13d820cdd0c9; .tree.solution d82300fa71985cf4b13ffeafbab0ab23e3e8590f; .tree.combined dde1facf15f63c53d1cbb77a22352c73b1f08509
+- 2026-12-03: site prechecks 15/15 pass and Scope Gate PASSED (3 low-overlap neighbours, 0/962 discounted lines) on
+  fingerprint a58f5b1bf77986dd; Task Prompt Quality FAIL: requirementCount blocking, 0 majors, 0 minors. Repair:
+  meta.md v5 (drafts/meta.v5-count.md): 14 -> 10 sentences, 330 -> 260 words, enumerations (verbs, commands, option
+  lists) replaced by the disk-equivalent rule they were examples of; requirements 9 -> 7 (R4+R5, R7+R8 merged).
+  Tests, patches and Dockerfile unchanged (no new semantic run needed). Stale: Task Prompt Quality only (no runs yet).
+  Prediction before the next press: DQ PASS (requirementCount estimate ~6; residual risk = "AI-generated" flag on the
+  rewritten text, since 2 of 4 paragraphs are new wording).
+
+- upload fingerprint 00e8706d6d978bc1: Title.txt dedcc1680926c019; Category.txt 84dec3f4aa2c68de; meta.md a41f47efa5445c74; test.patch aa51e7f5804d71ae; solution.patch d3b87649090e95fa; Dockerfile 980b633fbd83c2fb; Base 2957ba144860dc08; Repo.txt b8f9b31c8bf97cac; .tree.test 090b89aba01f9730f7d109ee53cb13d820cdd0c9; .tree.solution d82300fa71985cf4b13ffeafbab0ab23e3e8590f; .tree.combined dde1facf15f63c53d1cbb77a22352c73b1f08509
+- 2026-12-03: Task Prompt Quality rerun on v5 (fingerprint 4dbd5ebdb3199ff3): requirementCount no longer blocking;
+  FAIL on 1 major too_prescriptive, quote = first sentence "Main-memory databases need to be able to hold whatever a
+  disk database holds." Repair v6 (drafts/meta.v6-prescriptive.md): imperative behavioural opener ("Make main-memory
+  databases support ...", style of reference/prompt-style.md) and, batched, "no physical backing" (implementation
+  wording) replaced by the observable "Nothing of the database is written to disk: ...". 10 -> 8 sentences, 239 words,
+  requirements still 7, no enumeration added. Tests/patches/Dockerfile unchanged. Stale: Task Prompt Quality only.
+  Prediction: DQ PASS; residual risk = another sentence read as prescriptive ("with the existing commands and `db`
+  functions" is the next candidate).
+
+- upload fingerprint 6e537899ebb402e3: Title.txt dedcc1680926c019; Category.txt 84dec3f4aa2c68de; meta.md a41f47efa5445c74; test.patch 65e47b5a54fce5e2; solution.patch b16ba3eb31dfa109; Dockerfile 980b633fbd83c2fb; Base 2957ba144860dc08; Repo.txt b8f9b31c8bf97cac; .tree.test d0353870d2c43e903c33da80f8a4161299a984af; .tree.solution ef367aa95c2f2a9a669a2b6a29096fc83d60c01e; .tree.combined cc793bf5f200ce85d52d8e8f7cc75987d8f6b319
+- 2026-12-03: Step 5 crossing table filled (was empty). Disposable crossing probe on the reference (work/cross/) ran 7
+  uncovered cells: 6 at parity, 1 real reference bug: `LIST <db>` failed on a main-memory database with resources
+  (sizes read from the file system). Fixed in List.java (sizes from MemFiles, as in db:list-details); solution now 43
+  files. Coverage added to the hidden test (14 tests): new fullTextQueryOptions (R2: query options, operators, scores,
+  ft:extract); fullTextIndexLifecycle + empty database, CREATE INDEX after updates, db:optimize index options (R1);
+  fullTextIndexUpdates + document RENAME/db:rename and directory ADD (R3); binaryResources + 300 KB binary, copy,
+  rename, export (R4); resourceListings + LIST <db> [path] with value sizes masked (R5, blind-read C5); samePath +
+  full-text index x UPDINDEX (R6). Reference 14/14; mutation gate rerun (results2.tsv): all 14 A mutants die incl.
+  A14 (LIST) on resourceListings, A2/A11; B1-B4 pass 14/14. Pristine new 14/14 red ("Step N differs"); combined new
+  14/14 x3 (work/proof2). IDE .project residue reverted again (work/ide-residue/project-2026-12-03.diff).
+  Stage 04: export + verify_patches ALL PASS (test 4 files 50107 B, solution 43 files 94779 B); leak_scan OK;
+  desc_lint OK. Stage 05: local_gate ALL 4 CELLS PASS (docker, --network none, uid 1000): test-base 967+1skip/968;
+  test-new 14/14 red; combined-base 967+1skip/968; combined-new 14/14. Fingerprint 6e537899ebb402e3 supersedes
+  00e8706d6d978bc1 (test.patch and solution.patch changed; meta.md, Dockerfile unchanged).
+  Stale on the site: everything uploaded with the old patches (prechecks, Scope Gate, image) needs the new upload;
+  Task Prompt Quality is still pending on meta v6 (text unchanged). No site action taken.
+
+- upload fingerprint f5ee9ef894111fd9: Title.txt dedcc1680926c019; Category.txt 84dec3f4aa2c68de; meta.md f3a290cc562eb2c0; test.patch 65e47b5a54fce5e2; solution.patch b16ba3eb31dfa109; Dockerfile 980b633fbd83c2fb; Base 2957ba144860dc08; Repo.txt b8f9b31c8bf97cac; .tree.test d0353870d2c43e903c33da80f8a4161299a984af; .tree.solution ef367aa95c2f2a9a669a2b6a29096fc83d60c01e; .tree.combined cc793bf5f200ce85d52d8e8f7cc75987d8f6b319
+- 2026-12-03: Task Prompt Quality on v6: FAIL, 1 major too_prescriptive on the opener "Make main-memory databases
+  support a full-text index and binary and value resources, which they currently refuse ..." and 1 minor redundancy
+  (the shared-paths/errors sentence restates the disk-equivalent rule). Repair v7 (drafts/meta.v7-prescriptive2.md):
+  the opener now states the behaviour (a main-memory database behaves exactly like its disk equivalent) and folds in
+  shared paths and failing operations, as the minor suggested; the refusal is the second sentence; repeated "as on the
+  disk equivalent" removed where the defined term already covers it; "existing commands" -> "same commands ... as on
+  disk". 8 -> 7 sentences, 239 -> 226 words, requirements still 7 (R6 quote moved into sentence 1; R7 quote fixed to
+  match the text). desc_lint OK, leak_scan OK, ledger_check OK. Tests, patches and Dockerfile unchanged: no semantic
+  rerun needed. Blind read not redone (wording only). Fingerprint f5ee9ef894111fd9 supersedes 6e537899ebb402e3.
+  Prediction: DQ PASS; residual risk = the opener read as a restatement-heavy definition ("down to ...") or a new
+  redundancy minor. No site action taken.
+- 2026-12-03 meta.md v8 (author-written, drafts/meta.v8-author-raw.md as typed; drafts/meta.v8-author.md as saved).
+  The author replaced v7 with a text in their own words. Kept verbatim except 6 fairness fixes against the tests:
+  "with the same input data" + "and settings" (scenarios create with FTINDEX/UPDINDEX); "returning an error if a
+  document or resource has more than one path" -> "the outcome when a document and a resource share the same path,
+  and the error returned when an operation fails" (R6 meaning was inverted); "main-memory does not" -> "main-memory
+  databases do not"; "similar information" -> "the same information" and "consistent results" -> "the same results"
+  (tests assert equality with disk); "followed by OPTIMIZE" -> "before and after OPTIMIZE" (probes run before the
+  OPTIMIZE too); "this paper" -> "this task". 225 words, 8 sentences, requirements still 7, quotes R1..R7 moved to the
+  new text. desc_lint OK (WARN "included" = content, not a hint), leak_scan OK, ledger_check OK. Tests, patches and
+  Dockerfile unchanged.
+
+- upload fingerprint c9041ec9d7c04c14: Title.txt dedcc1680926c019; Category.txt 84dec3f4aa2c68de; meta.md dad75713391a92e4; test.patch 65e47b5a54fce5e2; solution.patch b16ba3eb31dfa109; Dockerfile 980b633fbd83c2fb; Base 2957ba144860dc08; Repo.txt b8f9b31c8bf97cac; .tree.test d0353870d2c43e903c33da80f8a4161299a984af; .tree.solution ef367aa95c2f2a9a669a2b6a29096fc83d60c01e; .tree.combined cc793bf5f200ce85d52d8e8f7cc75987d8f6b319
+- 2026-12-03: Task Prompt Quality on v8 (fingerprint c9041ec9d7c04c14): FAIL, requirementCount blocking, 0 majors,
+  0 minors. v8 had re-introduced what v5 had removed: a standalone "This includes ..." sentence and long enumerations
+  (store/access/replace/rename/remove; listed/returned with detail/included/exported; index type/options/updates/
+  UPDINDEX/OPTIMIZE). Repair v9 (drafts/meta.v9-count.md), author's wording kept: "This includes" folded into
+  sentence 1 ("down to ..."), the two full-text sentences merged into one, the resource verb and consumer lists
+  replaced by "stored and used with all valid commands and db functions, just as if they were on disk" (listings,
+  details, info and export are commands, so the sentence-1 equivalence still covers R5 and the info part of R1), the
+  no-files sentence shortened. 8 -> 6 sentences, 225 -> 186 words, requirement_estimate ~4, still 7 ledger rows.
+  desc_lint OK, leak_scan OK, ledger_check OK. Tests, patches and Dockerfile unchanged.
+  Prediction: requirementCount not blocking; residual risk = a minor "vague" on "stored and used".
+
+- upload fingerprint 8badf212a4ab486d: Title.txt dedcc1680926c019; Category.txt 84dec3f4aa2c68de; meta.md 21c073e2cc6df9cf; test.patch 65e47b5a54fce5e2; solution.patch b16ba3eb31dfa109; Dockerfile 980b633fbd83c2fb; Base 2957ba144860dc08; Repo.txt b8f9b31c8bf97cac; .tree.test d0353870d2c43e903c33da80f8a4161299a984af; .tree.solution ef367aa95c2f2a9a669a2b6a29096fc83d60c01e; .tree.combined cc793bf5f200ce85d52d8e8f7cc75987d8f6b319

@@ -54,3 +54,6 @@ M = [
 ]
 M.append(('A','A13','directory moved into itself by RENAME (SQ probe finding)',[
  (J+'io/random/MemFiles.java','''    if(isDir(source) && (target.equals(source) || target.startsWith(prefix(source)))) {''','''    if(false) {''')]))
+M.append(('A','A14','LIST reads resource sizes from the file system (crossing table finding)',[
+ (J+'core/cmd/List.java','''            add(table, path, files != null ? files.get(type.filePath(path)).length() :
+              type.filePath(bin, path).length(), type);''','''            add(table, path, type.filePath(bin, path).length(), type);''')]))

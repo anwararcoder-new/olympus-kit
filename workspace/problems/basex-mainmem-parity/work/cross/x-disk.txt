@@ -1,0 +1,102 @@
+SET UPDINDEX true -> ok
+SET FTINDEX true -> ok
+CREATE DB Sandbox <docs><doc>The Quick brown foxes JUMPED over the lazy dogs</doc><doc>Dogs are running, a fox runs and a dog ran</doc><doc>Café crème and résumé, CAFE and cafe</doc><doc>Die schnellen Füchse sprangen über die müden Hunde</doc><doc>Häuser und Hausboote, HAUS und haus</doc><doc><p>mixed <b>con</b>tent and <i>emphasis</i> here</p></doc></docs> -> ok
+ADD TO a/one.xml <doc>first dogs</doc> -> ok
+ADD TO a/two.xml <doc>second fox</doc> -> ok
+string-join(ft:search('Sandbox', 'dogs') ! string(), '|') -> The Quick brown foxes JUMPED over the lazy dogs|Dogs are running, a fox runs and a dog ran|first dogs
+string-join(ft:search('Sandbox', 'fox') ! string(), '|') -> Dogs are running, a fox runs and a dog ran|second fox
+string-join(ft:search('Sandbox', 'lazy') ! string(), '|') -> The Quick brown foxes JUMPED over the lazy dogs
+string-join(ft:search('Sandbox', 'replaced') ! string(), '|') -> 
+string-join(ft:search('Sandbox', 'hunde') ! string(), '|') -> Die schnellen Füchse sprangen über die müden Hunde
+string-join(ft:search('Sandbox', 'put') ! string(), '|') -> 
+string-join(ft:search('Sandbox', 'more') ! string(), '|') -> 
+string-join(ft:search('Sandbox', 'inserted') ! string(), '|') -> 
+string-join(ft:search('Sandbox', 'additional') ! string(), '|') -> 
+string-join(ft:search('Sandbox', 'appended') ! string(), '|') -> 
+count(db:get('Sandbox')//*[text() contains text 'dogs']) -> 3
+ft:count(ft:search('Sandbox', 'dogs')) -> 3
+db:get('Sandbox')//text()[. contains text 'fo.*' using wildcards] ! string() -> The Quick brown foxes JUMPED over the lazy dogs
+Dogs are running, a fox runs and a dog ran
+second fox
+RENAME a/one.xml b/one.xml -> ok
+string-join(ft:search('Sandbox', 'dogs') ! string(), '|') -> The Quick brown foxes JUMPED over the lazy dogs|Dogs are running, a fox runs and a dog ran|first dogs
+string-join(ft:search('Sandbox', 'fox') ! string(), '|') -> Dogs are running, a fox runs and a dog ran|second fox
+string-join(ft:search('Sandbox', 'lazy') ! string(), '|') -> The Quick brown foxes JUMPED over the lazy dogs
+string-join(ft:search('Sandbox', 'replaced') ! string(), '|') -> 
+string-join(ft:search('Sandbox', 'hunde') ! string(), '|') -> Die schnellen Füchse sprangen über die müden Hunde
+string-join(ft:search('Sandbox', 'put') ! string(), '|') -> 
+string-join(ft:search('Sandbox', 'more') ! string(), '|') -> 
+string-join(ft:search('Sandbox', 'inserted') ! string(), '|') -> 
+string-join(ft:search('Sandbox', 'additional') ! string(), '|') -> 
+string-join(ft:search('Sandbox', 'appended') ! string(), '|') -> 
+count(db:get('Sandbox')//*[text() contains text 'dogs']) -> 3
+ft:count(ft:search('Sandbox', 'dogs')) -> 3
+db:get('Sandbox')//text()[. contains text 'fo.*' using wildcards] ! string() -> The Quick brown foxes JUMPED over the lazy dogs
+Dogs are running, a fox runs and a dog ran
+second fox
+db:rename('Sandbox', 'a', 'c') -> 
+string-join(ft:search('Sandbox', 'dogs') ! string(), '|') -> The Quick brown foxes JUMPED over the lazy dogs|Dogs are running, a fox runs and a dog ran|first dogs
+string-join(ft:search('Sandbox', 'fox') ! string(), '|') -> Dogs are running, a fox runs and a dog ran|second fox
+string-join(ft:search('Sandbox', 'lazy') ! string(), '|') -> The Quick brown foxes JUMPED over the lazy dogs
+string-join(ft:search('Sandbox', 'replaced') ! string(), '|') -> 
+string-join(ft:search('Sandbox', 'hunde') ! string(), '|') -> Die schnellen Füchse sprangen über die müden Hunde
+string-join(ft:search('Sandbox', 'put') ! string(), '|') -> 
+string-join(ft:search('Sandbox', 'more') ! string(), '|') -> 
+string-join(ft:search('Sandbox', 'inserted') ! string(), '|') -> 
+string-join(ft:search('Sandbox', 'additional') ! string(), '|') -> 
+string-join(ft:search('Sandbox', 'appended') ! string(), '|') -> 
+count(db:get('Sandbox')//*[text() contains text 'dogs']) -> 3
+ft:count(ft:search('Sandbox', 'dogs')) -> 3
+db:get('Sandbox')//text()[. contains text 'fo.*' using wildcards] ! string() -> The Quick brown foxes JUMPED over the lazy dogs
+Dogs are running, a fox runs and a dog ran
+second fox
+db:get('Sandbox') ! db:path(.) -> Sandbox.xml
+b/one.xml
+c/two.xml
+ADD TO dirdocs /tmp/Sandbox-54660/input-ef072f/dir -> ok
+string-join(ft:search('Sandbox', 'dogs') ! string(), '|') -> The Quick brown foxes JUMPED over the lazy dogs|Dogs are running, a fox runs and a dog ran|first dogs|raw input with dogs
+string-join(ft:search('Sandbox', 'fox') ! string(), '|') -> Dogs are running, a fox runs and a dog ran|second fox
+string-join(ft:search('Sandbox', 'lazy') ! string(), '|') -> The Quick brown foxes JUMPED over the lazy dogs
+string-join(ft:search('Sandbox', 'replaced') ! string(), '|') -> 
+string-join(ft:search('Sandbox', 'hunde') ! string(), '|') -> Die schnellen Füchse sprangen über die müden Hunde
+string-join(ft:search('Sandbox', 'put') ! string(), '|') -> 
+string-join(ft:search('Sandbox', 'more') ! string(), '|') -> 
+string-join(ft:search('Sandbox', 'inserted') ! string(), '|') -> 
+string-join(ft:search('Sandbox', 'additional') ! string(), '|') -> 
+string-join(ft:search('Sandbox', 'appended') ! string(), '|') -> 
+count(db:get('Sandbox')//*[text() contains text 'dogs']) -> 4
+ft:count(ft:search('Sandbox', 'dogs')) -> 4
+db:get('Sandbox')//text()[. contains text 'fo.*' using wildcards] ! string() -> The Quick brown foxes JUMPED over the lazy dogs
+Dogs are running, a fox runs and a dog ran
+second fox
+db:put('Sandbox', <doc>put dogs</doc>, 'c/two.xml') -> 
+string-join(ft:search('Sandbox', 'dogs') ! string(), '|') -> The Quick brown foxes JUMPED over the lazy dogs|Dogs are running, a fox runs and a dog ran|first dogs|put dogs|raw input with dogs
+string-join(ft:search('Sandbox', 'fox') ! string(), '|') -> Dogs are running, a fox runs and a dog ran
+string-join(ft:search('Sandbox', 'lazy') ! string(), '|') -> The Quick brown foxes JUMPED over the lazy dogs
+string-join(ft:search('Sandbox', 'replaced') ! string(), '|') -> 
+string-join(ft:search('Sandbox', 'hunde') ! string(), '|') -> Die schnellen Füchse sprangen über die müden Hunde
+string-join(ft:search('Sandbox', 'put') ! string(), '|') -> put dogs
+string-join(ft:search('Sandbox', 'more') ! string(), '|') -> 
+string-join(ft:search('Sandbox', 'inserted') ! string(), '|') -> 
+string-join(ft:search('Sandbox', 'additional') ! string(), '|') -> 
+string-join(ft:search('Sandbox', 'appended') ! string(), '|') -> 
+count(db:get('Sandbox')//*[text() contains text 'dogs']) -> 5
+ft:count(ft:search('Sandbox', 'dogs')) -> 5
+db:get('Sandbox')//text()[. contains text 'fo.*' using wildcards] ! string() -> The Quick brown foxes JUMPED over the lazy dogs
+Dogs are running, a fox runs and a dog ran
+OPTIMIZE -> ok
+string-join(ft:search('Sandbox', 'dogs') ! string(), '|') -> The Quick brown foxes JUMPED over the lazy dogs|Dogs are running, a fox runs and a dog ran|first dogs|put dogs|raw input with dogs
+string-join(ft:search('Sandbox', 'fox') ! string(), '|') -> Dogs are running, a fox runs and a dog ran
+string-join(ft:search('Sandbox', 'lazy') ! string(), '|') -> The Quick brown foxes JUMPED over the lazy dogs
+string-join(ft:search('Sandbox', 'replaced') ! string(), '|') -> 
+string-join(ft:search('Sandbox', 'hunde') ! string(), '|') -> Die schnellen Füchse sprangen über die müden Hunde
+string-join(ft:search('Sandbox', 'put') ! string(), '|') -> put dogs
+string-join(ft:search('Sandbox', 'more') ! string(), '|') -> 
+string-join(ft:search('Sandbox', 'inserted') ! string(), '|') -> 
+string-join(ft:search('Sandbox', 'additional') ! string(), '|') -> 
+string-join(ft:search('Sandbox', 'appended') ! string(), '|') -> 
+count(db:get('Sandbox')//*[text() contains text 'dogs']) -> 5
+ft:count(ft:search('Sandbox', 'dogs')) -> 5
+db:get('Sandbox')//text()[. contains text 'fo.*' using wildcards] ! string() -> The Quick brown foxes JUMPED over the lazy dogs
+Dogs are running, a fox runs and a dog ran
+string-join(ft:tokens('Sandbox') ! (. || ':' || @count), ' ') -> a:2 and:4 are:1 con:1 die:2 dog:1 fox:1 put:1 ran:1 raw:1 the:2 und:2 cafe:3 dogs:5 haus:2 here:1 lazy:1 over:1 runs:1 tent:1 uber:1 with:1 brown:1 creme:1 first:1 foxes:1 hunde:1 input:1 mixed:1 muden:1 quick:1 fuchse:1 hauser:1 jumped:1 resume:1 running:1 emphasis:1 sprangen:1 hausboote:1 schnellen:1

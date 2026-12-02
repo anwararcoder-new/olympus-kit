@@ -1,0 +1,7 @@
+Main-memory databases need to be able to hold whatever a disk database holds. They currently refuse a full-text index and binary and value resources, while a disk database will happily accept all of these. The disk equivalent of a main-memory database is simply a disk database generated from identical inputs and settings and subject to identical commands and queries, and the main-memory database should behave just like it.
+
+The full-text index can be created and dropped in every way the disk equivalent allows, and the database and index information report it in the same way. Full-text expressions and `ft` functions return the same results as on the disk equivalent for every index and query option, also after updates to documents and nodes with or without `UPDINDEX` and after a subsequent `OPTIMIZE`.
+
+Binary and value resources can be stored, read, replaced, renamed and deleted with the existing commands and `db` functions, and they show up in listings, resource details, database information and exports as on the disk equivalent. Paths shared by documents and resources, and operations that fail, give the same outcome and the same error as on the disk equivalent.
+
+There is of course still no physical backing of the database. No new files appear under the database path or in the temp folder while it is in use, even if they are immediately removed, and only an export writes files, into its target path. Loading a pre-existing disk database into main memory, `OPTIMIZE ALL` and retaining data after the database is closed are beyond the remit of this work.
