@@ -163,3 +163,24 @@ shortcut. Stage 02 must make it observable (watch DBPATH and the temp dir during
   tests-only new 13/13 red (feature reason, no compile error); tests-only base 967 passed + 1 pre-existing skip / 968;
   tests+solution base 967 + 1 skip / 968; tests+solution new 13/13 green x3. ledger_check OK (9 req, 13 tests).
   Evidence: work/proof/*.xml, work/mutation/results.tsv. Next: Step 6 (Stages 04-05, patches + Docker).
+
+- upload fingerprint d72091eb35bd3403: Title.txt dedcc1680926c019; Category.txt 84dec3f4aa2c68de; meta.md 3df5727e01025ddf; test.patch aa51e7f5804d71ae; solution.patch d3b87649090e95fa; Dockerfile 78736bf7730045c2; Base 2957ba144860dc08; Repo.txt 54800faf9e25435f; .tree.test 090b89aba01f9730f7d109ee53cb13d820cdd0c9; .tree.solution d82300fa71985cf4b13ffeafbab0ab23e3e8590f; .tree.combined dde1facf15f63c53d1cbb77a22352c73b1f08509
+- 2026-12-02: Step 6 (Stages 04-05). Exported from repo/.olympus-owners (test 4 paths incl. test.sh 100755; solution 42
+  paths; disjoint). IDE-generated Eclipse residue reverted (backup work/ide-residue/), apt prefs excluded.
+  verify_patches ALL PASS (test/solution/test->sol/sol->test trees, 137221 bytes). Semantic binding re-run on
+  patch-reconstructed pristine clones (git apply, mvn -o, uid 1000, no docker): test-base 967+1skip/968 rc0;
+  test-new 13/13 red rc1 (all "Step N differs", feature reason); combined-base 967+1skip/968 rc0; combined-new 13/13
+  rc0 (site/local-*.xml). local_gate.sh UNPROVEN: docker daemon inactive on this host (needs sudo). The current
+  Dockerfile (Temurin 25 from the base image, sha 78736bf7730045c2) has never been built: the probe precheck built the
+  JDK 21 variant (probe/Dockerfile.jdk21). First site precheck = its first build; Stage 05 static review OK.
+  Fingerprint d72091eb35bd3403. No site action taken.
+
+- upload fingerprint a58f5b1bf77986dd: Title.txt dedcc1680926c019; Category.txt 84dec3f4aa2c68de; meta.md 3df5727e01025ddf; test.patch aa51e7f5804d71ae; solution.patch d3b87649090e95fa; Dockerfile 980b633fbd83c2fb; Base 2957ba144860dc08; Repo.txt 54800faf9e25435f; .tree.test 090b89aba01f9730f7d109ee53cb13d820cdd0c9; .tree.solution d82300fa71985cf4b13ffeafbab0ab23e3e8590f; .tree.combined dde1facf15f63c53d1cbb77a22352c73b1f08509
+- 2026-12-02: Stage 05 proven with docker (Docker Desktop 29.9.3; engine DNS set in ~/.docker/daemon.json because the
+  VM resolver failed). First real build exposed a Dockerfile defect: root-owned target/ made uid 1000 fail resources
+  copy ("Operation not permitted"), so every cell failed and test-new was red for the wrong reason. Fix: delete all
+  target/ dirs before the final chmod (dependencies stay in /opt/m2; test.sh rebuilds offline). local_gate.sh fixed
+  too (rc>=125 = container never ran; all-fail check now gates; temp dir under $HOME for Docker Desktop sharing).
+  local_gate ALL 4 CELLS PASS (--network none, uid 1000): test-base 967+1skip/968 rc0; test-new 13/13 red rc1, all
+  "Step N differs"; combined-base 967+1skip/968 rc0; combined-new 13/13 rc0. Fingerprint a58f5b1bf77986dd supersedes
+  d72091eb35bd3403 (only the Dockerfile changed). No site action taken.

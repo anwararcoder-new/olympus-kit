@@ -7,7 +7,8 @@ set -uo pipefail
 P="$(cd "$1" && pwd)"; KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 command -v docker >/dev/null || { echo "UNPROVEN: docker not available here. Run this script on a machine with docker."; exit 3; }
 PIN="$(tr -d '[:space:]' < "$P/Base Commit.txt")"
-TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
+# Docker Desktop only shares the home directory by default, so bind-mounted proof files live under it.
+TMP="$(mktemp -d "${OLYMPUS_GATE_TMP:-$HOME/.cache}/olympus-gate.XXXXXX")"; trap 'rm -rf "$TMP"' EXIT
 TAG="olympus-local-$(basename "$P" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9\n' '-')"
 git clone --quiet --no-hardlinks "$P/repo" "$TMP/ctx" && git -C "$TMP/ctx" checkout --quiet --detach "$PIN"
 rm -rf "$TMP/ctx/.olympus-owners"
@@ -23,6 +24,8 @@ cell() { # <label> <patches> <mode> <expect rc: zero|nonzero>
     ./test.sh --output_path /out/report.xml $mode" > "$TMP/$label.log" 2>&1
   local rc=$?
   [ $rc -eq 97 ] && { echo "FAIL $label: patch did not apply inside the image"; FAILED=1; return; }
+  # 125/126/127: docker itself could not start the container (mounts denied, bad image, ...): never a test result
+  [ $rc -ge 125 ] && [ ! -s "$TMP/out-$label/report.xml" ] && { echo "FAIL $label: container did not run (rc=$rc)"; tail -5 "$TMP/$label.log"; FAILED=1; return; }
   cp "$TMP/out-$label/report.xml" "$TMP/$label.xml" 2>/dev/null || echo '<testsuites/>' > "$TMP/$label.xml"
   local summary; summary="$(python3 -I "$KIT/scripts/junit_check.py" "$TMP/$label.xml" 2>&1 | head -1)"
   if { [ "$exp" = zero ] && [ $rc -eq 0 ]; } || { [ "$exp" = nonzero ] && [ $rc -ne 0 ]; }; then
@@ -35,7 +38,8 @@ cell() { # <label> <patches> <mode> <expect rc: zero|nonzero>
 FAILED=0
 cell test-base "test.patch" base zero
 cell test-new "test.patch" new nonzero
-python3 -I "$KIT/scripts/junit_check.py" "$TMP/test-new.xml" --expect all-fail | tail -3
+python3 -I "$KIT/scripts/junit_check.py" "$TMP/test-new.xml" --expect all-fail > "$TMP/allfail.txt" 2>&1 || FAILED=1
+tail -3 "$TMP/allfail.txt"
 cell combined-base "test.patch solution.patch" base zero
 cell combined-new "test.patch solution.patch" new zero
 [ "${2:-}" = "--keep-image" ] || docker rmi -f "$TAG" >/dev/null 2>&1

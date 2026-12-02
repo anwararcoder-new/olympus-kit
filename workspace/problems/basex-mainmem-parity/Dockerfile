@@ -26,6 +26,9 @@ RUN mvn -B -ntp -pl basex-core -am test-compile \
  && mvn -B -ntp dependency:get -Dartifact=org.junit.platform:junit-platform-launcher:6.1.3 \
  && mvn -o -B -ntp -pl basex-core test-compile
 
-RUN chmod -R a+rwX /app /opt/m2
+# Drop the root-owned build output: the runtime user rebuilds it offline from /opt/m2 (copying resources onto files it
+# does not own fails with "Operation not permitted"), and patched sources never meet stale classes.
+RUN find /app -name target -type d -prune -exec rm -rf {} + \
+ && chmod -R a+rwX /app /opt/m2
 
 CMD ["/bin/bash"]
