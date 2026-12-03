@@ -332,3 +332,24 @@ work/cross/SqProbeef072fTest.java, never in a patch); the cells marked "new" wer
   967+1/968, test-new 14/14 red, combined-base 967+1/968, combined-new 14/14).
 
 - upload fingerprint b3573fc411d6f501: Title.txt dedcc1680926c019; Category.txt 84dec3f4aa2c68de; meta.md 21c073e2cc6df9cf; test.patch 9e7177f94eb9ced1; solution.patch 56883d073f850667; Dockerfile 980b633fbd83c2fb; Base 2957ba144860dc08; Repo.txt b8f9b31c8bf97cac; .tree.test 39a1d7ed9d189c15e90b94ec397e7b7a51490332; .tree.solution 181ae363879da7ddfa0fe2c17a98eeee95c8c112; .tree.combined 6de32456020e7eb9e6fa9dac0646fff2026a4c0e
+- 2026-12-03: SQ round 3 on fingerprint b3573fc411d6f501: FAIL, 1 blocking + design note (non-blocking, repeated).
+  Blocking: BINARY PUT of a 2.2 GB binary into a main-memory database fails ("File too large for main memory") and
+  leaves a truncated resource; disk stores it. Validated by code reading: MemFile kept one byte[] (2 GiB cap, the
+  round-2 bound check turned overflow into that error) and every resource writer did files.create(path) before
+  writing; Resources.io() also materialized the whole resource (new IOContent(file.read())), so reads over 2 GiB would
+  fail too. Not reproduced at 2.2 GB locally (about 2 GB RAM free, swap full: risk of OOM-killing the IDE).
+  Fix: MemFile stores contents in 1 MiB blocks addressed by long offsets (last block grows gradually, so small files
+  stay small), with inputStream(); new io/IOMem streams a MemFile (lazy like IOFile on disk) and replaces IOContent in
+  Resources.io and DbGetValue; Export streams memory binaries; BinaryPut, DBPutBinary, DBPut and DBNew write into a
+  new MemFile and add it with files.put only after the write succeeded (no truncated resource on failure).
+  Probe (work/sq7/BlockProbeef072fTest.java, r3-probe.log): 3000 random writes/truncations/reads across block
+  borders equal to a reference array; 20 MB binary: BINARY PUT, db:list-details size, content deep-equal, export
+  size, db:put-binary copy all equal to disk; failed db:put-binary leaves no resource on either side. 14/14 tests
+  green. Design note (one storage object for the ~15 forks) still not done: non-blocking, large blast radius.
+  No test for > 2 GiB (heap/time in the test environment). solution.patch 102259 bytes, 45 files (IOMem added),
+  tree e19a0174; test.patch unchanged (39a1d7ed); verify ALL PASS; leak_scan OK.
+- 2026-12-03: local_gate on SQ round 3 patches: first try FAIL build (Docker Desktop daemon EOF under memory pressure,
+  not the patches); retry ALL 4 CELLS PASS (test-base 967+1/968, test-new 14/14 red, combined-base 967+1/968,
+  combined-new 14/14) on fingerprint 6e15508d8206ef1d.
+
+- upload fingerprint 6e15508d8206ef1d: Title.txt dedcc1680926c019; Category.txt 84dec3f4aa2c68de; meta.md 21c073e2cc6df9cf; test.patch 9e7177f94eb9ced1; solution.patch a71455f21d04137e; Dockerfile 980b633fbd83c2fb; Base 2957ba144860dc08; Repo.txt b8f9b31c8bf97cac; .tree.test 39a1d7ed9d189c15e90b94ec397e7b7a51490332; .tree.solution e19a0174d79930263c91784fa05faf1dd3ebe6ca; .tree.combined df9670bc7be484db33fc923500c41a18d64503ba

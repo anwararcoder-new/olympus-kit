@@ -1,0 +1,114 @@
+package org.basex.io.random;
+
+import java.io.*;
+import java.util.*;
+
+import org.basex.util.*;
+
+/**
+ * File of a main-memory database.
+ *
+ * @author BaseX Team, BSD License
+ */
+public final class MemFile implements Storage {
+  /** Contents. */
+  private byte[] bytes = Token.EMPTY;
+  /** Length of the contents. */
+  private int length;
+  /** Time of the last modification. */
+  private long time = System.currentTimeMillis();
+
+  @Override
+  public synchronized void read(final long pos, final byte[] target, final int len)
+      throws IOException {
+    if(pos < 0 || pos + len > length) throw new EOFException();
+    Array.copyToStart(bytes, (int) pos, len, target);
+  }
+
+  @Override
+  public void write(final long pos, final byte[] source, final int len) throws IOException {
+    write(pos, source, 0, len);
+  }
+
+  /**
+   * Writes bytes at the specified position.
+   * @param pos position
+   * @param source bytes to write
+   * @param off offset of the first byte
+   * @param len number of bytes to write
+   * @throws IOException I/O exception
+   */
+  private synchronized void write(final long pos, final byte[] source, final int off,
+      final int len) throws IOException {
+    final int start = size(pos), end = size(pos + len);
+    if(end > length) length(end);
+    Array.copy(source, off, len, bytes, start);
+    time = System.currentTimeMillis();
+  }
+
+  @Override
+  public synchronized long length() {
+    return length;
+  }
+
+  @Override
+  public synchronized void length(final long len) throws IOException {
+    final int l = size(len);
+    if(l > bytes.length) bytes = Arrays.copyOf(bytes, Math.max(l, Array.newCapacity(length)));
+    else if(l < length) Arrays.fill(bytes, l, length, (byte) 0);
+    length = l;
+    time = System.currentTimeMillis();
+  }
+
+  @Override
+  public void close() { }
+
+  /**
+   * Checks if the specified position or length can be represented in main memory.
+   * @param size position or length
+   * @return size as integer
+   * @throws IOException I/O exception
+   */
+  private static int size(final long size) throws IOException {
+    if(size < 0 || size > Array.MAX_SIZE) {
+      throw new IOException("File too large for main memory: " + size + " bytes.");
+    }
+    return (int) size;
+  }
+
+  /**
+   * Returns the time of the last modification.
+   * @return time in milliseconds
+   */
+  public synchronized long time() {
+    return time;
+  }
+
+  /**
+   * Returns a copy of the contents.
+   * @return contents
+   */
+  public synchronized byte[] read() {
+    return Arrays.copyOf(bytes, length);
+  }
+
+  /**
+   * Returns an output stream that appends bytes to the file.
+   * @return output stream
+   */
+  public OutputStream outputStream() {
+    return new OutputStream() {
+      @Override
+      public void write(final int b) throws IOException {
+        write(new byte[] { (byte) b }, 0, 1);
+      }
+
+      @Override
+      public void write(final byte[] b, final int off, final int len) throws IOException {
+        synchronized(MemFile.this) {
+          MemFile.this.write(length, b, off, len);
+        }
+      }
+    };
+  }
+}

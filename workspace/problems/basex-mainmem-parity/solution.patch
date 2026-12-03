@@ -90,7 +90,7 @@ index 65fbb40dff2a94071f6f0a7cd8ae300589c08957..06594c0c2313a6238cffd4b08c8a0424
      try(BufferInput bi = BufferInput.get(bin)) {
        bi.transferTo(out);
 diff --git a/basex-core/src/main/java/org/basex/core/cmd/BinaryPut.java b/basex-core/src/main/java/org/basex/core/cmd/BinaryPut.java
-index d4fbe862ef939cf813584fd56a0c9bff5f2dbcaa..f57029c0157d21344feeac54ffdf34f4cab7be6f 100644
+index d4fbe862ef939cf813584fd56a0c9bff5f2dbcaa..e136347f5095ee037c12936dba3c0b860e30d9cd 100644
 --- a/basex-core/src/main/java/org/basex/core/cmd/BinaryPut.java
 +++ b/basex-core/src/main/java/org/basex/core/cmd/BinaryPut.java
 @@ -13,6 +13,7 @@ import org.basex.index.resource.*;
@@ -130,7 +130,7 @@ index d4fbe862ef939cf813584fd56a0c9bff5f2dbcaa..f57029c0157d21344feeac54ffdf34f4
        data.resources.delete(path, ResourceType.VALUE);
      }
      return info(QUERY_EXECUTED_X_X, "", jc().performance);
-@@ -103,17 +104,44 @@ public final class BinaryPut extends ACreate {
+@@ -103,17 +104,46 @@ public final class BinaryPut extends ACreate {
      if(file.isDir()) file.delete();
  
      try(PrintOutput po = new PrintOutput(file)) {
@@ -158,12 +158,14 @@ index d4fbe862ef939cf813584fd56a0c9bff5f2dbcaa..f57029c0157d21344feeac54ffdf34f4
 +   */
 +  public static void put(final InputSource in, final MemFiles files, final String path)
 +      throws IOException {
-+    // replace directory with the same name
-+    if(files.isDir(path)) files.delete(path);
-+
-+    try(PrintOutput po = PrintOutput.get(files.create(path).outputStream())) {
++    // the resource is only added if all bytes have been written
++    final MemFile file = new MemFile();
++    try(PrintOutput po = PrintOutput.get(file.outputStream())) {
 +      put(in, po);
 +    }
++    // replace directory with the same name
++    if(files.isDir(path)) files.delete(path);
++    files.put(path, file);
 +  }
 +
 +  /**
@@ -243,7 +245,7 @@ index ef81a83e1fd22d2a7382d223ceb937ea75633c67..1074f35eb59b785b43484d363bd3ccff
          final IOFile bin = data.meta.file(path, type);
          bin.children((fn, attrs) -> {
 diff --git a/basex-core/src/main/java/org/basex/core/cmd/Export.java b/basex-core/src/main/java/org/basex/core/cmd/Export.java
-index 2b5cd3d405f751e3496561f4a9cf88281c764f40..e2ba793bc744c4b4791f6124e9d372299c9341e9 100644
+index 2b5cd3d405f751e3496561f4a9cf88281c764f40..284f656e9ccb6855a113f41bcd126e0b10ba320b 100644
 --- a/basex-core/src/main/java/org/basex/core/cmd/Export.java
 +++ b/basex-core/src/main/java/org/basex/core/cmd/Export.java
 @@ -12,6 +12,7 @@ import org.basex.data.*;
@@ -279,7 +281,7 @@ index 2b5cd3d405f751e3496561f4a9cf88281c764f40..e2ba793bc744c4b4791f6124e9d37229
          export.progFile = io;
        }
 -      new IOFile(source, file).copyTo(unique(target, io.path()));
-+      if(mem != null) unique(target, io.path()).write(mem.get(dir + '/' + file).read());
++      if(mem != null) unique(target, io.path()).write(mem.get(dir + '/' + file).inputStream());
 +      else new IOFile(source, file).copyTo(unique(target, io.path()));
        if(export != null) export.progPos++;
      }
@@ -1112,7 +1114,7 @@ index 0ba64d1787127933d0acf42456725716e87ec22e..91ceac5dae4bd1235ea731098551f184
  
    /**
 diff --git a/basex-core/src/main/java/org/basex/index/resource/Resources.java b/basex-core/src/main/java/org/basex/index/resource/Resources.java
-index 9f62a0c1e0f2d70507dcb6f9fd08d113f4a8640d..180b6a8ce288434e4aa6dec9db8b04a7f3556b65 100644
+index 9f62a0c1e0f2d70507dcb6f9fd08d113f4a8640d..af5234789e216ddf1446d930d6259a0daf832d4a 100644
 --- a/basex-core/src/main/java/org/basex/index/resource/Resources.java
 +++ b/basex-core/src/main/java/org/basex/index/resource/Resources.java
 @@ -6,6 +6,7 @@ import org.basex.data.*;
@@ -1152,7 +1154,7 @@ index 9f62a0c1e0f2d70507dcb6f9fd08d113f4a8640d..180b6a8ce288434e4aa6dec9db8b04a7
 +    if(files == null) return file(path, type);
 +    final String pth = data.meta.memPath(path, type);
 +    final MemFile file = files.isDir(pth) ? null : files.get(pth);
-+    return file != null ? new IOContent(file.read(), path) : null;
++    return file != null ? new IOMem(file, path) : null;
 +  }
 +
    /**
@@ -1192,6 +1194,68 @@ index ffb700956b8fda2fcc33e0a13868bab545e50ad6..133cd72ae905f9e59efe39b950d30b39
            (int) state[1]);
      }
      if(pristine) segments = new IndexSegment[] { new ValueBase(data, type, name) };
+diff --git a/basex-core/src/main/java/org/basex/io/IOMem.java b/basex-core/src/main/java/org/basex/io/IOMem.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..46cf571b56826b4f6c552c6ca64d4077fd0a2e22
+--- /dev/null
++++ b/basex-core/src/main/java/org/basex/io/IOMem.java
+@@ -0,0 +1,56 @@
++package org.basex.io;
++
++import java.io.*;
++
++import javax.xml.transform.stream.*;
++
++import org.basex.io.random.*;
++import org.xml.sax.*;
++
++/**
++ * {@link IO} reference, representing a file of a main-memory database.
++ *
++ * @author BaseX Team, BSD License
++ */
++public final class IOMem extends IO {
++  /** File. */
++  private final MemFile file;
++
++  /**
++   * Constructor.
++   * @param file file
++   * @param path path
++   */
++  public IOMem(final MemFile file, final String path) {
++    super(path, true);
++    this.file = file;
++    len = file.length();
++  }
++
++  @Override
++  public byte[] read() throws IOException {
++    return file.read();
++  }
++
++  @Override
++  public InputSource inputSource() {
++    final InputSource is = new InputSource(inputStream());
++    is.setSystemId(pth);
++    return is;
++  }
++
++  @Override
++  public StreamSource streamSource() {
++    return new StreamSource(inputStream(), pth);
++  }
++
++  @Override
++  public InputStream inputStream() {
++    return file.inputStream();
++  }
++
++  @Override
++  public long timeStamp() {
++    return file.time();
++  }
++}
 diff --git a/basex-core/src/main/java/org/basex/io/random/DataAccess.java b/basex-core/src/main/java/org/basex/io/random/DataAccess.java
 index d7ae83731cb840133a5b2463debb34a8c025d408..12d30c827c75c0f877b40e52f16bbf89d73094bc 100644
 --- a/basex-core/src/main/java/org/basex/io/random/DataAccess.java
@@ -1338,10 +1402,10 @@ index d7ae83731cb840133a5b2463debb34a8c025d408..12d30c827c75c0f877b40e52f16bbf89
      }
 diff --git a/basex-core/src/main/java/org/basex/io/random/MemFile.java b/basex-core/src/main/java/org/basex/io/random/MemFile.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..7c9a2e2690ff5abcdd63130ac9ad93e6fbb842d2
+index 0000000000000000000000000000000000000000..afe30127bce06463c03e4235bc162a06141d9a43
 --- /dev/null
 +++ b/basex-core/src/main/java/org/basex/io/random/MemFile.java
-@@ -0,0 +1,114 @@
+@@ -0,0 +1,209 @@
 +package org.basex.io.random;
 +
 +import java.io.*;
@@ -1351,22 +1415,29 @@ index 0000000000000000000000000000000000000000..7c9a2e2690ff5abcdd63130ac9ad93e6
 +
 +/**
 + * File of a main-memory database.
++ * The contents are stored in blocks, so the size of a file is not limited by the maximum size
++ * of a Java array.
 + *
 + * @author BaseX Team, BSD License
 + */
 +public final class MemFile implements Storage {
-+  /** Contents. */
-+  private byte[] bytes = Token.EMPTY;
++  /** Number of bits of the block size. */
++  private static final int BITS = 20;
++  /** Block size. */
++  private static final int SIZE = 1 << BITS;
++
++  /** Blocks. All blocks except for the last one have the full block size. */
++  private byte[][] blocks = {};
 +  /** Length of the contents. */
-+  private int length;
++  private long length;
 +  /** Time of the last modification. */
 +  private long time = System.currentTimeMillis();
 +
 +  @Override
 +  public synchronized void read(final long pos, final byte[] target, final int len)
 +      throws IOException {
-+    if(pos < 0 || pos + len > length) throw new EOFException();
-+    Array.copyToStart(bytes, (int) pos, len, target);
++    if(pos < 0 || len < 0 || pos + len > length) throw new EOFException();
++    copy(pos, target, 0, len);
 +  }
 +
 +  @Override
@@ -1384,9 +1455,19 @@ index 0000000000000000000000000000000000000000..7c9a2e2690ff5abcdd63130ac9ad93e6
 +   */
 +  private synchronized void write(final long pos, final byte[] source, final int off,
 +      final int len) throws IOException {
-+    final int start = size(pos), end = size(pos + len);
++    if(pos < 0 || len < 0) throw new IOException("Invalid position: " + pos);
++    final long end = pos + len;
 +    if(end > length) length(end);
-+    Array.copy(source, off, len, bytes, start);
++    long p = pos;
++    int o = off, l = len;
++    while(l > 0) {
++      final byte[] block = blocks[(int) (p >>> BITS)];
++      final int bp = (int) (p & SIZE - 1), n = Math.min(l, SIZE - bp);
++      System.arraycopy(source, o, block, bp, n);
++      p += n;
++      o += n;
++      l -= n;
++    }
 +    time = System.currentTimeMillis();
 +  }
 +
@@ -1397,28 +1478,33 @@ index 0000000000000000000000000000000000000000..7c9a2e2690ff5abcdd63130ac9ad93e6
 +
 +  @Override
 +  public synchronized void length(final long len) throws IOException {
-+    final int l = size(len);
-+    if(l > bytes.length) bytes = Arrays.copyOf(bytes, Math.max(l, Array.newCapacity(length)));
-+    else if(l < length) Arrays.fill(bytes, l, length, (byte) 0);
-+    length = l;
++    if(len < 0) throw new IOException("Invalid length: " + len);
++    final int nb = blocks(len);
++    if(len > length) {
++      if(nb > blocks.length) blocks = Arrays.copyOf(blocks, nb);
++      for(int b = 0; b < nb; b++) {
++        final byte[] block = blocks[b];
++        final int size = b < nb - 1 ? SIZE : (int) (len - ((long) b << BITS));
++        final int cap = block == null ? 0 : block.length;
++        if(cap < size) {
++          final int ns = b < nb - 1 ? SIZE : Math.max(size, Math.min(SIZE, Array.newCapacity(cap)));
++          blocks[b] = block == null ? new byte[ns] : Arrays.copyOf(block, ns);
++        }
++      }
++    } else if(len < length) {
++      // release unused blocks and clear the remaining bytes of the last block
++      blocks = Arrays.copyOf(blocks, nb);
++      if(nb > 0) {
++        final byte[] block = blocks[nb - 1];
++        Arrays.fill(block, (int) (len - ((long) (nb - 1) << BITS)), block.length, (byte) 0);
++      }
++    }
++    length = len;
 +    time = System.currentTimeMillis();
 +  }
 +
 +  @Override
 +  public void close() { }
-+
-+  /**
-+   * Checks if the specified position or length can be represented in main memory.
-+   * @param size position or length
-+   * @return size as integer
-+   * @throws IOException I/O exception
-+   */
-+  private static int size(final long size) throws IOException {
-+    if(size < 0 || size > Array.MAX_SIZE) {
-+      throw new IOException("File too large for main memory: " + size + " bytes.");
-+    }
-+    return (int) size;
-+  }
 +
 +  /**
 +   * Returns the time of the last modification.
@@ -1431,9 +1517,53 @@ index 0000000000000000000000000000000000000000..7c9a2e2690ff5abcdd63130ac9ad93e6
 +  /**
 +   * Returns a copy of the contents.
 +   * @return contents
++   * @throws IOException if the file is too large to be returned as a single array
 +   */
-+  public synchronized byte[] read() {
-+    return Arrays.copyOf(bytes, length);
++  public synchronized byte[] read() throws IOException {
++    if(length > Array.MAX_SIZE) {
++      throw new IOException("File too large to be read at once: " + length + " bytes.");
++    }
++    final byte[] contents = new byte[(int) length];
++    copy(0, contents, 0, contents.length);
++    return contents;
++  }
++
++  /**
++   * Returns an input stream that reads the contents of the file.
++   * @return input stream
++   */
++  public InputStream inputStream() {
++    return new InputStream() {
++      /** Current position. */
++      private long pos;
++
++      @Override
++      public int read() {
++        final byte[] b = new byte[1];
++        return read(b, 0, 1) == -1 ? -1 : b[0] & 0xFF;
++      }
++
++      @Override
++      public int read(final byte[] b, final int off, final int len) {
++        synchronized(MemFile.this) {
++          if(len == 0) return 0;
++          if(pos >= length) return -1;
++          final int n = (int) Math.min(len, length - pos);
++          copy(pos, b, off, n);
++          pos += n;
++          return n;
++        }
++      }
++
++      @Override
++      public long skip(final long n) {
++        synchronized(MemFile.this) {
++          final long s = Math.max(0, Math.min(n, length - pos));
++          pos += s;
++          return s;
++        }
++      }
++    };
 +  }
 +
 +  /**
@@ -1454,6 +1584,35 @@ index 0000000000000000000000000000000000000000..7c9a2e2690ff5abcdd63130ac9ad93e6
 +        }
 +      }
 +    };
++  }
++
++  /**
++   * Copies bytes from the file to an array.
++   * @param pos position in the file
++   * @param target target array
++   * @param off offset in the target array
++   * @param len number of bytes to copy
++   */
++  private void copy(final long pos, final byte[] target, final int off, final int len) {
++    long p = pos;
++    int o = off, l = len;
++    while(l > 0) {
++      final byte[] block = blocks[(int) (p >>> BITS)];
++      final int bp = (int) (p & SIZE - 1), n = Math.min(l, SIZE - bp);
++      System.arraycopy(block, bp, target, o, n);
++      p += n;
++      o += n;
++      l -= n;
++    }
++  }
++
++  /**
++   * Returns the number of blocks required for the specified length.
++   * @param len length
++   * @return number of blocks
++   */
++  private static int blocks(final long len) {
++    return (int) (len + SIZE - 1 >>> BITS);
 +  }
 +}
 diff --git a/basex-core/src/main/java/org/basex/io/random/MemFiles.java b/basex-core/src/main/java/org/basex/io/random/MemFiles.java
@@ -1893,7 +2052,7 @@ index 1dca8aa9bc8566bb71e193e486ed117be41194e0..fae0ffb443f50fc412d45cf7dd7c203c
    }
  
 diff --git a/basex-core/src/main/java/org/basex/query/func/db/DbGetValue.java b/basex-core/src/main/java/org/basex/query/func/db/DbGetValue.java
-index a81fb42990b5191c5623a8359213888c72f55232..565e82c610d82bf1429c96eda362bc6b2f64b589 100644
+index a81fb42990b5191c5623a8359213888c72f55232..2ba09010bebd0238b653e539bbab3c739045ab2c 100644
 --- a/basex-core/src/main/java/org/basex/query/func/db/DbGetValue.java
 +++ b/basex-core/src/main/java/org/basex/query/func/db/DbGetValue.java
 @@ -8,6 +8,7 @@ import org.basex.core.*;
@@ -1924,7 +2083,7 @@ index a81fb42990b5191c5623a8359213888c72f55232..565e82c610d82bf1429c96eda362bc6b
        final IOFile bin = data.meta.dir(type);
        for(final String pth : data.resources.paths("", type)) {
 -        mb.put(pth, resource(type.filePath(bin, pth), qc));
-+        final IO io = files != null ? new IOContent(files.get(type.filePath(pth)).read(), pth) :
++        final IO io = files != null ? new IOMem(files.get(type.filePath(pth)), pth) :
 +          type.filePath(bin, pth);
 +        mb.put(pth, resource(io, qc));
        }
@@ -2092,7 +2251,7 @@ index a88b9d973129b21320a4b84f7f4d4e04e6bc1863..66e098cda1ca6b19adfde197e25afbea
            break;
          }
 diff --git a/basex-core/src/main/java/org/basex/query/up/primitives/DBNew.java b/basex-core/src/main/java/org/basex/query/up/primitives/DBNew.java
-index 2974c0e5b352256120d50cde9ac416f758eff5dd..d3106977a7019af8223b550662ed168e706a3373 100644
+index 2974c0e5b352256120d50cde9ac416f758eff5dd..44598eb3a83949d2f1937b2b8b6e0d2e99a9db4d 100644
 --- a/basex-core/src/main/java/org/basex/query/up/primitives/DBNew.java
 +++ b/basex-core/src/main/java/org/basex/query/up/primitives/DBNew.java
 @@ -13,6 +13,7 @@ import org.basex.core.MainOptions.MainParser;
@@ -2138,7 +2297,7 @@ index 2974c0e5b352256120d50cde9ac416f758eff5dd..d3106977a7019af8223b550662ed168e
      try {
        return qc.pushJob(builder).build();
      } finally {
-@@ -172,6 +174,24 @@ public final class DBNew {
+@@ -172,6 +174,27 @@ public final class DBNew {
     */
    private void writeFileResource(final Data d, final NewInput input)
        throws IOException, QueryException {
@@ -2146,7 +2305,9 @@ index 2974c0e5b352256120d50cde9ac416f758eff5dd..d3106977a7019af8223b550662ed168e
 +    if(files != null) {
 +      final String path = d.meta.memPath(input.path, input.type);
 +      if(files.exists(path)) throw DB_CONFLICT5_X.get(info, input.path);
-+      try(OutputStream os = files.create(path).outputStream()) {
++      // the resource is only added if it has been completely written
++      final MemFile file = new MemFile();
++      try(OutputStream os = file.outputStream()) {
 +        if(input.type == ResourceType.BINARY) {
 +          try(InputStream is = input.value instanceof final Bin bin ? bin.input(info) :
 +            input.io.inputStream()) {
@@ -2158,12 +2319,13 @@ index 2974c0e5b352256120d50cde9ac416f758eff5dd..d3106977a7019af8223b550662ed168e
 +          }
 +        }
 +      }
++      files.put(path, file);
 +      return;
 +    }
      final IOFile file = d.meta.file(input.path, input.type);
      if(file.exists()) throw DB_CONFLICT5_X.get(info, input.path);
      if(input.type == ResourceType.BINARY) {
-@@ -201,7 +221,20 @@ public final class DBNew {
+@@ -201,7 +224,20 @@ public final class DBNew {
      // insert documents
      target.insert(target.nodes(), -1, new DataClip(source));
      // move file resources
@@ -2268,7 +2430,7 @@ index 30ac9d9b60094b4b9cde2a9bf2af355e93111360..cf58e6716d83d2565f9558d085d21ac4
    }
  
 diff --git a/basex-core/src/main/java/org/basex/query/up/primitives/db/DBPut.java b/basex-core/src/main/java/org/basex/query/up/primitives/db/DBPut.java
-index 58c9ecf60696b27959f6f00a1cec3238c1783e26..cf534b36d38dba20a8e193171a42d765d2bdc5f5 100644
+index 58c9ecf60696b27959f6f00a1cec3238c1783e26..8ab1e7de5d3dc7307336ed24ac52a2ac5488b103 100644
 --- a/basex-core/src/main/java/org/basex/query/up/primitives/db/DBPut.java
 +++ b/basex-core/src/main/java/org/basex/query/up/primitives/db/DBPut.java
 @@ -8,7 +8,7 @@ import java.io.*;
@@ -2280,7 +2442,7 @@ index 58c9ecf60696b27959f6f00a1cec3238c1783e26..cf534b36d38dba20a8e193171a42d765
  import org.basex.io.out.DataOutput;
  import org.basex.query.*;
  import org.basex.query.func.*;
-@@ -41,10 +41,13 @@ public final class DBPut extends DBUpdate {
+@@ -41,11 +41,23 @@ public final class DBPut extends DBUpdate {
  
    @Override
    public void apply() throws QueryException {
@@ -2289,16 +2451,27 @@ index 58c9ecf60696b27959f6f00a1cec3238c1783e26..cf534b36d38dba20a8e193171a42d765
 -      final IOFile bin = data.meta.file(string(path), ResourceType.VALUE);
 -      if(bin.isDir()) throw DB_PATH_DIR_X.get(info, path);
 -      try(DataOutput out = new DataOutput(bin)) {
+-        Stores.write(out, paths.get(path), info);
 +      final String pth = string(path);
 +      if(data.resources.isDir(pth, ResourceType.VALUE)) throw DB_PATH_DIR_X.get(info, path);
-+      try(DataOutput out = files != null ?
-+          new DataOutput(files.create(ResourceType.VALUE.filePath(pth)).outputStream()) :
-+          new DataOutput(data.meta.file(pth, ResourceType.VALUE))) {
-         Stores.write(out, paths.get(path), info);
++      try {
++        if(files != null) {
++          // the resource is only added if the value has been completely written
++          final MemFile file = new MemFile();
++          try(DataOutput out = new DataOutput(file.outputStream())) {
++            Stores.write(out, paths.get(path), info);
++          }
++          files.put(ResourceType.VALUE.filePath(pth), file);
++        } else {
++          try(DataOutput out = new DataOutput(data.meta.file(pth, ResourceType.VALUE))) {
++            Stores.write(out, paths.get(path), info);
++          }
++        }
        } catch(final IOException ex) {
          throw UPDBPUT_X.get(info, path).cause(ex);
+       }
 diff --git a/basex-core/src/main/java/org/basex/query/up/primitives/db/DBPutBinary.java b/basex-core/src/main/java/org/basex/query/up/primitives/db/DBPutBinary.java
-index 9acf04ff06a4714264fbbb14fdfb505307a9a351..e8cb58504a4c9a1774486ee6c1561c6337737b62 100644
+index 9acf04ff06a4714264fbbb14fdfb505307a9a351..f487755f736d7f6c3b3ace8d0bf938aae8816613 100644
 --- a/basex-core/src/main/java/org/basex/query/up/primitives/db/DBPutBinary.java
 +++ b/basex-core/src/main/java/org/basex/query/up/primitives/db/DBPutBinary.java
 @@ -8,6 +8,7 @@ import java.io.*;
@@ -2309,7 +2482,7 @@ index 9acf04ff06a4714264fbbb14fdfb505307a9a351..e8cb58504a4c9a1774486ee6c1561c63
  import org.basex.query.*;
  import org.basex.query.func.*;
  import org.basex.query.up.primitives.*;
-@@ -40,13 +41,20 @@ public final class DBPutBinary extends DBUpdate {
+@@ -40,13 +41,23 @@ public final class DBPutBinary extends DBUpdate {
  
    @Override
    public void apply() throws QueryException {
@@ -2324,9 +2497,12 @@ index 9acf04ff06a4714264fbbb14fdfb505307a9a351..e8cb58504a4c9a1774486ee6c1561c63
            ((IO) source).inputStream()) {
 -        bin.write(is);
 +        if(files != null) {
-+          try(OutputStream os = files.create(ResourceType.BINARY.filePath(pth)).outputStream()) {
++          // the resource is only added if all bytes have been written
++          final MemFile file = new MemFile();
++          try(OutputStream os = file.outputStream()) {
 +            is.transferTo(os);
 +          }
++          files.put(ResourceType.BINARY.filePath(pth), file);
 +        } else {
 +          data.meta.file(pth, ResourceType.BINARY).write(is);
 +        }

@@ -1,0 +1,12 @@
+BLOCKS OK, final length 6361035
+  same BINARY PUT TO big.bin /tmp/Sandbox-190970/big-in.bin -> 
+  same XQUERY db:list-details('m') ! string-join((string(), @size), ' ') -> big.bin 20000003
+  same XQUERY deep-equal(db:get-binary('m', 'big.bin'), file:read-binary('/tmp/Sandbox-190970/big-in.bin')) -> true
+  same XQUERY bin:length(db:get-binary('m', 'big.bin')) -> 20000003
+  same EXPORT EXP -> 
+  same exported size 20000003
+  same XQUERY let $b := file:read-binary('G') return (file:delete('G'), db:put-binary('m', $b, 'G')) -> ERR [file:io-error] Resource 'G' not found.
+  same XQUERY db:exists('m', 'gone.bin'), db:list('m') -> false
+big.bin
+  same XQUERY db:put-binary('m', db:get-binary('m', 'big.bin'), 'copy.bin') -> 
+  same XQUERY deep-equal(db:get-binary('m', 'copy.bin'), file:read-binary('/tmp/Sandbox-190970/big-in.bin')) -> true
