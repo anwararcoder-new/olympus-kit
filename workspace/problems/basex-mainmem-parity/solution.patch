@@ -311,7 +311,7 @@ index 3833cb48bae6b56b238a060cffcb77c353162c01..d387fb186185b7d8c6d9d92b4756fbcc
          }
        } finally {
 diff --git a/basex-core/src/main/java/org/basex/core/cmd/Rename.java b/basex-core/src/main/java/org/basex/core/cmd/Rename.java
-index 23d1271d61ebc666b9e3bc5ec23d8fd2ca1deee0..e298f039860286c60b09b7d38084a501fbb89e68 100644
+index 23d1271d61ebc666b9e3bc5ec23d8fd2ca1deee0..0efeb0933784b4c509529506c62c316586561804 100644
 --- a/basex-core/src/main/java/org/basex/core/cmd/Rename.java
 +++ b/basex-core/src/main/java/org/basex/core/cmd/Rename.java
 @@ -4,11 +4,13 @@ import static org.basex.core.Text.*;
@@ -328,7 +328,7 @@ index 23d1271d61ebc666b9e3bc5ec23d8fd2ca1deee0..e298f039860286c60b09b7d38084a501
  import org.basex.util.*;
  import org.basex.util.list.*;
  
-@@ -65,7 +67,22 @@ public final class Rename extends ACreate {
+@@ -65,7 +67,25 @@ public final class Rename extends ACreate {
        }
  
        // rename file resources
@@ -338,8 +338,11 @@ index 23d1271d61ebc666b9e3bc5ec23d8fd2ca1deee0..e298f039860286c60b09b7d38084a501
 +          final String src = data.meta.memPath(source, type), trg = type.dirPath(target);
 +          if(files.exists(src)) {
 +            try {
-+              if(files.exists(trg)) throw new FileAlreadyExistsException(trg);
-+              files.move(src, trg);
++              // a source that denotes its own target is left in place, as on disk
++              if(!src.equals(trg)) {
++                if(files.exists(trg)) throw new FileAlreadyExistsException(trg);
++                files.move(src, trg);
++              }
 +            } catch(final IOException ex) {
 +              Util.debug(ex);
 +              ok = !info(NAME_INVALID_X, target);
@@ -669,6 +672,18 @@ index 716c7781361c83c5d2c1bf1e17386eb1559e1c66..c28b3c4c67d09d9e16570d8d4959d9ee
    }
  
    /**
+diff --git a/basex-core/src/main/java/org/basex/gui/dialog/DialogProps.java b/basex-core/src/main/java/org/basex/gui/dialog/DialogProps.java
+index 2591d0f7d90a625285c1b1c5bfc7e333679fbcbb..17f104f78baa46caf679536b1aafda3d5c6db18d 100644
+--- a/basex-core/src/main/java/org/basex/gui/dialog/DialogProps.java
++++ b/basex-core/src/main/java/org/basex/gui/dialog/DialogProps.java
+@@ -250,7 +250,6 @@ public final class DialogProps extends BaseXDialog {
+     for(final BaseXButton button : buttons) {
+       if(button != null) button.setEnabled(idle);
+     }
+-    buttons[IndexType.FULLTEXT.ordinal()].setEnabled(idle && !data.inMemory());
+     optimize.setEnabled(idle && !data.meta.uptodate);
+     optimizeAll.setEnabled(idle && !data.inMemory());
+   }
 diff --git a/basex-core/src/main/java/org/basex/index/IndexBuffer.java b/basex-core/src/main/java/org/basex/index/IndexBuffer.java
 index ae27629bcad0f29fac64654b3184c9a3d7805fe0..bcea3d98c772102f636a21e5c7d81a2340213ff9 100644
 --- a/basex-core/src/main/java/org/basex/index/IndexBuffer.java
@@ -983,7 +998,7 @@ index 4958ef7a6b555b6261c87f37f178af81a19e4428..c56090ce8e18a34f8834dc6a9ff0cf73
    }
  }
 diff --git a/basex-core/src/main/java/org/basex/index/resource/ResourceType.java b/basex-core/src/main/java/org/basex/index/resource/ResourceType.java
-index 0ba64d1787127933d0acf42456725716e87ec22e..e35439685b8ac777a58485f0caf9930ea9fa5af1 100644
+index 0ba64d1787127933d0acf42456725716e87ec22e..91ceac5dae4bd1235ea731098551f184afd8b85b 100644
 --- a/basex-core/src/main/java/org/basex/index/resource/ResourceType.java
 +++ b/basex-core/src/main/java/org/basex/index/resource/ResourceType.java
 @@ -14,7 +14,7 @@ public enum ResourceType {
@@ -1047,7 +1062,7 @@ index 0ba64d1787127933d0acf42456725716e87ec22e..e35439685b8ac777a58485f0caf9930e
  
    /**
     * Returns the database path to a resource.
-@@ -83,8 +92,35 @@ public enum ResourceType {
+@@ -83,8 +92,46 @@ public enum ResourceType {
     * @param path original file path
     * @return path
     */
@@ -1063,7 +1078,7 @@ index 0ba64d1787127933d0acf42456725716e87ec22e..e35439685b8ac777a58485f0caf9930e
 +   * @return path, relative to the database
 +   */
 +  public final String dirPath(final String path) {
-+    return path.isEmpty() ? dirName() : dirName() + '/' + path;
++    return path.isEmpty() ? dirName() : trim(dirName() + '/' + path);
 +  }
 +
 +  /**
@@ -1072,7 +1087,18 @@ index 0ba64d1787127933d0acf42456725716e87ec22e..e35439685b8ac777a58485f0caf9930e
 +   * @return path, relative to the database
 +   */
 +  public final String filePath(final String path) {
-+    return dirName() + '/' + fileName(path);
++    return trim(dirName() + '/' + fileName(path));
++  }
++
++  /**
++   * Removes trailing slashes, as done for the file paths of disk-based databases.
++   * @param path path
++   * @return path without trailing slashes
++   */
++  private static String trim(final String path) {
++    int l = path.length();
++    while(l > 0 && path.charAt(l - 1) == '/') l--;
++    return path.substring(0, l);
 +  }
 +
 +  /**
@@ -1312,10 +1338,10 @@ index d7ae83731cb840133a5b2463debb34a8c025d408..12d30c827c75c0f877b40e52f16bbf89
      }
 diff --git a/basex-core/src/main/java/org/basex/io/random/MemFile.java b/basex-core/src/main/java/org/basex/io/random/MemFile.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..f9e755a659889bb9c4e95beddc85fda368d865e4
+index 0000000000000000000000000000000000000000..7c9a2e2690ff5abcdd63130ac9ad93e6fbb842d2
 --- /dev/null
 +++ b/basex-core/src/main/java/org/basex/io/random/MemFile.java
-@@ -0,0 +1,100 @@
+@@ -0,0 +1,114 @@
 +package org.basex.io.random;
 +
 +import java.io.*;
@@ -1339,12 +1365,12 @@ index 0000000000000000000000000000000000000000..f9e755a659889bb9c4e95beddc85fda3
 +  @Override
 +  public synchronized void read(final long pos, final byte[] target, final int len)
 +      throws IOException {
-+    if(pos + len > length) throw new EOFException();
++    if(pos < 0 || pos + len > length) throw new EOFException();
 +    Array.copyToStart(bytes, (int) pos, len, target);
 +  }
 +
 +  @Override
-+  public void write(final long pos, final byte[] source, final int len) {
++  public void write(final long pos, final byte[] source, final int len) throws IOException {
 +    write(pos, source, 0, len);
 +  }
 +
@@ -1354,12 +1380,13 @@ index 0000000000000000000000000000000000000000..f9e755a659889bb9c4e95beddc85fda3
 +   * @param source bytes to write
 +   * @param off offset of the first byte
 +   * @param len number of bytes to write
++   * @throws IOException I/O exception
 +   */
 +  private synchronized void write(final long pos, final byte[] source, final int off,
-+      final int len) {
-+    final int end = (int) pos + len;
++      final int len) throws IOException {
++    final int start = size(pos), end = size(pos + len);
 +    if(end > length) length(end);
-+    Array.copy(source, off, len, bytes, (int) pos);
++    Array.copy(source, off, len, bytes, start);
 +    time = System.currentTimeMillis();
 +  }
 +
@@ -1369,8 +1396,8 @@ index 0000000000000000000000000000000000000000..f9e755a659889bb9c4e95beddc85fda3
 +  }
 +
 +  @Override
-+  public synchronized void length(final long len) {
-+    final int l = (int) len;
++  public synchronized void length(final long len) throws IOException {
++    final int l = size(len);
 +    if(l > bytes.length) bytes = Arrays.copyOf(bytes, Math.max(l, Array.newCapacity(length)));
 +    else if(l < length) Arrays.fill(bytes, l, length, (byte) 0);
 +    length = l;
@@ -1379,6 +1406,19 @@ index 0000000000000000000000000000000000000000..f9e755a659889bb9c4e95beddc85fda3
 +
 +  @Override
 +  public void close() { }
++
++  /**
++   * Checks if the specified position or length can be represented in main memory.
++   * @param size position or length
++   * @return size as integer
++   * @throws IOException I/O exception
++   */
++  private static int size(final long size) throws IOException {
++    if(size < 0 || size > Array.MAX_SIZE) {
++      throw new IOException("File too large for main memory: " + size + " bytes.");
++    }
++    return (int) size;
++  }
 +
 +  /**
 +   * Returns the time of the last modification.
@@ -1403,12 +1443,12 @@ index 0000000000000000000000000000000000000000..f9e755a659889bb9c4e95beddc85fda3
 +  public OutputStream outputStream() {
 +    return new OutputStream() {
 +      @Override
-+      public void write(final int b) {
++      public void write(final int b) throws IOException {
 +        write(new byte[] { (byte) b }, 0, 1);
 +      }
 +
 +      @Override
-+      public void write(final byte[] b, final int off, final int len) {
++      public void write(final byte[] b, final int off, final int len) throws IOException {
 +        synchronized(MemFile.this) {
 +          MemFile.this.write(length, b, off, len);
 +        }
@@ -2294,7 +2334,7 @@ index 9acf04ff06a4714264fbbb14fdfb505307a9a351..e8cb58504a4c9a1774486ee6c1561c63
          throw UPDBPUT_X.get(info, path).cause(ex);
        }
 diff --git a/basex-core/src/main/java/org/basex/query/up/primitives/db/DBRename.java b/basex-core/src/main/java/org/basex/query/up/primitives/db/DBRename.java
-index f56b7e7b125c552ed8dea467f564157584cea377..e63eabf87051e314d21a69d5301901ecf3905d7a 100644
+index f56b7e7b125c552ed8dea467f564157584cea377..f5941780d450a0d479b536363521047dcd7b9895 100644
 --- a/basex-core/src/main/java/org/basex/query/up/primitives/db/DBRename.java
 +++ b/basex-core/src/main/java/org/basex/query/up/primitives/db/DBRename.java
 @@ -8,6 +8,7 @@ import java.util.Map.Entry;
@@ -2305,12 +2345,19 @@ index f56b7e7b125c552ed8dea467f564157584cea377..e63eabf87051e314d21a69d5301901ec
  import org.basex.query.*;
  import org.basex.query.func.*;
  import org.basex.query.up.primitives.*;
-@@ -37,7 +38,20 @@ public final class DBRename extends DBUpdate {
+@@ -37,7 +38,27 @@ public final class DBRename extends DBUpdate {
  
    @Override
    public void apply() throws QueryException {
 +    final MemFiles files = data.meta.files();
++    // a file cannot be moved onto itself: reject the update before any file is changed
      for(final Entry<String, String> entry : map.entrySet()) {
++      final String src = entry.getKey(), trg = entry.getValue();
++      if(src.equals(trg) && (files != null ? files.get(src) != null : new IOFile(src).exists())) {
++        throw UPDBPUT_X.get(info, files != null ? trg : new IOFile(trg));
++      }
++    }
++    for(final Entry<String, String> entry : map.entrySet()) {
 +      if(files != null) {
 +        final String src = entry.getKey(), trg = entry.getValue();
 +        if(files.get(src) != null) {

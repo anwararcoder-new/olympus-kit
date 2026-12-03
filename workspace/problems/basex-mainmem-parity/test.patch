@@ -23,10 +23,10 @@ index 5a2bd96405263f75796f9a82e2809fb30cdef382..f90a973090c2ac4e5f3264c067de2dec
    @Test public final void alterBackup() {
 diff --git a/basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java b/basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..1aa84cf71421627a4b30671b952162fc6fc9e1e7
+index 0000000000000000000000000000000000000000..1beeaab5ff06ad9875bc9ccb02bf65e1f62585ff
 --- /dev/null
 +++ b/basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java
-@@ -0,0 +1,974 @@
+@@ -0,0 +1,992 @@
 +package org.basex.core;
 +
 +import static java.nio.file.StandardWatchEventKinds.*;
@@ -424,6 +424,24 @@ index 0000000000000000000000000000000000000000..1aa84cf71421627a4b30671b952162fc
 +      r.cmd(new Export(target));
 +      r.query("string(hash:md5(file:read-binary('" + target + "/moved/copy.bin')))");
 +      export.delete();
++    });
++    // paths with trailing slashes
++    compare(r -> {
++      r.cmd(new CreateDB(NAME, "<root/>"));
++      r.query("db:put-binary('" + NAME + "', xs:hexBinary('41'), 'x/bin.txt'), " +
++        "db:put-binary('" + NAME + "', xs:hexBinary('42'), 'bd/b2'), " +
++        "db:put-binary('" + NAME + "', xs:hexBinary('43'), 'bd/sub/b3')");
++      r.query("db:exists('" + NAME + "', 'x/bin.txt/'), db:type('" + NAME + "', 'x/bin.txt/'), " +
++        "string(db:get-binary('" + NAME + "', 'x/bin.txt/'))");
++      r.out(new BinaryGet("x/bin.txt/"));
++      r.cmd(new Delete("x/bin.txt/"));
++      r.resources();
++      r.query("db:rename('" + NAME + "', 'bd/', 'nd')");
++      r.resources();
++      r.cmd(new Rename("nd/", "nd"));
++      r.cmd(new Rename("nd/sub/", "sd"));
++      r.query("let $m := db:get-binary('" + NAME + "') return " +
++        "sort(map:keys($m)) ! (. || '=' || string($m(.)))");
 +    });
 +  }
 +

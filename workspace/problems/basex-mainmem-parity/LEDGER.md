@@ -24,7 +24,7 @@ merged into 7 families; R4+R5 (binary/value) and R7+R8 (same path/errors) became
 | fullTextIndexIncludes | R2 | disk twin, FTINCLUDE x FTMIXED | CREATE DB with FTINDEX fails | index ignoring included elements or mixed content ("identical settings") |
 | fullTextIndexUpdates | R3 | disk twin, UPDINDEX on/off, document and node updates, OPTIMIZE | CREATE DB with FTINDEX fails | index built once and not maintained; stale or missing hits after updates, document renames or directory input |
 | fullTextIndexHistories | R3 | disk twin, 4 seeds x UPDINDEX on/off, 40 random updates, small segment threshold | CREATE DB with FTINDEX fails | broken segment writes, merges, renames or buffer logs in main memory |
-| binaryResources | R4 | disk twin | BINARY PUT fails with NO_MAINMEM, db:put-binary with db:mainmem | binaries stored but not readable, replaceable, renamable or deletable through commands and functions; large binaries truncated or not exported |
+| binaryResources | R4 | disk twin | BINARY PUT fails with NO_MAINMEM, db:put-binary with db:mainmem | binaries stored but not readable, replaceable, renamable or deletable through commands and functions; large binaries truncated or not exported; paths with a trailing slash (file or directory) not resolved, renamed directories lost, RENAME of a directory onto itself refused |
 | rawResources | R4 | disk twin (raw ADD, db:add binary/value/raw parser, CREATE DB with ADDRAW) | ADD with raw parser fails with NO_MAINMEM, db:add with db:mainmem | raw input and db:add of resources still refused ("added") |
 | valueResources | R4 | disk twin | db:put-value fails with db:mainmem | values not stored, not replaced, map form of db:get-value missing, delete not wired |
 | resourceListings | R5 | disk twin (DIR, LIST <db> without value sizes, db:dir sorted, db:list, db:list-details, INFO DB, db:info, db:type/content-type/exists) | BINARY PUT fails | resources stored but missing in listings, details or counts |
@@ -117,6 +117,8 @@ work/cross/SqProbeef072fTest.java, never in a patch); the cells marked "new" wer
 | A12 | A | segment renames lost in main memory | die: fullTextIndexUpdates/Histories | died: fullTextIndexHistories, fullTextIndexUpdates, noFiles, samePath |
 | A13 | A | RENAME moves a directory into its own subdirectory (SQ probe finding, fixed in MemFiles.move) | die: resourceErrors | died: resourceErrors |
 | A14 | A | LIST reads resource sizes from the file system (crossing table finding, fixed in List.java) | die: resourceListings | died: resourceListings |
+| A15 | A | memory paths keep trailing slashes (SQ round 2 findings 1 and 3, fixed in ResourceType) | die: binaryResources | died: binaryResources |
+| A16 | A | RENAME of a source onto itself fails in main memory (SQ round 2 finding 2, fixed in Rename) | die: binaryResources | died: binaryResources |
 | B1 | B | exact growth of in-memory files | pass | passed 14/14 |
 | B2 | B | directory entries listed in reverse order | pass | passed 14/14 |
 | B3 | B | INFO DB SIZE reports the size of the files in main memory | pass | passed 14/14 |
@@ -294,3 +296,39 @@ work/cross/SqProbeef072fTest.java, never in a patch); the cells marked "new" wer
   Prediction: requirementCount not blocking; residual risk = a minor "vague" on "stored and used".
 
 - upload fingerprint 8badf212a4ab486d: Title.txt dedcc1680926c019; Category.txt 84dec3f4aa2c68de; meta.md 21c073e2cc6df9cf; test.patch 65e47b5a54fce5e2; solution.patch b16ba3eb31dfa109; Dockerfile 980b633fbd83c2fb; Base 2957ba144860dc08; Repo.txt b8f9b31c8bf97cac; .tree.test d0353870d2c43e903c33da80f8a4161299a984af; .tree.solution ef367aa95c2f2a9a669a2b6a29096fc83d60c01e; .tree.combined cc793bf5f200ce85d52d8e8f7cc75987d8f6b319
+- 2026-12-03: site run on v9: Task Prompt Quality PASS; prechecks 15/15; Verify Tests/Solution/Flakiness PASS;
+  Reward Hacking PASS; Solution Quality FAIL (3 blocking, 3 non-blocking). All 3 blocking validated on the reference
+  with a disposable disk-vs-memory probe (work/sq7/SlashProbeef072fTest.java, logs before.log/after*.log), plus a 4th
+  case of the same cause (db:rename of a value directory with a trailing slash also deleted the values):
+  (1) db:rename('m','bd/','nd') deleted the binaries; (2) RENAME cd/ cd failed "Name 'cd' is invalid";
+  (3) 'x/bin.txt/' did not resolve (db:exists/db:type/db:get-binary/BINARY GET/DELETE).
+  Cause: memory paths kept the trailing slash that java.io.File drops on disk. Fix: ResourceType.dirPath/filePath trim
+  trailing slashes (one place, all callers); Rename: a source that denotes its own target is left in place (disk:
+  Files.move onto itself is a no-op); DBRename: a file renamed onto itself is rejected with FOUP0002 before any file is
+  changed, in both modes (the disk branch used to delete the file first, then fail; reviewer expectation = error and
+  data kept). Non-blocking: DialogProps no longer disables the full-text button for main-memory databases (file added
+  to solution.paths, 44 files); MemFile checks positions/lengths and raises "File too large for main memory" instead
+  of int overflow. Not done: the storage-object refactor of the ~15 MemFiles/IOFile forks (non-blocking design note;
+  large blast radius before a batch). After fix the probe shows equal data and equal error codes in all cases; the only
+  remaining differences are inherent (absolute vs relative path inside the FOUP0002 message, file-system order of
+  db:dir on disk). 14/14 new tests green. test.patch unchanged (tree d0353870); solution tree 181ae363, combined
+  e816eed5; verify_patches ALL PASS; leak_scan OK.
+  Prediction: SQ PASS on blocking; residual risk = the design note re-raised, or a new edge (e.g. '//' or case-only
+  renames) found by the reviewer.
+
+- upload fingerprint 784e8307d8264302: Title.txt dedcc1680926c019; Category.txt 84dec3f4aa2c68de; meta.md 21c073e2cc6df9cf; test.patch 65e47b5a54fce5e2; solution.patch 56883d073f850667; Dockerfile 980b633fbd83c2fb; Base 2957ba144860dc08; Repo.txt b8f9b31c8bf97cac; .tree.test d0353870d2c43e903c33da80f8a4161299a984af; .tree.solution 181ae363879da7ddfa0fe2c17a98eeee95c8c112; .tree.combined e816eed593ae5496810d173d711e3206ebe94ddb
+- 2026-12-03: local_gate on fingerprint 784e8307d8264302 (Docker Desktop restarted, context desktop-linux 29.9.3):
+  ALL 4 CELLS PASS (test-base 967+1/968, test-new 14/14 red, combined-base 967+1/968, combined-new 14/14).
+- 2026-12-03: Test Quality self-review after the SQ round 2 fix. Gap found: the pre-fix reference (with the 3 SQ bugs)
+  passed 14/14, so no test covered trailing-slash resource paths although "just as if they were on disk" promises it.
+  Added a third compare() to binaryResources (test.patch): db:exists/db:type/db:get-binary/BINARY GET/DELETE on
+  'x/bin.txt/', db:rename('bd/','nd'), RENAME nd/ nd, RENAME nd/sub/ sd, sorted binary keys. Deliberately not tested:
+  value rename (disk oracle bug, Known gaps) and a file renamed onto itself (old disk outcome depends on HashMap order).
+  Mutation: A15 (no trim) and A16 (no self-rename guard) die on binaryResources only; B1-B4 controls pass 14/14
+  (results3.tsv). Still 14 tests, ids unchanged.
+- 2026-12-03: export redone after IDE .project residue blocked the first export (backup work/ide-residue/
+  project-2026-12-03b.diff, files reverted to the pin). test.patch 51012 bytes (tree 39a1d7ed), solution.patch 97028
+  (tree 181ae363), combined 6de32456; verify_patches ALL PASS; leak_scan OK; local_gate ALL 4 CELLS PASS (test-base
+  967+1/968, test-new 14/14 red, combined-base 967+1/968, combined-new 14/14).
+
+- upload fingerprint b3573fc411d6f501: Title.txt dedcc1680926c019; Category.txt 84dec3f4aa2c68de; meta.md 21c073e2cc6df9cf; test.patch 9e7177f94eb9ced1; solution.patch 56883d073f850667; Dockerfile 980b633fbd83c2fb; Base 2957ba144860dc08; Repo.txt b8f9b31c8bf97cac; .tree.test 39a1d7ed9d189c15e90b94ec397e7b7a51490332; .tree.solution 181ae363879da7ddfa0fe2c17a98eeee95c8c112; .tree.combined 6de32456020e7eb9e6fa9dac0646fff2026a4c0e

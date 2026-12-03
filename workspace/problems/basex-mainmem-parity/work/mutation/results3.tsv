@@ -1,0 +1,6 @@
+B	B1	exact buffer growth	died=-	passed=14
+B	B2	directory entries in reverse order	died=-	passed=14
+B	B3	database size reports the size of the files in main memory	died=-	passed=14
+B	B4	value resources report size 0	died=-	passed=14
+A	A15	memory paths keep trailing slashes (SQ round 2 findings 1 and 3)	died=binaryResources	passed=13
+A	A16	RENAME of a source onto itself fails in main memory (SQ round 2 finding 2)	died=binaryResources	passed=13

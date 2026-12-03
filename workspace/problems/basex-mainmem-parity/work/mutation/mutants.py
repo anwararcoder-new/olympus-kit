@@ -57,3 +57,8 @@ M.append(('A','A13','directory moved into itself by RENAME (SQ probe finding)',[
 M.append(('A','A14','LIST reads resource sizes from the file system (crossing table finding)',[
  (J+'core/cmd/List.java','''            add(table, path, files != null ? files.get(type.filePath(path)).length() :
               type.filePath(bin, path).length(), type);''','''            add(table, path, type.filePath(bin, path).length(), type);''')]))
+M.append(('A','A15','memory paths keep trailing slashes (SQ round 2 findings 1 and 3)',[
+ (J+'index/resource/ResourceType.java','''    return path.isEmpty() ? dirName() : trim(dirName() + '/' + path);''','''    return path.isEmpty() ? dirName() : dirName() + '/' + path;'''),
+ (J+'index/resource/ResourceType.java','''    return trim(dirName() + '/' + fileName(path));''','''    return dirName() + '/' + fileName(path);''')]))
+M.append(('A','A16','RENAME of a source onto itself fails in main memory (SQ round 2 finding 2)',[
+ (J+'core/cmd/Rename.java','''              if(!src.equals(trg)) {''','''              if(true) {''')]))

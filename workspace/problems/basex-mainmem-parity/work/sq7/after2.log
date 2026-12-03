@@ -1,0 +1,34 @@
+  same -- db:put-binary('m', xs:hexBinary('42'), 'bd/b2'), db:put-binary('m', xs:hexBinary('43'), 'bd/sub/b3')
+  same XQUERY db:rename('m', 'bd/', 'nd') -> 
+  same XQUERY map:keys(db:get-binary('m')) -> nd/b2
+  same -- db:put-binary('m', xs:hexBinary('42'), 'bd/b2'), db:put-binary('m', xs:hexBinary('43'), 'bd/sub/b3')
+  DIFF XQUERY db:rename('m', 'bd/', 'bd') -> ERR Stopped at /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/work/mutation/repo/basex-core/, 1/10:
+[FOUP0002] Resource '/tmp/Sandbox-23014/data/m/raw/bd/b2' cannot be written.
+       mem: XQUERY db:rename('m', 'bd/', 'bd') -> ERR Stopped at /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/work/mutation/repo/basex-core/, 1/10:
+[FOUP0002] Resource 'raw/bd/b2' cannot be written.
+  DIFF XQUERY map:keys(db:get-binary('m')) -> bd/sub/b3
+       mem: XQUERY map:keys(db:get-binary('m')) -> bd/b2
+  same -- db:put-binary('m', xs:hexBinary('42'), 'cd/b2'), db:put-binary('m', xs:hexBinary('43'), 'cd/sub/b3')
+  same RENAME cd/ cd -> 
+  same XQUERY map:keys(db:get-binary('m')) -> cd/b2
+  same -- db:put-binary('m', xs:hexBinary('41'), 'x/bin.txt')
+  same XQUERY db:exists('m', 'x/bin.txt/'), db:type('m', 'x/bin.txt/') -> true
+  same XQUERY db:get-binary('m', 'x/bin.txt/') -> A
+  same BINARY GET x/bin.txt/ -> A
+  same DELETE x/bin.txt/ -> 
+  same XQUERY map:keys(db:get-binary('m')) -> 
+  same -- db:put-value('m', 1 to 3, 'v/a'), db:put-value('m', 4, 'v/sub/b')
+  same XQUERY db:exists('m', 'v/'), db:get-value('m', 'v/a/') -> ERR Stopped at /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/work/mutation/repo/basex-core/, 1/35:
+[FODC0002] Resource 'v/a/' not found.
+  same XQUERY db:rename('m', 'v/', 'w') -> 
+  same XQUERY for $k in map:keys(db:get-value('m')) order by $k return $k -> w/a
+  same DELETE w/ -> 
+  same XQUERY map:keys(db:get-value('m')) -> 
+  same -- db:put-binary('m', xs:hexBinary('41'), 'y/b'), db:put-binary('m', xs:hexBinary('42'), 'y/c')
+  DIFF XQUERY db:dir('m', 'y/') ! string() -> c
+       mem: XQUERY db:dir('m', 'y/') ! string() -> b
+  same DIR y/ -> Input path  Type    Content-Type              Size  
+  same LIST m y/ -> Input path  Type    Content-Type              Size  
+  same XQUERY db:list('m', 'y/') -> y/b
+  same XQUERY db:delete('m', 'y/') -> 
+  same XQUERY map:keys(db:get-binary('m')) -> 
