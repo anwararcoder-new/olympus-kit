@@ -16,7 +16,8 @@ RUN [ -x "${JAVA_HOME}/bin/javac" ] && java -version && mvn -v \
 WORKDIR /app
 COPY . .
 
-RUN git config --system --add safe.directory '*'
+# Git checks repository ownership: trust only the repository in /app.
+RUN git config --system --add safe.directory /app
 
 # Compile main and test sources (no test execution) and resolve everything basex-core's test run needs offline.
 # Surefire resolves its JUnit Platform provider and launcher lazily, so they are fetched explicitly.
@@ -28,7 +29,8 @@ RUN mvn -B -ntp -pl basex-core -am test-compile \
 
 # Drop the root-owned build output: the runtime user rebuilds it offline from /opt/m2 (copying resources onto files it
 # does not own fails with "Operation not permitted"), and patched sources never meet stale classes.
+# Only the runtime user (uid 1000) gets write access to the sources and the shared local repository.
 RUN find /app -name target -type d -prune -exec rm -rf {} + \
- && chmod -R a+rwX /app /opt/m2
+ && chown -R 1000:1000 /app /opt/m2
 
 CMD ["/bin/bash"]

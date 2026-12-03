@@ -1,0 +1,4 @@
+B	B1	exact buffer growth	died=-	passed=14
+B	B2	directory entries in reverse order	died=-	passed=14
+B	B3	database size reports the size of the files in main memory	died=-	passed=14
+B	B4	value resources report size 0	died=-	passed=14

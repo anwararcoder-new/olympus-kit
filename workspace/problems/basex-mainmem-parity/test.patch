@@ -23,10 +23,10 @@ index 5a2bd96405263f75796f9a82e2809fb30cdef382..f90a973090c2ac4e5f3264c067de2dec
    @Test public final void alterBackup() {
 diff --git a/basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java b/basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..1beeaab5ff06ad9875bc9ccb02bf65e1f62585ff
+index 0000000000000000000000000000000000000000..ed4ddd80103c5552fa4fc80ec5c8e800c5600aa2
 --- /dev/null
 +++ b/basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java
-@@ -0,0 +1,992 @@
+@@ -0,0 +1,1081 @@
 +package org.basex.core;
 +
 +import static java.nio.file.StandardWatchEventKinds.*;
@@ -176,6 +176,7 @@ index 0000000000000000000000000000000000000000..1beeaab5ff06ad9875bc9ccb02bf65e1
 +        r.query(tokens());
 +      });
 +    }
++    completed();
 +  }
 +
 +  /** Full-text results for all combinations of the index options. */
@@ -224,6 +225,7 @@ index 0000000000000000000000000000000000000000..1beeaab5ff06ad9875bc9ccb02bf65e1
 +        }
 +      }
 +    }
++    completed();
 +  }
 +
 +  /** Full-text results for included elements and mixed content. */
@@ -245,6 +247,7 @@ index 0000000000000000000000000000000000000000..1beeaab5ff06ad9875bc9ccb02bf65e1
 +        });
 +      }
 +    }
++    completed();
 +  }
 +
 +  /** Full-text results for query options, operators and functions. */
@@ -258,8 +261,7 @@ index 0000000000000000000000000000000000000000..1beeaab5ff06ad9875bc9ccb02bf65e1
 +            "'mode': 'all'", "'ordered': true()",
 +            "'distance': { 'min': 0, 'max': 2, 'unit': 'words' }",
 +            "'window': { 'size': 4, 'unit': 'words' }",
-+            "'scope': { 'same': true(), 'unit': 'sentence' }", "'content': 'at start'",
-+            "'content': 'at end'", "'content': 'entire content'" }) {
++            "'scope': { 'same': true(), 'unit': 'sentence' }" }) {
 +          for(final String term : new String[] { "the dogs", "dogs lazy", "lazy dogs", "the",
 +              "fox dog", "quick brown foxes jumped over the lazy dogs" }) {
 +            r.query(search(term, options));
@@ -287,6 +289,7 @@ index 0000000000000000000000000000000000000000..1beeaab5ff06ad9875bc9ccb02bf65e1
 +        r.query("string-join(ft:tokens('" + NAME + "', 'd') ! (. || ':' || @count), ' ')");
 +      });
 +    }
++    completed();
 +  }
 +
 +  /** Full-text results after document and node updates, with and without UPDINDEX. */
@@ -337,6 +340,7 @@ index 0000000000000000000000000000000000000000..1beeaab5ff06ad9875bc9ccb02bf65e1
 +      });
 +      assertTrue(disk.stream().anyMatch(s -> s.contains("inserted lazy fox")), disk::toString);
 +    }
++    completed();
 +  }
 +
 +  /** Full-text results after generated update histories. */
@@ -375,6 +379,7 @@ index 0000000000000000000000000000000000000000..1beeaab5ff06ad9875bc9ccb02bf65e1
 +        });
 +      }
 +    }
++    completed();
 +  }
 +
 +  /** Binary resources: commands and functions for storing, reading, renaming and deleting. */
@@ -401,6 +406,9 @@ index 0000000000000000000000000000000000000000..1beeaab5ff06ad9875bc9ccb02bf65e1
 +      r.out(new BinaryGet("renamed/z/w.bin"));
 +      r.cmd(new Delete("bin/b.txt"));
 +      r.resources();
++      r.query("db:put-binary('" + NAME + "', xs:hexBinary('01'), 'del/a.bin'), " +
++        "db:put-binary('" + NAME + "', xs:hexBinary('02'), 'del/sub/b.bin')");
++      r.cmd(new Delete("del"));
 +      r.query("db:delete('" + NAME + "', 'renamed')");
 +      r.resources();
 +      r.query("for $p in ('bin2/a2.bin', 'renamed/y.bin') return db:exists('" + NAME + "', $p)");
@@ -410,19 +418,21 @@ index 0000000000000000000000000000000000000000..1beeaab5ff06ad9875bc9ccb02bf65e1
 +    final String target = export.path();
 +    compare(r -> {
 +      r.cmd(new CreateDB(NAME, "<root/>"));
++      final String large = "file:read-binary('" + path("large.bin") + "')";
 +      r.cmd(new BinaryPut("large.bin", path("large.bin")));
-+      r.query("string(hash:md5(db:get-binary('" + NAME + "', 'large.bin')))");
++      r.query("db:get-binary('" + NAME + "', 'large.bin') = " + large);
 +      r.query("db:put-binary('" + NAME + "', db:get-binary('" + NAME + "', 'large.bin'), " +
 +        "'copy.bin')");
 +      r.query("db:put-binary('" + NAME + "', string-join((1 to 100000) ! string()), 'text.bin')");
 +      r.cmd(new Rename("copy.bin", "moved/copy.bin"));
-+      for(final String path : new String[] { "moved/copy.bin", "text.bin" }) {
-+        r.query("string(hash:md5(db:get-binary('" + NAME + "', '" + path + "')))");
-+      }
++      r.query("db:get-binary('" + NAME + "', 'moved/copy.bin') = " + large);
++      r.query("db:get-binary('" + NAME + "', 'text.bin') = " +
++        "bin:encode-string(string-join((1 to 100000) ! string()))");
++      r.resources();
 +      r.query("db:list-details('" + NAME + "') ! string-join((string(), @size), ' ')");
 +      export.delete();
 +      r.cmd(new Export(target));
-+      r.query("string(hash:md5(file:read-binary('" + target + "/moved/copy.bin')))");
++      r.query("file:read-binary('" + target + "/moved/copy.bin') = " + large);
 +      export.delete();
 +    });
 +    // paths with trailing slashes
@@ -443,6 +453,7 @@ index 0000000000000000000000000000000000000000..1beeaab5ff06ad9875bc9ccb02bf65e1
 +      r.query("let $m := db:get-binary('" + NAME + "') return " +
 +        "sort(map:keys($m)) ! (. || '=' || string($m(.)))");
 +    });
++    completed();
 +  }
 +
 +  /** Binary resources that are added as raw input. */
@@ -470,6 +481,7 @@ index 0000000000000000000000000000000000000000..1beeaab5ff06ad9875bc9ccb02bf65e1
 +      r.out(new BinaryGet("sub/d.bin"));
 +      r.query("db:get('" + NAME + "') ! string()");
 +    });
++    completed();
 +  }
 +
 +  /** Value resources: storing, reading, replacing and deleting. */
@@ -495,6 +507,7 @@ index 0000000000000000000000000000000000000000..1beeaab5ff06ad9875bc9ccb02bf65e1
 +      r.query("db:delete('" + NAME + "', 'v')");
 +      r.resources();
 +    });
++    completed();
 +  }
 +
 +  /** Listings, resource details and database information. */
@@ -528,6 +541,7 @@ index 0000000000000000000000000000000000000000..1beeaab5ff06ad9875bc9ccb02bf65e1
 +      r.query("sort(map:keys(db:get-value('" + NAME + "')))");
 +      r.query("sort(map:keys(db:get-binary('" + NAME + "')))");
 +    });
++    completed();
 +  }
 +
 +  /** Exports of documents and binary resources. */
@@ -547,6 +561,7 @@ index 0000000000000000000000000000000000000000..1beeaab5ff06ad9875bc9ccb02bf65e1
 +      r.exported(target, NAME + ".xml", "dir/b.xml", "dir/c.bin", "top.bin");
 +      export.delete();
 +    });
++    completed();
 +  }
 +
 +  /** Documents, binaries and values that are stored at the same path. */
@@ -603,6 +618,7 @@ index 0000000000000000000000000000000000000000..1beeaab5ff06ad9875bc9ccb02bf65e1
 +        r.resources();
 +      });
 +    }
++    completed();
 +  }
 +
 +  /** Errors raised for resources. */
@@ -620,6 +636,8 @@ index 0000000000000000000000000000000000000000..1beeaab5ff06ad9875bc9ccb02bf65e1
 +        r.query("db:content-type('" + NAME + "', '" + path + "')");
 +        r.out(new BinaryGet(path));
 +      }
++      r.query("db:add('" + NAME + "', xs:hexBinary('09'), 'b')");
++      r.query("db:add('" + NAME + "', 2, 'v')");
 +      r.query("db:put-binary('" + NAME + "', xs:hexBinary('03'), 'dir')");
 +      r.query("db:put-value('" + NAME + "', 3, 'vdir')");
 +      r.query("db:put-binary('" + NAME + "', xs:hexBinary('04'), 'b/c')");
@@ -640,6 +658,7 @@ index 0000000000000000000000000000000000000000..1beeaab5ff06ad9875bc9ccb02bf65e1
 +      r.cmd(new Rename("vdir", "vdir/sub"));
 +      r.resources();
 +    });
++    completed();
 +  }
 +
 +  /** A main-memory database with a larger full-text index and resources creates no files. */
@@ -671,6 +690,7 @@ index 0000000000000000000000000000000000000000..1beeaab5ff06ad9875bc9ccb02bf65e1
 +      r.query("db:delete('" + NAME + "', 'c/c.bin')");
 +      r.resources();
 +    });
++    completed();
 +  }
 +
 +  // HELPERS ======================================================================================
@@ -714,6 +734,23 @@ index 0000000000000000000000000000000000000000..1beeaab5ff06ad9875bc9ccb02bf65e1
 +      execute(new DropDB(NAME));
 +    }
 +    return results.list;
++  }
++
++  /**
++   * Records that the calling test has run to its end. If the system property
++   * {@code ef072f.completed} names a directory, a file with the name of the test is created in it;
++   * the test script turns successful tests without such a file into failures.
++   */
++  private static void completed() {
++    final String dir = System.getProperty("ef072f.completed");
++    if(dir == null) return;
++    final String name = StackWalker.getInstance().walk(frames -> frames.skip(1).findFirst()).
++      orElseThrow().getMethodName();
++    try {
++      Files.writeString(Paths.get(dir, name), name);
++    } catch(final IOException ex) {
++      throw new UncheckedIOException(ex);
++    }
 +  }
 +
 +  /** Resets the options that are changed by the scenarios. */
@@ -805,20 +842,45 @@ index 0000000000000000000000000000000000000000..1beeaab5ff06ad9875bc9ccb02bf65e1
 +    private final List<String> list = new ArrayList<>();
 +
 +    /**
-+     * Runs a command and records if it was successful.
++     * Runs a command and records its info or error message.
 +     * @param cmd command
 +     */
 +    void cmd(final Command cmd) {
-+      list.add(cmd + " -> " + (output(cmd) != null ? "ok" : "failed"));
++      list.add(cmd + " -> " + result(cmd, false));
 +    }
 +
 +    /**
-+     * Runs a command and records its output.
++     * Runs a command and records its output or error message.
 +     * @param cmd command
 +     */
 +    void out(final Command cmd) {
-+      final String output = output(cmd);
-+      list.add(cmd + " -> " + (output != null ? output : "failed"));
++      list.add(cmd + " -> " + result(cmd, true));
++    }
++
++    /**
++     * Runs a command and returns its info or output, or its error message.
++     * @param cmd command
++     * @param output return output instead of info
++     * @return result
++     */
++    private static String result(final Command cmd, final boolean output) {
++      try {
++        final String out = cmd.execute(context);
++        return output ? out : "ok: " + timeless(cmd.info());
++      } catch(final BaseXException ex) {
++        return "failed: " + timeless(ex.getMessage());
++      }
++    }
++
++    /**
++     * Removes the measured times and the path of the database directory from an info or error
++     * message.
++     * @param message message
++     * @return message without times and database directory
++     */
++    private static String timeless(final String message) {
++      return message.replace(context.soptions.dbPath(NAME).path() + '/', "").
++        replaceAll(" in \\d+(\\.\\d+)? ms", "").trim();
 +    }
 +
 +    /**
@@ -943,6 +1005,8 @@ index 0000000000000000000000000000000000000000..1beeaab5ff06ad9875bc9ccb02bf65e1
 +    private final Map<WatchKey, Path> dirs = new HashMap<>();
 +    /** Markers that are created after the scenario. */
 +    private final List<Path> markers = new ArrayList<>();
++    /** Entries of the watched directories before the scenario. */
++    private final java.util.Set<Path> before;
 +
 +    /**
 +     * Constructor.
@@ -956,9 +1020,26 @@ index 0000000000000000000000000000000000000000..1beeaab5ff06ad9875bc9ccb02bf65e1
 +          for(final Path path : paths.filter(Files::isDirectory).toList()) register(path);
 +        }
 +        register(Paths.get(Prop.TEMPDIR));
++        before = entries();
 +      } catch(final IOException ex) {
 +        throw new UncheckedIOException(ex);
 +      }
++    }
++
++    /**
++     * Returns all entries of the database directory and the entries of the temporary directory.
++     * @return paths
++     * @throws IOException I/O exception
++     */
++    private static java.util.Set<Path> entries() throws IOException {
++      final java.util.Set<Path> entries = new HashSet<>();
++      try(Stream<Path> paths = Files.walk(context.soptions.dbPath().file().toPath())) {
++        paths.forEach(entries::add);
++      }
++      try(Stream<Path> paths = Files.list(Paths.get(Prop.TEMPDIR))) {
++        paths.forEach(entries::add);
++      }
++      return entries;
 +    }
 +
 +    /**
@@ -999,6 +1080,14 @@ index 0000000000000000000000000000000000000000..1beeaab5ff06ad9875bc9ccb02bf65e1
 +            }
 +          }
 +          key.reset();
++        }
++        // entries that exist now, also if no event was reported for them
++        for(final Path path : entries()) {
++          final String name = path.getFileName().toString();
++          if(!before.contains(path) && !markers.contains(path) && !name.startsWith(MARKER) &&
++              !name.startsWith("surefire") && !created.contains(path.toString())) {
++            created.add(path.toString());
++          }
 +        }
 +      } catch(final IOException ex) {
 +        throw new UncheckedIOException(ex);
@@ -1044,10 +1133,10 @@ index 91701751c7764766419369d78a51c83b4ffdab97..b8a8411247cce2106093821d63e87f17
      final Function func = _DB_ADD;
 diff --git a/test.sh b/test.sh
 new file mode 100755
-index 0000000000000000000000000000000000000000..946180aede08bdd6469196479f8e727f6ca1fe06
+index 0000000000000000000000000000000000000000..2e414f364921cc96f0fc7cf8b545cc0c436166c8
 --- /dev/null
 +++ b/test.sh
-@@ -0,0 +1,139 @@
+@@ -0,0 +1,148 @@
 +#!/usr/bin/env bash
 +# Runs the basex-core tests for storage, indexes, full-text, updates, commands and the db/ft modules
 +# (base), or the tests for main-memory databases (new), and writes one JUnit report.
@@ -1059,7 +1148,8 @@ index 0000000000000000000000000000000000000000..946180aede08bdd6469196479f8e727f
 +#       (StoppableInputStreamTest is left out: it depends on wall-clock delays over HTTP;
 +#        the server variants of the command and module tests are left out: they bind fixed ports)
 +# new:  MainMemDatabaseef072fTest, with a small segment threshold so that full-text index updates
-+#       write and merge segments
++#       write and merge segments, and with a private temporary directory, so that only files of
++#       the test JVM are seen; a test only counts as passed if it has run to its end
 +set -uo pipefail
 +
 +usage() { echo "usage: $0 --output_path <junit.xml> {base|new}" >&2; exit 2; }
@@ -1095,7 +1185,8 @@ index 0000000000000000000000000000000000000000..946180aede08bdd6469196479f8e727f
 +trap cleanup EXIT INT TERM
 +LOG="$SCRATCH/run.log"
 +REPORTS="$SCRATCH/reports"
-+mkdir -p "$REPORTS"
++COMPLETED="$SCRATCH/completed"
++mkdir -p "$REPORTS" "$COMPLETED" "$SCRATCH/tmp"
 +
 +# Build parallelism from available memory (about 2 GB per job), never above the CPU count.
 +mem_kb=$(awk '/MemAvailable/ {print $2}' /proc/meminfo 2>/dev/null || echo 4194304)
@@ -1130,7 +1221,8 @@ index 0000000000000000000000000000000000000000..946180aede08bdd6469196479f8e727f
 +# ---- BLOCK 3: new -------------------------------------------------------------------------------
 +run_new() {
 +  rm -rf "$REPORT_DIR"
-+  "${MVN[@]}" test -Dtest='MainMemDatabaseef072fTest' -DargLine=-Dorg.basex.segmentthreshold=64
++  "${MVN[@]}" test -Dtest='MainMemDatabaseef072fTest' "-DargLine=-Dorg.basex.segmentthreshold=64 \
++-Djava.io.tmpdir=$SCRATCH/tmp -Def072f.completed=$COMPLETED"
 +  local s=$?
 +  cp "$REPORT_DIR"/TEST-*.xml "$REPORTS"/ 2>/dev/null
 +  return $s
@@ -1141,11 +1233,11 @@ index 0000000000000000000000000000000000000000..946180aede08bdd6469196479f8e727f
 +STATUS=$?
 +cat "$LOG"
 +
-+python3 - "$MODE" "$REPORTS" "$OUTPUT_PATH.part" "$LOG" "$NEW_ID_REGEX" "$MIN_BASE_CASES" "$STATUS" "${NEW_FILES[@]}" <<'PY'
++python3 - "$MODE" "$REPORTS" "$OUTPUT_PATH.part" "$LOG" "$NEW_ID_REGEX" "$MIN_BASE_CASES" "$STATUS" "$COMPLETED" "${NEW_FILES[@]}" <<'PY'
 +import glob, os, re, sys
 +import xml.etree.ElementTree as ET
-+mode, reports, out, log, id_re, min_base, status = sys.argv[1:8]
-+new_files = sys.argv[8:]
++mode, reports, out, log, id_re, min_base, status, completed = sys.argv[1:9]
++new_files = sys.argv[9:]
 +root = ET.Element("testsuites")
 +seen = set()
 +for path in sorted(glob.glob(os.path.join(reports, "**", "*.xml"), recursive=True)):
@@ -1170,6 +1262,12 @@ index 0000000000000000000000000000000000000000..946180aede08bdd6469196479f8e727f
 +    for f in new_files:
 +        if os.path.exists(f):
 +            declared += re.findall(id_re, open(f, errors="replace").read())
++    # a new test that is reported as successful must have run to its end
++    for c in root.iter("testcase"):
++        name = c.get("name")
++        if name in declared and all(c.find(t) is None for t in ("failure", "error", "skipped")) \
++                and not os.path.isfile(os.path.join(completed, name)):
++            ET.SubElement(c, "failure", message="the test did not run to its end").text = tail
 +    missing = [n for n in dict.fromkeys(declared) if n not in seen]
 +    if missing:
 +        add_failures("not-run", missing, "the test did not run (build, collection or crash); see log tail")

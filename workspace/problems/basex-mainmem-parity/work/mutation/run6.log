@@ -1,0 +1,14 @@
+A	A1	temp file created and removed while index files are written	died=binaryResources,fullTextIndexHistories,fullTextIndexIncludes,fullTextIndexLifecycle,fullTextIndexOptions,fullTextIndexUpdates,fullTextQueryOptions,noFiles,rawResources,resourceErrors,resourceExport,resourceListings,samePath,valueResources	passed=0
+A	A7	resources missing in directory listings	died=binaryResources,noFiles,resourceListings	passed=11
+A	A8	binaries not exported	died=binaryResources,resourceExport	passed=12
+A	A9	resources of another type at the same path not deleted	died=binaryResources,noFiles,samePath,valueResources	passed=10
+B	B1	exact buffer growth	died=-	passed=14
+B	B2	directory entries in reverse order	died=-	passed=14
+B	B3	database size reports the size of the files in main memory	died=-	passed=14
+B	B4	value resources report size 0	died=-	passed=14
+A	A14	LIST reads resource sizes from the file system (crossing table finding)	died=resourceListings	passed=13
+A	A16	RENAME of a source onto itself fails in main memory (SQ round 2 finding 2)	died=binaryResources	passed=13
+A	A17	input stream of a main-memory file returns the first buffer again (TQ 1)	died=binaryResources	passed=13
+A	A18	main-memory RENAME fails with a different message (TQ 2)	died=resourceErrors	passed=13
+A	A19	main-memory DELETE counts a directory of binaries as one resource (TQ 3)	died=-	passed=14
+A	A20	main-memory db:add replaces an existing binary or value (TQ 4)	died=resourceErrors	passed=13

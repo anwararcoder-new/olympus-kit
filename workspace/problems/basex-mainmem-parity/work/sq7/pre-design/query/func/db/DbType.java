@@ -1,0 +1,36 @@
+package org.basex.query.func.db;
+
+import static org.basex.query.QueryError.*;
+
+import org.basex.data.*;
+import org.basex.index.resource.*;
+import org.basex.query.*;
+import org.basex.query.value.item.*;
+
+/**
+ * Function implementation.
+ *
+ * @author BaseX Team, BSD License
+ * @author Christian Gruen
+ */
+public final class DbType extends DbAccessFn {
+  @Override
+  public Str value(final QueryContext qc) throws QueryException {
+    final Data data = toData(qc);
+    final String path = toDbPath(arg(1), qc);
+
+    ResourceType type = null;
+    if(data.resources.doc(path) != -1) {
+      type = ResourceType.XML;
+    } else {
+      for(final ResourceType tp : Resources.BINARIES) {
+        if(data.resources.exists(path, tp)) {
+          type = tp;
+          break;
+        }
+      }
+    }
+    if(type == null) throw WHICHRES_X.get(info, path);
+    return Str.get(type.toString());
+  }
+}

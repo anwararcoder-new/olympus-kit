@@ -24,14 +24,14 @@ merged into 7 families; R4+R5 (binary/value) and R7+R8 (same path/errors) became
 | fullTextIndexIncludes | R2 | disk twin, FTINCLUDE x FTMIXED | CREATE DB with FTINDEX fails | index ignoring included elements or mixed content ("identical settings") |
 | fullTextIndexUpdates | R3 | disk twin, UPDINDEX on/off, document and node updates, OPTIMIZE | CREATE DB with FTINDEX fails | index built once and not maintained; stale or missing hits after updates, document renames or directory input |
 | fullTextIndexHistories | R3 | disk twin, 4 seeds x UPDINDEX on/off, 40 random updates, small segment threshold | CREATE DB with FTINDEX fails | broken segment writes, merges, renames or buffer logs in main memory |
-| binaryResources | R4 | disk twin | BINARY PUT fails with NO_MAINMEM, db:put-binary with db:mainmem | binaries stored but not readable, replaceable, renamable or deletable through commands and functions; large binaries truncated or not exported; paths with a trailing slash (file or directory) not resolved, renamed directories lost, RENAME of a directory onto itself refused |
+| binaryResources | R4 | disk twin | BINARY PUT fails with NO_MAINMEM, db:put-binary with db:mainmem | binaries stored but not readable, replaceable, renamable or deletable through commands and functions; large binaries truncated or not exported; paths with a trailing slash (file or directory) not resolved, renamed directories lost, RENAME of a directory onto itself refused; contents of large, copied, generated and exported binaries differ (compared with = against the input); DELETE of a directory counts it as one resource |
 | rawResources | R4 | disk twin (raw ADD, db:add binary/value/raw parser, CREATE DB with ADDRAW) | ADD with raw parser fails with NO_MAINMEM, db:add with db:mainmem | raw input and db:add of resources still refused ("added") |
 | valueResources | R4 | disk twin | db:put-value fails with db:mainmem | values not stored, not replaced, map form of db:get-value missing, delete not wired |
 | resourceListings | R5 | disk twin (DIR, LIST <db> without value sizes, db:dir sorted, db:list, db:list-details, INFO DB, db:info, db:type/content-type/exists) | BINARY PUT fails | resources stored but missing in listings, details or counts |
 | resourceExport | R5 | disk twin (EXPORT, db:export; documents and binaries only) | BINARY PUT fails | binaries not exported |
 | samePath | R6 | disk twin | db:put-binary fails with db:mainmem | documents, binaries and values at one path not replacing each other as on disk; REPLACE false ignored; full-text index keeping a document replaced by a resource |
-| resourceErrors | R6 | disk twin (error codes only) | db:put-binary fails with db:mainmem, so the codes differ | different error codes for missing resources, directory paths, file parents, conflicts, renames |
-| noFiles | R7 | WatchService on DBPATH and the temp folder (creations seen even if removed), database directory absent; disk twin for results | CREATE DB with FTINDEX fails | temp-directory shortcut (35 lines, measured at Stage 00); spill files; temporary databases on disk |
+| resourceErrors | R6 | disk twin (error codes of queries; info and error messages of commands, without times and the database directory) | db:put-binary fails with db:mainmem, so the codes differ | different error codes for missing resources, directory paths, file parents, conflicts, renames; db:add of an existing binary or value replaces it instead of db:conflict; a command fails with another message |
+| noFiles | R7 | WatchService on DBPATH and a private temp folder (creations seen even if removed) plus a listing of both before and after (independent of event delivery), database directory absent; disk twin for results | CREATE DB with FTINDEX fails | temp-directory shortcut (35 lines, measured at Stage 00); spill files; temporary databases on disk |
 
 ## Blind read (fresh subagent, description + clean repo only)
 2026-12-02, fresh general-purpose subagent, inputs: meta.md v1 + clean clone at the pin (no tests, no target/).
@@ -119,6 +119,10 @@ work/cross/SqProbeef072fTest.java, never in a patch); the cells marked "new" wer
 | A14 | A | LIST reads resource sizes from the file system (crossing table finding, fixed in List.java) | die: resourceListings | died: resourceListings |
 | A15 | A | memory paths keep trailing slashes (SQ round 2 findings 1 and 3, fixed in ResourceType) | die: binaryResources | died: binaryResources |
 | A16 | A | RENAME of a source onto itself fails in main memory (SQ round 2 finding 2, fixed in Rename) | die: binaryResources | died: binaryResources |
+| A17 | A | input stream of a main-memory file returns the first buffer again (TQ round 4, finding 1) | die: binaryResources | died: binaryResources |
+| A18 | A | main-memory RENAME fails with a different message (TQ round 4, finding 2) | die: resourceErrors | died: resourceErrors |
+| A19 | A | main-memory DELETE counts a directory of binaries as one resource (TQ round 4, finding 3) | die: binaryResources | died: binaryResources (after the DELETE-directory step was added) |
+| A20 | A | main-memory db:add replaces an existing binary or value (TQ round 4, finding 4) | die: resourceErrors | died: resourceErrors |
 | B1 | B | exact growth of in-memory files | pass | passed 14/14 |
 | B2 | B | directory entries listed in reverse order | pass | passed 14/14 |
 | B3 | B | INFO DB SIZE reports the size of the files in main memory | pass | passed 14/14 |
@@ -138,6 +142,10 @@ work/cross/SqProbeef072fTest.java, never in a patch); the cells marked "new" wer
 
 - Pre-existing disk bug (not tested): `PUT` with `PARSER raw` crashes with IndexOutOfBoundsException (empty clip), on disk
   and in main memory alike. Found when the superseded CommandTest.addBinaryMainMem leaked PARSER raw.
+- Commands are compared by their info or output and by their error message, with measured times and the path of the
+  database directory removed (the absolute directory of a disk database cannot exist in main memory).
+- The new tests run with a private java.io.tmpdir (test.sh) and only count as passed if they reached their last
+  statement (completed() writes a marker, test.sh fails passed tests without one).
 - Test constraints from the blind reads: db:dir entries are sorted (disk order is filesystem order); value sizes,
   modified dates, INFO DB SIZE and directory sizes are never compared; value rename is never tested.
 - Every test also checks R9 (watch in compare()); the R9 row is the dedicated heavy case.
@@ -353,3 +361,40 @@ work/cross/SqProbeef072fTest.java, never in a patch); the cells marked "new" wer
   combined-new 14/14) on fingerprint 6e15508d8206ef1d.
 
 - upload fingerprint 6e15508d8206ef1d: Title.txt dedcc1680926c019; Category.txt 84dec3f4aa2c68de; meta.md 21c073e2cc6df9cf; test.patch 9e7177f94eb9ced1; solution.patch a71455f21d04137e; Dockerfile 980b633fbd83c2fb; Base 2957ba144860dc08; Repo.txt b8f9b31c8bf97cac; .tree.test 39a1d7ed9d189c15e90b94ec397e7b7a51490332; .tree.solution e19a0174d79930263c91784fa05faf1dd3ebe6ca; .tree.combined df9670bc7be484db33fc923500c41a18d64503ba
+- 2026-12-03 round 4 (site: SQ PASS with 2 non-blocking, RH FAIL 2 blocking, TQ FAIL 4 blocking + 4 non-blocking).
+  Validated first (work/sq7/tq-probe.log, r4-new.log): hash:md5 is undeclared in this version (XPST0081 on both
+  sides, contents never compared); 'content' options of ft:search raise XPTY0004 on both sides; db:add on an existing
+  binary/value raises db:conflict on both sides but was untested; command infos are equal up to times. The RH diff
+  (exception-swallowing extension on the main-source Sandbox) passes raw surefire.
+  RH fix (test.patch): every new test ends with completed(), which writes a marker into the directory of the system
+  property ef072f.completed; test.sh passes that directory and turns every passed new test without a marker into a
+  failure. Proof (work/sq7/rh_check.py): the swallowing extension + a non-solution (memory refuses resource writes):
+  raw surefire 14/14 passed, test.sh report 8 failed ("did not run to its end") = exactly the 8 resource tests the
+  non-solution breaks.
+  TQ fixes (test.patch): binary contents compared with = against the input (large.bin, copy, generated text.bin,
+  export) and a resources() listing with the 300 KB binaries; Results.cmd/out record the command info or error
+  message (times and the database directory removed); db:add of existing 'b' and 'v' recorded; invalid 'content'
+  options dropped from the ft:search loop; test.sh gives the test JVM a private java.io.tmpdir; Watch also compares
+  listings of the database directory and the temp directory before/after. The new message comparison found one real
+  difference: a parent that is a file failed with "Resource 'raw/b/c' not found." in memory and with the parent path
+  on disk; MemFiles.checkParents now raises FileAlreadyExistsException(parent) like Files.createDirectories.
+  A19 (DELETE counts a directory as one resource) survived the first run: step DELETE del (2 binaries) added.
+  SQ fixes (solution.patch): MemFile.outputStream is buffered (BufferedOutputStream, IO.BLOCKSIZE) and length() only
+  grows blocks from the old last block; design: new ResourceFiles (index/resource) with DiskResourceFiles and
+  MemResourceFiles; Dir, DbDir, List, DbListDetails, Binaries, Resources, Delete, DBDelete, Rename, DbRename, DBRename,
+  DbGetValue, Export, BinaryPut, Builder, DBPut, DBPutBinary and DBNew (write and copy) call it without branching
+  (Builder keeps its two path validations, Add only configures the builder); MetaData.memPath removed.
+  Mutation (results4-6.tsv): stale mutants A1, A7, A8, A9, A14, A16, B1, B4 re-targeted with the same fault; A17-A20
+  (the 4 TQ wrong implementations) added; all A die, B1-B4 pass 14/14. test.sh new 14/14; local_gate ALL 4 CELLS PASS
+  (test-base 967+1/968, test-new 14/14 red with "Step N differs", combined-base 967+1/968, combined-new 14/14).
+  solution.patch 115690 bytes (48 files incl. 3 new ResourceFiles classes), test.patch 55064 bytes.
+
+- upload fingerprint 94f787c679bc5ef2: Title.txt dedcc1680926c019; Category.txt 84dec3f4aa2c68de; meta.md 21c073e2cc6df9cf; test.patch 8e5cef9e7bd91dc3; solution.patch 87c25f2a2f468866; Dockerfile 980b633fbd83c2fb; Base 2957ba144860dc08; Repo.txt b8f9b31c8bf97cac; .tree.test ed160af46307522d37d3a8d812b80732404f5261; .tree.solution 30339b825f79e740a3beb90c6b750b49197e6faf; .tree.combined b2cc36de5c07c21b29178db9dd14ce2d64cce17d
+- 2026-12-03 Dockerfile guidelines (site: security_safety WARNING, 2 items): chmod -R a+rwX /app /opt/m2 replaced by
+  chown -R 1000:1000 /app /opt/m2 (only the runtime user writes; 0 world-writable entries), and safe.directory '*'
+  scoped to /app. Proof: local_gate ALL 4 CELLS PASS (unchanged counts); in the rebuilt image, as root and as uid 1000
+  without any -c override: git status + git apply of both patches OK, /app and /opt/m2 writable; git still refuses a
+  repository outside /app owned by another user. Patches and meta.md unchanged.
+
+
+- upload fingerprint 2f56a02b3737531d: Title.txt dedcc1680926c019; Category.txt 84dec3f4aa2c68de; meta.md 21c073e2cc6df9cf; test.patch 8e5cef9e7bd91dc3; solution.patch 87c25f2a2f468866; Dockerfile 08ba8dfc64ba7321; Base 2957ba144860dc08; Repo.txt b8f9b31c8bf97cac; .tree.test ed160af46307522d37d3a8d812b80732404f5261; .tree.solution 30339b825f79e740a3beb90c6b750b49197e6faf; .tree.combined b2cc36de5c07c21b29178db9dd14ce2d64cce17d

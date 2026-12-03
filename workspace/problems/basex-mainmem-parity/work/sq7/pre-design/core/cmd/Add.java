@@ -1,0 +1,148 @@
+package org.basex.core.cmd;
+
+import static org.basex.core.Text.*;
+
+import java.io.*;
+
+import org.basex.build.*;
+import org.basex.core.*;
+import org.basex.core.parse.*;
+import org.basex.core.users.*;
+import org.basex.data.*;
+import org.basex.io.*;
+import org.basex.query.*;
+import org.basex.query.up.*;
+import org.basex.query.up.atomic.*;
+import org.basex.util.*;
+
+/**
+ * Evaluates the 'add' command and adds a document to a collection.
+ *
+ * @author BaseX Team, BSD License
+ * @author Christian Gruen
+ */
+public final class Add extends ACreate {
+  /** Builder. */
+  Builder builder;
+  /** Data to insert (can be {@code null}). */
+  Data tmpData;
+
+  /**
+   * Constructor, specifying a target path.
+   * The input needs to be set via {@link #setInput(InputStream)}.
+   * @param path target path, optionally terminated by a new file name
+   */
+  public Add(final String path) {
+    this(path, null);
+  }
+
+  /**
+   * Constructor, specifying a target path and an input.
+   * @param path target path, optionally terminated by a new file name
+   * If {@code null}, the name of the input will be set as path.
+   * @param input input file or XML string
+   */
+  public Add(final String path, final String input) {
+    super(Perm.WRITE, true, path == null ? "" : path, input);
+  }
+
+  @Override
+  protected boolean run() {
+    if(!build()) return false;
+    try {
+      final Data data = context.data();
+      return update(data, () -> {
+        // skip update if fragment is empty
+        if(tmpData.nodes() > 1) {
+          final AtomicUpdateCache auc = new AtomicUpdateCache(data);
+          auc.addInsert(data.nodes(), -1, new DataClip(tmpData));
+          auc.execute(false);
+        }
+        return info(RES_ADDED_X, jc().performance);
+      });
+    } finally {
+      finish();
+    }
+  }
+
+  /**
+   * Builds a data clip for the document(s) to be added.
+   * @return success flag
+   */
+  boolean build() {
+    String path = MetaData.normPath(args[0]);
+    if(path == null) return error(PATH_INVALID_X, args[0]);
+
+    // retrieve input
+    final IO source;
+    try {
+      source = sourceToIO(path);
+    } catch(final IOException ex) {
+      return error(ex);
+    }
+
+    // check if resource exists
+    if(source == null) return error(RES_NOT_FOUND);
+    if(!source.exists()) return in != null ? error(RES_NOT_FOUND) :
+        error(RES_NOT_FOUND_X, source);
+
+    if(!Strings.endsWith(path, '/') && (source.isDir() || source.isArchive())) path += '/';
+
+    String target = "";
+    final int s = path.lastIndexOf('/');
+    if(s != -1) {
+      target = path.substring(0, s);
+      path = path.substring(s + 1);
+    }
+
+    // get name from io reference
+    if(path.isEmpty()) path = source.name();
+    else source.name(path);
+
+    // ensure that the final name is not empty
+    if(path.isEmpty()) return error(NAME_INVALID_X, path);
+
+    try {
+      final Data data = context.data();
+      final String name = data.meta.name;
+      final Parser parser = new DirParser(source, options).target(target);
+
+      // main memory mode: never write to disk
+      builder = options.get(MainOptions.MAINMEM) || data.inMemory() ?
+        new MemBuilder(path, parser) : new SpillBuilder(name, parser, soptions);
+
+      if(data.inMemory()) builder.binaries(data.meta.files());
+      else builder.binariesDir(soptions.dbPath(name));
+      try {
+        tmpData = pushJob(builder).build();
+      } finally {
+        popJob();
+      }
+
+      // check if the database limits would be exceeded
+      final NameLimits limits = new NameLimits(data);
+      limits.add(new DataClip(tmpData));
+      limits.check();
+      return true;
+    } catch(final IOException ex) {
+      return error(ex);
+    } catch(final QueryException ex) {
+      return error(ex.getMessage());
+    }
+  }
+
+  /**
+   * Finalizes an add operation.
+   */
+  void finish() {
+    if(tmpData != null) {
+      DropDB.drop(tmpData, soptions);
+      tmpData = null;
+    }
+  }
+
+  @Override
+  public void build(final CmdBuilder cb) {
+    cb.init().arg(S_TO, 0).add(1);
+  }
+}
