@@ -123,6 +123,7 @@ work/cross/SqProbeef072fTest.java, never in a patch); the cells marked "new" wer
 | A18 | A | main-memory RENAME fails with a different message (TQ round 4, finding 2) | die: resourceErrors | died: resourceErrors |
 | A19 | A | main-memory DELETE counts a directory of binaries as one resource (TQ round 4, finding 3) | die: binaryResources | died: binaryResources (after the DELETE-directory step was added) |
 | A20 | A | main-memory db:add replaces an existing binary or value (TQ round 4, finding 4) | die: resourceErrors | died: resourceErrors |
+| A21 | A | disk write truncates a binary that is read while it is stored back to its own path (SQ round 5) | die: binaryResources | died: binaryResources |
 | B1 | B | exact growth of in-memory files | pass | passed 14/14 |
 | B2 | B | directory entries listed in reverse order | pass | passed 14/14 |
 | B3 | B | INFO DB SIZE reports the size of the files in main memory | pass | passed 14/14 |
@@ -398,3 +399,17 @@ work/cross/SqProbeef072fTest.java, never in a patch); the cells marked "new" wer
 
 
 - upload fingerprint 2f56a02b3737531d: Title.txt dedcc1680926c019; Category.txt 84dec3f4aa2c68de; meta.md 21c073e2cc6df9cf; test.patch 8e5cef9e7bd91dc3; solution.patch 87c25f2a2f468866; Dockerfile 08ba8dfc64ba7321; Base 2957ba144860dc08; Repo.txt b8f9b31c8bf97cac; .tree.test ed160af46307522d37d3a8d812b80732404f5261; .tree.solution 30339b825f79e740a3beb90c6b750b49197e6faf; .tree.combined b2cc36de5c07c21b29178db9dd14ce2d64cce17d
+
+- 2026-12-04 SQ round 5 (1 blocking wrong output, 1 conventions note). Validated first (work/sq7/SelfPutProbeef072fTest,
+  selfput-base/current/fixed.log): on disk, db:put-binary('m', db:get-binary('m', 'log.bin'), 'log.bin') (also via let,
+  and a loop over all binaries) emptied the resource (size 0), while base kept 414243 and main memory kept it too.
+  Cause: DiskResourceFiles.write truncated the target in place while the lazy input still read it; the original
+  DBPutBinary used Files.copy(REPLACE_EXISTING), which removes the old file first. Fix (solution.patch): write deletes an
+  existing file or directory before opening the output. Probe after the fix: disk output identical to base in every
+  step (incl. BINARY PUT from the resource's own file, empty in base too), disk == memory in all shared steps.
+  Conventions: BinaryPut imports org.basex.query.* like its sibling commands. Test (test.patch): binaryResources stores
+  large.bin back to its own path and compares it with the input. Mutation results7.tsv: A21 (old truncation) dies on
+  binaryResources, B1-B4 pass 14/14. local_gate ALL 4 CELLS PASS (unchanged counts). IDE .project residue restored again
+  (work/ide-residue/project-2026-12-04.diff). solution.patch 115762 bytes (48 files), test.patch 55257 bytes.
+
+- upload fingerprint fd5c36e0ab3dc58b: Title.txt dedcc1680926c019; Category.txt 84dec3f4aa2c68de; meta.md 21c073e2cc6df9cf; test.patch 323fcbace5bcfbc6; solution.patch d04e0a8299714857; Dockerfile 08ba8dfc64ba7321; Base 2957ba144860dc08; Repo.txt b8f9b31c8bf97cac; .tree.test 77795c824b47f7d654f8948cebbe30194749a12a; .tree.solution 8bba0c7530d192a422192f20f190d920badc6460; .tree.combined 0a57e15f1573ed47627b8f4164724476a571ce52

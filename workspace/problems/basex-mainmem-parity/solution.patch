@@ -101,14 +101,14 @@ index 65fbb40dff2a94071f6f0a7cd8ae300589c08957..06594c0c2313a6238cffd4b08c8a0424
      try(BufferInput bi = BufferInput.get(bin)) {
        bi.transferTo(out);
 diff --git a/basex-core/src/main/java/org/basex/core/cmd/BinaryPut.java b/basex-core/src/main/java/org/basex/core/cmd/BinaryPut.java
-index d4fbe862ef939cf813584fd56a0c9bff5f2dbcaa..c246cf6aea04384bae27d7ffe37df680328c78b4 100644
+index d4fbe862ef939cf813584fd56a0c9bff5f2dbcaa..62ecf03a5f05fc420189212622b78cdec5730378 100644
 --- a/basex-core/src/main/java/org/basex/core/cmd/BinaryPut.java
 +++ b/basex-core/src/main/java/org/basex/core/cmd/BinaryPut.java
 @@ -13,6 +13,7 @@ import org.basex.index.resource.*;
  import org.basex.io.*;
  import org.basex.io.in.*;
  import org.basex.io.out.*;
-+import org.basex.query.QueryException;
++import org.basex.query.*;
  import org.basex.query.up.atomic.*;
  import org.basex.util.*;
  import org.basex.util.list.*;
@@ -973,10 +973,10 @@ index 4958ef7a6b555b6261c87f37f178af81a19e4428..a2ea3dd144be7876b40d56ef5ed95d6c
  }
 diff --git a/basex-core/src/main/java/org/basex/index/resource/DiskResourceFiles.java b/basex-core/src/main/java/org/basex/index/resource/DiskResourceFiles.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..2000c0934860c7dbef888e909746b2474d1d44bb
+index 0000000000000000000000000000000000000000..ea4f3dc43c4dd3d21fb3e515f0455337f380a4fc
 --- /dev/null
 +++ b/basex-core/src/main/java/org/basex/index/resource/DiskResourceFiles.java
-@@ -0,0 +1,138 @@
+@@ -0,0 +1,139 @@
 +package org.basex.index.resource;
 +
 +import java.io.*;
@@ -1072,8 +1072,9 @@ index 0000000000000000000000000000000000000000..2000c0934860c7dbef888e909746b247
 +
 +  @Override
 +  public void write(final String path, final Writer writer) throws IOException, QueryException {
++    // replace an existing file or directory: inputs that are reading the old file keep its contents
 +    final IOFile file = new IOFile(path);
-+    if(file.isDir()) file.delete();
++    file.delete();
 +    try(BufferOutput out = new BufferOutput(file)) {
 +      writer.write(out);
 +    }

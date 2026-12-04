@@ -111,3 +111,7 @@ _set('A19', 'main-memory DELETE counts a directory of binaries as one resource (
 _set('A20', 'main-memory db:add replaces an existing binary or value (TQ 4)', [
  (J+'query/up/primitives/DBNew.java', '''          if(!replace) throw DB_CONFLICT5_X.get(info, path);''',
   '''          if(!replace && trgDir.startsWith("/")) throw DB_CONFLICT5_X.get(info, path);''')])
+_set('A21', 'disk write truncates a binary that is read while it is stored back to its own path (SQ round 5)', [
+ (J+'index/resource/DiskResourceFiles.java', '''    file.delete();
+    try(BufferOutput out''', '''    if(file.isDir()) file.delete();
+    try(BufferOutput out''')])

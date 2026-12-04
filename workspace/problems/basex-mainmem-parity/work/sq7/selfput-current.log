@@ -1,0 +1,34 @@
+== DISK
+  CREATE DB m <a/> -> ok
+  db:put-binary('m', xs:hexBinary('414243'), 'log.bin') -> 
+  db:put-binary('m', db:get-binary('m', 'log.bin'), 'log.bin') -> 
+  string(db:get-binary('m', 'log.bin')), db:list-details('m', 'log.bin')/@size/string() -> 0
+  let $b := db:get-binary('m', 'log.bin') return db:put-binary('m', $b, 'log.bin') -> 
+  string(db:get-binary('m', 'log.bin')), db:list-details('m', 'log.bin')/@size/string() -> 0
+  db:put-binary('m', xs:hexBinary('44'), 'd/x.bin'), db:put-binary('m', xs:hexBinary('45'), 'd/y.bin') -> 
+  for $p in db:list('m')[db:type('m', .) = 'binary'] return db:put-binary('m', db:get-binary('m', $p), $p) -> 
+  for $p in db:list('m')[db:type('m', .) = 'binary'] return $p || '=' || string(db:get-binary('m', $p)) -> d/x.bin= d/y.bin= log.bin=
+  db:put-binary('m', bin:join((db:get-binary('m', 'log.bin'), xs:hexBinary('44'))), 'log.bin') -> 
+  string(db:get-binary('m', 'log.bin')), db:list-details('m', 'log.bin')/@size/string() -> RA== 1
+  db:put-value('m', (1, 'x'), 'v') -> 
+  db:put-value('m', db:get-value('m', 'v'), 'v') -> 
+  db:get-value('m', 'v') => string-join(',') -> 1,x
+  OPEN m -> ok
+  BINARY PUT from own file: BINARY PUT TO log.bin <raw>/log.bin -> ok
+  string(db:get-binary('m', 'log.bin')), db:list-details('m', 'log.bin')/@size/string() -> 0
+  CLOSE -> ok
+== MEM
+  CREATE DB m <a/> -> ok
+  db:put-binary('m', xs:hexBinary('414243'), 'log.bin') -> 
+  db:put-binary('m', db:get-binary('m', 'log.bin'), 'log.bin') -> 
+  string(db:get-binary('m', 'log.bin')), db:list-details('m', 'log.bin')/@size/string() -> QUJD 3
+  let $b := db:get-binary('m', 'log.bin') return db:put-binary('m', $b, 'log.bin') -> 
+  string(db:get-binary('m', 'log.bin')), db:list-details('m', 'log.bin')/@size/string() -> QUJD 3
+  db:put-binary('m', xs:hexBinary('44'), 'd/x.bin'), db:put-binary('m', xs:hexBinary('45'), 'd/y.bin') -> 
+  for $p in db:list('m')[db:type('m', .) = 'binary'] return db:put-binary('m', db:get-binary('m', $p), $p) -> 
+  for $p in db:list('m')[db:type('m', .) = 'binary'] return $p || '=' || string(db:get-binary('m', $p)) -> d/x.bin=RA== d/y.bin=RQ== log.bin=QUJD
+  db:put-binary('m', bin:join((db:get-binary('m', 'log.bin'), xs:hexBinary('44'))), 'log.bin') -> 
+  string(db:get-binary('m', 'log.bin')), db:list-details('m', 'log.bin')/@size/string() -> QUJDRA== 4
+  db:put-value('m', (1, 'x'), 'v') -> 
+  db:put-value('m', db:get-value('m', 'v'), 'v') -> 
+  db:get-value('m', 'v') => string-join(',') -> 1,x

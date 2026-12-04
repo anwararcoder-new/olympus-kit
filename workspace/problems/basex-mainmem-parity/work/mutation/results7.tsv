@@ -1,0 +1,5 @@
+B	B1	exact buffer growth	died=-	passed=14
+B	B2	directory entries in reverse order	died=-	passed=14
+B	B3	database size reports the size of the files in main memory	died=-	passed=14
+B	B4	value resources report size 0	died=-	passed=14
+A	A21	disk write truncates a binary that is read while it is stored back to its own path (SQ round 5)	died=binaryResources	passed=13

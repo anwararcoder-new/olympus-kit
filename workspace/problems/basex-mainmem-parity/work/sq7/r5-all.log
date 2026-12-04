@@ -1,0 +1,20 @@
+B	B1	exact buffer growth	died=-	passed=14
+B	B2	directory entries in reverse order	died=-	passed=14
+B	B3	database size reports the size of the files in main memory	died=-	passed=14
+B	B4	value resources report size 0	died=-	passed=14
+A	A21	disk write truncates a binary that is read while it is stored back to its own path (SQ round 5)	died=binaryResources	passed=13
+B	B1	exact buffer growth	died=-	passed=14
+B	B2	directory entries in reverse order	died=-	passed=14
+B	B3	database size reports the size of the files in main memory	died=-	passed=14
+B	B4	value resources report size 0	died=-	passed=14
+A	A21	disk write truncates a binary that is read while it is stored back to its own path (SQ round 5)	died=binaryResources	passed=13
+== build olympus-local-basex-mainmem-parity
+PASS test-base rc=0 cases=968 failed=0 skipped=1 passed=967
+PASS test-new rc=1 cases=14 failed=14 skipped=0 passed=0
+cases=14 failed=14 skipped=0 passed=0
+PASS combined-base rc=0 cases=968 failed=0 skipped=1 passed=967
+PASS combined-new rc=0 cases=14 failed=0 skipped=0 passed=14
+ALL 4 CELLS PASS
+gate rc=0
+flaky run 1 rc=2
+flaky run 2 rc=2

@@ -23,10 +23,10 @@ index 5a2bd96405263f75796f9a82e2809fb30cdef382..f90a973090c2ac4e5f3264c067de2dec
    @Test public final void alterBackup() {
 diff --git a/basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java b/basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..ed4ddd80103c5552fa4fc80ec5c8e800c5600aa2
+index 0000000000000000000000000000000000000000..0e0220d37b1408b9c87ccc656688068f989ab24d
 --- /dev/null
 +++ b/basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java
-@@ -0,0 +1,1081 @@
+@@ -0,0 +1,1084 @@
 +package org.basex.core;
 +
 +import static java.nio.file.StandardWatchEventKinds.*;
@@ -423,6 +423,9 @@ index 0000000000000000000000000000000000000000..ed4ddd80103c5552fa4fc80ec5c8e800
 +      r.query("db:get-binary('" + NAME + "', 'large.bin') = " + large);
 +      r.query("db:put-binary('" + NAME + "', db:get-binary('" + NAME + "', 'large.bin'), " +
 +        "'copy.bin')");
++      r.query("db:put-binary('" + NAME + "', db:get-binary('" + NAME + "', 'large.bin'), " +
++        "'large.bin')");
++      r.query("db:get-binary('" + NAME + "', 'large.bin') = " + large);
 +      r.query("db:put-binary('" + NAME + "', string-join((1 to 100000) ! string()), 'text.bin')");
 +      r.cmd(new Rename("copy.bin", "moved/copy.bin"));
 +      r.query("db:get-binary('" + NAME + "', 'moved/copy.bin') = " + large);
