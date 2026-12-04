@@ -1,0 +1,67 @@
+== mainmem=false DiskFiles
+  io -> no error
+  io.read -> java.nio.file.NoSuchFileException: /tmp/Sandbox-104474/data/m/missing.basex
+  input -> java.nio.file.NoSuchFileException: /tmp/Sandbox-104474/data/m/missing.basex
+  read -> no error
+== mainmem=true MemFiles
+  io -> java.lang.RuntimeException: File not found: missing.basex
+  io.read -> java.lang.RuntimeException: File not found: missing.basex
+  input -> java.lang.RuntimeException: File not found: missing.basex
+  read -> no error
+m.xml: Updates are not written back.
+m.xml: Updates are not written back.
+== RENAMES
+  same CREATE DB m <a/> -> ok Database 'm' created.
+  same BINARY PUT TO x.bin /tmp/Sandbox-104474/probe-in/a.bin -> ok Query executed.
+  same BINARY PUT TO y.bin /tmp/Sandbox-104474/probe-in/b.txt -> ok Query executed.
+  DIFF RENAME x.bin y.bin -> ERR Name 'y.bin' is invalid. 1 resource(s) renamed in 2.99 ms.
+       mem: RENAME x.bin y.bin -> ERR Name 'y.bin' is invalid. 1 resource(s) renamed in 0.09 ms.
+  same db:list-details('m') ! string-join((string(), @type, @size[../@type != 'value']), ' ') -> [m.xml xml 2 x.bin binary 3 y.bin binary 3]
+  same let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> [x.bin=QUFB y.bin=QkJC]
+  same db:rename('m', 'x.bin', 'y.bin') -> []
+  same db:list-details('m') ! string-join((string(), @type, @size[../@type != 'value']), ' ') -> [m.xml xml 2 y.bin binary 3]
+  same let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> [y.bin=QUFB]
+  same db:put-binary('m', xs:hexBinary('01'), 'b'), db:put-binary('m', xs:hexBinary('02'), 'dir/x'), db:put-value('m', 2, 'vdir/x'), db:put-value('m', 3, 'v') -> []
+  DIFF RENAME dir/x b/y -> ERR Name 'b/y' is invalid. 1 resource(s) renamed in 0.22 ms.
+       mem: RENAME dir/x b/y -> ERR Name 'b/y' is invalid. 1 resource(s) renamed in 0.10 ms.
+  DIFF db:rename('m', 'dir/x', 'b/z') -> ERR Stopped at <dir>/, 1/10: [FOUP0002] Resource '<dir>/z' cannot be written.
+       mem: db:rename('m', 'dir/x', 'b/z') -> ERR Stopped at <dir>/, 1/10: [FOUP0002] Resource 'raw<dir>/z' cannot be written.
+  same RENAME vdir/x b/y -> ok 1 resource(s) renamed.
+  same db:rename('m', 'vdir/x', 'b/z') -> []
+  DIFF RENAME dir b/d -> ERR Name 'b/d' is invalid. 1 resource(s) renamed in 0.19 ms.
+       mem: RENAME dir b/d -> ERR Name 'b/d' is invalid. 1 resource(s) renamed in 0.07 ms.
+  DIFF db:rename('m', 'dir', 'b/e') -> ERR Stopped at <dir>/, 1/10: [FOUP0002] Resource '<dir>/x' cannot be written.
+       mem: db:rename('m', 'dir', 'b/e') -> ERR Stopped at <dir>/, 1/10: [FOUP0002] Resource 'raw<dir>/x' cannot be written.
+  same db:list-details('m') ! string-join((string(), @type, @size[../@type != 'value']), ' ') -> ERR Range [0, -3) out of bounds for length 3
+  same let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> [b=AQ== dir/x=Ag== y.bin=QUFB]
+  same let $m := db:get-value('m') return sort(map:keys($m)) ! (. || '=' || serialize($m(.))) -> ERR Range [0, -3) out of bounds for length 3
+  same DROP DB m -> ok Database 'm' was dropped.
+== DATES mainmem=false
+  round 0 [1796422286265, 1796422286268]
+    resource:dir/c.bin=1796422286267  offset-to-before=2 offset-to-after=-1
+    resource:dir/v=1796422286266  offset-to-before=1 offset-to-after=-2
+    resource:c.bin=1796422286267  offset-to-before=2 offset-to-after=-1
+    resource:v=1796422286266  offset-to-before=1 offset-to-after=-2
+  DIR dir -> ok  | output: Input path Type Content-Type Size -------------------------------------------------- c.bin binary application/x-binary 1 v value application/octet-stream 3 2 entries. 
+  round 1 [1796422287477, 1796422287479]
+    resource:dir/c.bin=1796422287479  offset-to-before=2 offset-to-after=0
+    resource:dir/v=1796422287479  offset-to-before=2 offset-to-after=0
+    resource:c.bin=1796422287479  offset-to-before=2 offset-to-after=0
+    resource:v=1796422287479  offset-to-before=2 offset-to-after=0
+  DIR dir -> ok  | output: Input path Type Content-Type Size -------------------------------------------------- c.bin binary application/x-binary 1 v value application/octet-stream 3 2 entries. 
+== DATES mainmem=true
+m.xml: Updates are not written back.
+m.xml: Updates are not written back.
+  round 0 [1796422288589, 1796422288591]
+    resource:dir/c.bin=1796422288590  offset-to-before=1 offset-to-after=-1
+    resource:dir/v=1796422288590  offset-to-before=1 offset-to-after=-1
+    resource:c.bin=1796422288590  offset-to-before=1 offset-to-after=-1
+    resource:v=1796422288590  offset-to-before=1 offset-to-after=-1
+  DIR dir -> ok  | output: Input path Type Content-Type Size -------------------------------------------------- c.bin binary application/x-binary 1 v value application/octet-stream 3 2 entries. 
+  round 1 [1796422289694, 1796422289696]
+    resource:dir/c.bin=1796422289696  offset-to-before=2 offset-to-after=0
+    resource:dir/v=1796422289696  offset-to-before=2 offset-to-after=0
+    resource:c.bin=1796422289696  offset-to-before=2 offset-to-after=0
+    resource:v=1796422289696  offset-to-before=2 offset-to-after=0
+  DIR dir -> ok  | output: Input path Type Content-Type Size -------------------------------------------------- c.bin binary application/x-binary 1 v value application/octet-stream 3 2 entries. 
+rc=0

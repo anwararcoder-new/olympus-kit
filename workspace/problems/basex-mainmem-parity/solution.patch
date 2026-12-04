@@ -1,5 +1,5 @@
 diff --git a/basex-core/src/main/java/org/basex/build/Builder.java b/basex-core/src/main/java/org/basex/build/Builder.java
-index 25e2b721f9faeb7e5c4013f714e8c388d07f7d4f..8ea077bed3f45a4c71d37f8454f3d6fe751233ed 100644
+index 25e2b721f9faeb7e5c4013f714e8c388d07f7d4f..b4dc983ff6751788b7087a5530db4c42e87e20ae 100644
 --- a/basex-core/src/main/java/org/basex/build/Builder.java
 +++ b/basex-core/src/main/java/org/basex/build/Builder.java
 @@ -57,8 +57,8 @@ public abstract class Builder extends Job implements XmlHandler {
@@ -13,25 +13,26 @@ index 25e2b721f9faeb7e5c4013f714e8c388d07f7d4f..8ea077bed3f45a4c71d37f8454f3d6fe
  
    /** Source locations of the parsed nodes (can be {@code null}). */
    Locations locations;
-@@ -128,7 +128,16 @@ public abstract class Builder extends Job implements XmlHandler {
-    * @param dbpath database path (can be {@code null})
-    */
-   public final void binariesDir(final IOFile dbpath) {
--    if(dbpath != null) binariesDir = ResourceType.BINARY.dir(dbpath);
-+    if(dbpath != null) binaries = DataFiles.get(dbpath);
-+  }
-+
-+  /**
-+   * Sets the files of the database to which binary resources are written.
-+   * By default, binary resources are written to the files of the built database.
+@@ -123,12 +123,13 @@ public abstract class Builder extends Job implements XmlHandler {
+   abstract int size();
+ 
+   /**
+-   * Sets the path to the binary database files. The path might differ from the actual database path
+-   * if XML data is written to a temporary instance.
+-   * @param dbpath database path (can be {@code null})
++   * Sets the files of the database to which binary resources are written. By default, they are
++   * written to the files of the built database, which might differ from the target database if
++   * XML data is written to a temporary instance.
 +   * @param files files of the database
-+   */
+    */
+-  public final void binariesDir(final IOFile dbpath) {
+-    if(dbpath != null) binariesDir = ResourceType.BINARY.dir(dbpath);
 +  public final void binaries(final DataFiles files) {
 +    binaries = files;
    }
  
    /**
-@@ -213,10 +222,10 @@ public abstract class Builder extends Job implements XmlHandler {
+@@ -213,10 +214,10 @@ public abstract class Builder extends Job implements XmlHandler {
     * @throws IOException I/O exception
     */
    public final void binary(final String target, final IO data) throws IOException {
@@ -65,10 +66,10 @@ index 940e4d76765b62cb63a2a972662f1c5ec5ef30f5..6847d08e942ee766e68844db7c6e2600
          tmpData = pushJob(builder).build();
        } finally {
 diff --git a/basex-core/src/main/java/org/basex/core/cmd/BinaryGet.java b/basex-core/src/main/java/org/basex/core/cmd/BinaryGet.java
-index 65fbb40dff2a94071f6f0a7cd8ae300589c08957..06594c0c2313a6238cffd4b08c8a0424fa78cc50 100644
+index 65fbb40dff2a94071f6f0a7cd8ae300589c08957..8dd8847a9d0de8d9441a4b7c167b224c4f603f79 100644
 --- a/basex-core/src/main/java/org/basex/core/cmd/BinaryGet.java
 +++ b/basex-core/src/main/java/org/basex/core/cmd/BinaryGet.java
-@@ -34,10 +34,8 @@ public final class BinaryGet extends ACreate {
+@@ -34,13 +34,12 @@ public final class BinaryGet extends ACreate {
      if(path == null) return error(PATH_INVALID_X, args[0]);
  
      final Data data = context.data();
@@ -76,11 +77,18 @@ index 65fbb40dff2a94071f6f0a7cd8ae300589c08957..06594c0c2313a6238cffd4b08c8a0424
 -
 -    final IOFile bin = data.meta.file(path, ResourceType.BINARY);
 -    if(!bin.exists() || bin.isDir()) return error(RES_NOT_FOUND_X, path);
-+    final IO bin = data.resources.io(path, ResourceType.BINARY);
-+    if(bin == null) return error(RES_NOT_FOUND_X, path);
- 
-     try(BufferInput bi = BufferInput.get(bin)) {
-       bi.transferTo(out);
+-
+-    try(BufferInput bi = BufferInput.get(bin)) {
+-      bi.transferTo(out);
++    try {
++      final IO bin = data.resources.io(path, ResourceType.BINARY);
++      if(bin == null) return error(RES_NOT_FOUND_X, path);
++      try(BufferInput bi = BufferInput.get(bin)) {
++        bi.transferTo(out);
++      }
+     } catch(final IOException ex) {
+       return error(ex.toString());
+     }
 diff --git a/basex-core/src/main/java/org/basex/core/cmd/BinaryPut.java b/basex-core/src/main/java/org/basex/core/cmd/BinaryPut.java
 index d4fbe862ef939cf813584fd56a0c9bff5f2dbcaa..c1ab6edfbbeed9f969702bbc29ba0251a59f8cca 100644
 --- a/basex-core/src/main/java/org/basex/core/cmd/BinaryPut.java
@@ -180,6 +188,19 @@ index d4fbe862ef939cf813584fd56a0c9bff5f2dbcaa..c1ab6edfbbeed9f969702bbc29ba0251
        }
      }
    }
+diff --git a/basex-core/src/main/java/org/basex/core/cmd/CreateDB.java b/basex-core/src/main/java/org/basex/core/cmd/CreateDB.java
+index 162c7f55fe30eed65374a09a13b0d2ac4e7b46c6..0ffe891d41f05a0da8a4990062a09eba91567b09 100644
+--- a/basex-core/src/main/java/org/basex/core/cmd/CreateDB.java
++++ b/basex-core/src/main/java/org/basex/core/cmd/CreateDB.java
+@@ -91,7 +91,7 @@ public final class CreateDB extends ACreate {
+ 
+         // create disk-based instance
+         final DiskBuilder builder = new DiskBuilder(name, parser, soptions, options);
+-        builder.binariesDir(soptions.dbPath(name));
++        builder.binaries(DataFiles.get(soptions.dbPath(name)));
+         pushJob(builder);
+         try {
+           builder.build().close();
 diff --git a/basex-core/src/main/java/org/basex/core/cmd/Delete.java b/basex-core/src/main/java/org/basex/core/cmd/Delete.java
 index babdb6e53937a7e496af7ce3fa0b66b7674332f7..47e8ae220deb741df0c8df48595653108113a8f6 100644
 --- a/basex-core/src/main/java/org/basex/core/cmd/Delete.java
@@ -337,10 +358,10 @@ index 23d1271d61ebc666b9e3bc5ec23d8fd2ca1deee0..d7d87a443d7dab5e1d0e609a394e29c0
              ok = !info(NAME_INVALID_X, target);
 diff --git a/basex-core/src/main/java/org/basex/data/DataFiles.java b/basex-core/src/main/java/org/basex/data/DataFiles.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..7614ec7ce97b66339a34248264c65bf4d3a80721
+index 0000000000000000000000000000000000000000..3b4609b143445bedd05606fd0462cc02f872cb0d
 --- /dev/null
 +++ b/basex-core/src/main/java/org/basex/data/DataFiles.java
-@@ -0,0 +1,303 @@
+@@ -0,0 +1,304 @@
 +package org.basex.data;
 +
 +import java.io.*;
@@ -518,8 +539,9 @@ index 0000000000000000000000000000000000000000..7614ec7ce97b66339a34248264c65bf4
 +   * @param path path
 +   * @param name name of the reference
 +   * @return reference
++   * @throws IOException I/O exception, for example if the file does not exist
 +   */
-+  public abstract IO io(String path, String name);
++  public abstract IO io(String path, String name) throws IOException;
 +
 +  /**
 +   * Creates or replaces a file, and replaces a directory with the same path.
@@ -903,7 +925,7 @@ index d9eead911446df8b65527f3901dbd27f6dcd90d1..0812bbf90daaaa9232045f1b188bb264
    @Override
 diff --git a/basex-core/src/main/java/org/basex/data/MemFiles.java b/basex-core/src/main/java/org/basex/data/MemFiles.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..2c5415eb944a9c615ebc73dec276b6179fa2c258
+index 0000000000000000000000000000000000000000..c3e9add3eff978a86974ee5dc7cc3436bb6af107
 --- /dev/null
 +++ b/basex-core/src/main/java/org/basex/data/MemFiles.java
 @@ -0,0 +1,301 @@
@@ -1034,9 +1056,9 @@ index 0000000000000000000000000000000000000000..2c5415eb944a9c615ebc73dec276b617
 +  }
 +
 +  @Override
-+  public synchronized IO io(final String path, final String name) {
++  public synchronized IO io(final String path, final String name) throws IOException {
 +    final MemFile file = files.get(path);
-+    if(file == null) throw Util.notExpected("File not found: %", path);
++    if(file == null) throw new NoSuchFileException(path);
 +    return new IOMem(file, name);
 +  }
 +
@@ -1893,10 +1915,10 @@ index 0ba64d1787127933d0acf42456725716e87ec22e..91ceac5dae4bd1235ea731098551f184
  
    /**
 diff --git a/basex-core/src/main/java/org/basex/index/resource/Resources.java b/basex-core/src/main/java/org/basex/index/resource/Resources.java
-index 9f62a0c1e0f2d70507dcb6f9fd08d113f4a8640d..5d744b08bfbadc6c3e2907a54a821a9b598e93ac 100644
+index 9f62a0c1e0f2d70507dcb6f9fd08d113f4a8640d..e67941be6560a4d6e71e023cae66a7aa106a2609 100644
 --- a/basex-core/src/main/java/org/basex/index/resource/Resources.java
 +++ b/basex-core/src/main/java/org/basex/index/resource/Resources.java
-@@ -133,14 +133,27 @@ public final class Resources {
+@@ -133,14 +133,28 @@ public final class Resources {
    }
  
    /**
@@ -1918,18 +1940,19 @@ index 9f62a0c1e0f2d70507dcb6f9fd08d113f4a8640d..5d744b08bfbadc6c3e2907a54a821a9b
 +   * @param type resource type
 +   * @return file on disk, contents of a main-memory database,
 +   *   or {@code null} if no file exists at the specified path
++   * @throws IOException I/O exception
     */
 -  public IOFile file(final String path, final ResourceType type) {
 -    final IOFile file = data.meta.file(path, type);
 -    return file != null && file.exists() && !file.isDir() ? file : null;
-+  public IO io(final String path, final ResourceType type) {
++  public IO io(final String path, final ResourceType type) throws IOException {
 +    final DataFiles files = data.meta.files();
 +    final String file = files.path(path, type);
 +    return files.isFile(file) ? files.io(file, path) : null;
    }
  
    /**
-@@ -151,7 +164,7 @@ public final class Resources {
+@@ -151,7 +165,7 @@ public final class Resources {
    public int files(final String path) {
      int files = 0;
      for(final ResourceType type : BINARIES) {
@@ -1938,7 +1961,7 @@ index 9f62a0c1e0f2d70507dcb6f9fd08d113f4a8640d..5d744b08bfbadc6c3e2907a54a821a9b
      }
      return files;
    }
-@@ -162,10 +175,11 @@ public final class Resources {
+@@ -162,10 +176,11 @@ public final class Resources {
     * @param type resource type
     */
    public void delete(final String path, final ResourceType type) {
@@ -2833,7 +2856,7 @@ index a88b9d973129b21320a4b84f7f4d4e04e6bc1863..66e098cda1ca6b19adfde197e25afbea
            break;
          }
 diff --git a/basex-core/src/main/java/org/basex/query/up/primitives/DBNew.java b/basex-core/src/main/java/org/basex/query/up/primitives/DBNew.java
-index 2974c0e5b352256120d50cde9ac416f758eff5dd..fa0fddd4ac2e8d74d9fc766f5d13b03045caa183 100644
+index 2974c0e5b352256120d50cde9ac416f758eff5dd..d646247c2e36d54e810cbc2c62885ed0528ba6c3 100644
 --- a/basex-core/src/main/java/org/basex/query/up/primitives/DBNew.java
 +++ b/basex-core/src/main/java/org/basex/query/up/primitives/DBNew.java
 @@ -120,8 +120,9 @@ public final class DBNew {
@@ -2867,7 +2890,7 @@ index 2974c0e5b352256120d50cde9ac416f758eff5dd..fa0fddd4ac2e8d74d9fc766f5d13b030
 +      mopts.get(MainOptions.MAINMEM) || mem ? new MemBuilder(name, parser) :
        new SpillBuilder(name, parser, sopts);
 -    if(create || !target.inMemory()) builder.binariesDir(sopts.dbPath(dbName));
-+    if(!mem) builder.binariesDir(sopts.dbPath(dbName));
++    if(!mem) builder.binaries(DataFiles.get(sopts.dbPath(dbName)));
      try {
        return qc.pushJob(builder).build();
      } finally {

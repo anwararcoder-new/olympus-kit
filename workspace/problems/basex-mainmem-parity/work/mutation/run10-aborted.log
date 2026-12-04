@@ -1,0 +1,23 @@
+A	A1	temp file created and removed while index files are written	died=binaryResources,fullTextIndexHistories,fullTextIndexIncludes,fullTextIndexLifecycle,fullTextIndexOptions,fullTextIndexUpdates,fullTextQueryOptions,noFiles,rawResources,resourceErrors,resourceExport,resourceListings,samePath,valueResources	passed=0
+A	A2	headline path only: full-text index, resources still refused	died=binaryResources,noFiles,resourceErrors,resourceExport,resourceListings,samePath,valueResources	passed=7
+A	A3	resources only: no full-text index in main memory	died=fullTextIndexHistories,fullTextIndexIncludes,fullTextIndexLifecycle,fullTextIndexOptions,fullTextIndexUpdates,fullTextQueryOptions,noFiles,samePath	passed=6
+A	A4	index built once, updates not applied	died=fullTextIndexHistories,fullTextIndexLifecycle,fullTextIndexUpdates,noFiles,samePath	passed=9
+A	A5	stemming option ignored in main memory	died=fullTextIndexLifecycle,fullTextIndexOptions,fullTextQueryOptions	passed=11
+A	A7	resources missing in directory listings	died=binaryResources,noFiles,resourceErrors,resourceListings	passed=10
+A	A8	binaries not exported	died=binaryResources,resourceExport	passed=12
+Traceback (most recent call last):
+  File "/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/work/mutation/run.py", line 20, in <module>
+    r = subprocess.run(['mvn','-o','-B','-q','-ntp','-pl','basex-core','test',
+        '-Dsurefire.failIfNoSpecifiedTests=false','-Dtest=MainMemDatabaseef072fTest',
+        '-DargLine=-Dorg.basex.segmentthreshold=64'], cwd=repo, capture_output=True, text=True, timeout=1500)
+  File "/usr/lib/python3.14/subprocess.py", line 557, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 1221, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 2153, in _communicate
+    ready = selector.select(timeout)
+  File "/usr/lib/python3.14/selectors.py", line 398, in select
+    fd_event_list = self._selector.poll(timeout)
+KeyboardInterrupt

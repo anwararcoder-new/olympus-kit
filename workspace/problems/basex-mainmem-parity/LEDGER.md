@@ -27,10 +27,10 @@ merged into 7 families; R4+R5 (binary/value) and R7+R8 (same path/errors) became
 | binaryResources | R4 | disk twin | BINARY PUT fails with NO_MAINMEM, db:put-binary with db:mainmem | binaries stored but not readable, replaceable, renamable or deletable through commands and functions; large binaries truncated or not exported; paths with a trailing slash (file or directory) not resolved, renamed directories lost, RENAME of a directory onto itself refused; contents of large, copied, generated and exported binaries differ (compared with = against the input); DELETE of a directory counts it as one resource |
 | rawResources | R4 | disk twin (raw ADD, db:add binary/value/raw parser, CREATE DB with ADDRAW) | ADD with raw parser fails with NO_MAINMEM, db:add with db:mainmem | raw input and db:add of resources still refused ("added") |
 | valueResources | R4 | disk twin | db:put-value fails with db:mainmem | values not stored, not replaced, map form of db:get-value missing, delete not wired |
-| resourceListings | R5 | disk twin (DIR, LIST <db> without value sizes, db:dir sorted, db:list, db:list-details, INFO DB, db:info, db:type/content-type/exists) | BINARY PUT fails | resources stored but missing in listings, details or counts |
+| resourceListings | R5 | disk twin (DIR, LIST <db> without value sizes, db:dir sorted, db:list, db:list-details, INFO DB, db:info, db:type/content-type/exists); modification dates (db:list-details, db:dir) of a binary and a value checked on both sides against the time span of the store and of a replacement more than a second later, and of their directory against the store that created it, widened by a second for file-system precision (TQ round 7) | BINARY PUT fails | resources stored but missing in listings, details or counts; resources or directories reported with the time 0 or with the time of an earlier version ("used with all valid commands and db functions, just as if they were on disk", TQ round 7) |
 | resourceExport | R5 | disk twin (EXPORT, db:export; documents and binaries only) | BINARY PUT fails | binaries not exported |
 | samePath | R6 | disk twin | db:put-binary fails with db:mainmem | documents, binaries and values at one path not replacing each other as on disk; REPLACE false ignored; full-text index keeping a document replaced by a resource |
-| resourceErrors | R6 | disk twin (error codes of queries; info and error messages of commands, without times and the database directory) | db:put-binary fails with db:mainmem, so the codes differ | different error codes for missing resources, directory paths, file parents, conflicts, renames; db:add of an existing binary or value replaces it instead of db:conflict; a command fails with another message |
+| resourceErrors | R6 | disk twin (error codes of queries; info and error messages of commands, without times and the database directory); second scenario: RENAME of a binary onto a binary and onto a directory, of a directory onto a binary, RENAME and db:rename of a binary and of a directory below a binary (TQ round 7) | db:put-binary fails with db:mainmem, so the codes differ | different error codes for missing resources, directory paths, file parents, conflicts, renames; db:add of an existing binary or value replaces it instead of db:conflict; a command fails with another message; RENAME replacing an existing binary, renames below a binary accepted (TQ round 7) |
 | noFiles | R7 | WatchService on DBPATH and a private temp folder (creations seen even if removed) plus a listing of both before and after (independent of event delivery), database directory absent; disk twin for results | CREATE DB with FTINDEX fails | temp-directory shortcut (35 lines, measured at Stage 00); spill files; temporary databases on disk |
 
 ## Blind read (fresh subagent, description + clean repo only)
@@ -41,7 +41,7 @@ merged into 7 families; R4+R5 (binary/value) and R7+R8 (same path/errors) became
 | B1 | "by optimizing with the option turned on" | does it include OPTIMIZE ALL? | OPTIMIZE ALL refuses every main-memory db at the pin (OptimizeAll.java:83). Text now says `OPTIMIZE` and `db:optimize`; OPTIMIZE ALL named out of scope |
 | B2 | "Wherever the disk counterpart raises an error" | every op (copy, alter, backup) must succeed? | text now says "for any of this"; no test outside R1-R9 operations |
 | B3 | "database information ... the way the disk counterpart does" | INFO DB SIZE equals the disk size? impossible | text now says "database information counts them"; tests never compare SIZE or other byte sizes of the database |
-| B4 | "resource details" | value size = serialized length as on disk? modified-date? | SURE-ENOUGH for size (disk counterpart); tests compare resource type, content type and size, never modified-date |
+| B4 | "resource details" | value size = serialized length as on disk? modified-date? | SURE-ENOUGH for size (disk counterpart); tests compare resource type, content type and size, never modified-date (2026-12-05, TQ round 7: dates are still never compared between the runs; both runs check that they lie in the time span of the store, which the disk side meets as well) |
 | B5 | "every ... stop word setting" | snapshot the stop-word file vs re-read it | no test changes the stop-word file after indexing |
 | B7 | thesaurus | needs a main-memory thesaurus index? | not stated, not tested (2026-12-04, SQ round 6: thesaurus query RESULTS with a main-memory thesaurus database are now compared under "same series of commands and queries" and R2; a thesaurus index is still neither required nor tested) |
 Blind read 2 (2026-12-02, fresh subagent, meta.md v3 = author's v2 merged): 12 behaviours, all inside R1-R9.
@@ -96,6 +96,8 @@ work/cross/SqProbeef072fTest.java, never in a patch); the cells marked "new" wer
 | R6 same path | document / binary / value replacing each other, REPLACE false, rename onto a file | parity; samePath | ok |
 | R6 same path | same, with a full-text index and UPDINDEX on/off (document replaced by a binary and back, then OPTIMIZE) | parity; samePath (new) | ok |
 | R6 errors | missing, directory, file parent, conflicts, double renames, directory into itself | parity; resourceErrors (+A13 fix) | ok |
+| R6 errors | RENAME onto an existing binary or directory, RENAME / db:rename of binaries and directories below a binary (TQ round 7) | parity on the reference before any change (work/sq7/r7-probe-*.log: "Name 'y.bin' is invalid.", "Name 'b/y' is invalid.", FOUP0002, target kept, on disk at the pin and in main memory); resourceErrors (new), mutants A24, A25 | ok |
+| R5 dates | modified-date of binaries and values after a store and after a replacement, of their directory after the store that created it (TQ round 7) | in the time span of the write on disk at the pin and in main memory (offsets of 0-2 ms); resourceListings (new), mutants A26-A28, control B5 | ok |
 | R6 histories | 24 random resource histories (put/delete/rename/add over commands and functions) | parity with U2/U4/U5 kept out | ok |
 | R7 no files | watch on DBPATH and temp folder during every scenario; 4000-element index + resources | no file created; noFiles + every test | ok |
 | R7 export only | EXPORT / db:export write only below the target | parity; resourceExport | ok |
@@ -105,6 +107,10 @@ work/cross/SqProbeef072fTest.java, never in a patch); the cells marked "new" wer
 2026-12-03 rerun on the 14-test suite (work/mutation/results2.tsv); 2026-12-02 run on 13 tests in results.tsv.
 2026-12-04 SQ round 6: all 26 mutants rerun after the DataFiles refactor (results8.tsv); mutants of moved code keep
 their fault at the new location (noted per row). Every A dies, B1-B4 pass 14/14.
+2026-12-05 TQ/SQ round 7: all 32 mutants rerun on the final tests (results10.tsv, 14m52s). Every A dies, B1-B5 pass
+14/14. A24-A28 were first run on the round 6 test (results10-r6test.tsv) and all five passed 14/14, so the three TQ
+findings were real gaps. An aborted first run (results10-aborted.tsv) used a draft that also checked the directory
+date after the replacement.
 | id | family (A wrong / B correct-different / U accepted gap) | mutation | expected | observed (test that died) |
 |---|---|---|---|---|
 | A1 | A | temp file created and removed whenever an in-memory file is written | die: noFiles (+ watch in all) | died: all 14 |
@@ -112,7 +118,7 @@ their fault at the new location (noted per row). Every A dies, B1-B4 pass 14/14.
 | A3 | A | resources only: CREATE INDEX FULLTEXT still refused | die: full-text tests | died: fullTextIndexHistories, fullTextIndexIncludes, fullTextIndexLifecycle, fullTextIndexOptions, fullTextIndexUpdates, fullTextQueryOptions, noFiles, samePath |
 | A4 | A | index built once, updates not applied (no finishUpdate) | die: fullTextIndexUpdates/Histories | died: fullTextIndexHistories, fullTextIndexLifecycle, fullTextIndexUpdates, noFiles, samePath |
 | A5 | A | stemming ignored for main-memory indexes | die: fullTextIndexOptions | died: fullTextIndexLifecycle, fullTextIndexOptions, fullTextQueryOptions |
-| A7 | A | resources missing in DIR and db:dir (round 6: data/MemFiles.children lists nothing) | die: resourceListings | died: resourceListings (round 6: binaryResources, noFiles, resourceListings) |
+| A7 | A | resources missing in DIR and db:dir (round 6: data/MemFiles.children lists nothing) | die: resourceListings | died: resourceListings (round 6: binaryResources, noFiles, resourceListings; round 7: also resourceErrors) |
 | A8 | A | binaries not exported | die: resourceExport | died: resourceExport |
 | A9 | A | resources of another type at the same path not deleted | die: samePath | died: binaryResources, noFiles, samePath, valueResources |
 | A10 | A | no error for a resource stored below a file (round 6: data/MemFiles.put without checkParents) | die: resourceErrors | died: resourceErrors |
@@ -129,13 +135,19 @@ their fault at the new location (noted per row). Every A dies, B1-B4 pass 14/14.
 | A21 | A | disk write truncates a binary that is read while it is stored back to its own path (SQ round 5; round 6: data/DiskFiles.write) | die: binaryResources | died: binaryResources |
 | A22 | A | thesaurus location resolves databases on disk only, main memory raises FTST0018 (SQ round 6, fixed in QueryParser.ftThesaurusID) | die: fullTextQueryOptions | died: fullTextQueryOptions |
 | A23 | A | full-text options of a thesaurus database adopted on disk only (SQ round 6, fixed in ThesAccessor.source) | die: fullTextQueryOptions | died: fullTextQueryOptions |
+| A24 | A | RENAME replaces an existing binary in main memory (data/MemFiles.move ignores replace = false; TQ round 7, finding 1) | die: resourceErrors | died: resourceErrors (round 6 test: passed 14/14) |
+| A25 | A | renames below a binary accepted in main memory (data/MemFiles.rename without checkParents; TQ round 7, finding 2) | die: resourceErrors | died: resourceErrors (round 6 test: passed 14/14) |
+| A26 | A | main-memory files report the time 0 (MemFile.time; TQ round 7, finding 3) | die: resourceListings | died: resourceListings (round 6 test: passed 14/14) |
+| A27 | A | resource dates keep the time of the first file at a path (data/MemFiles.time; TQ round 7, finding 3) | die: resourceListings | died: resourceListings (round 6 test: passed 14/14) |
+| A28 | A | directories in db:dir report the time 0 (data/MemFiles.children; sibling of TQ round 7 finding 3) | die: resourceListings | died: resourceListings (round 6 test: passed 14/14) |
 | B1 | B | exact growth of in-memory files | pass | passed 14/14 |
 | B2 | B | directory entries listed in reverse order (round 6: data/MemFiles.children) | pass | passed 14/14 |
 | B3 | B | INFO DB SIZE reports a non-zero value in main memory (round 6: the number of database files) | pass | passed 14/14 |
 | B4 | B | value resources report size 0 | pass | passed 14/14 |
+| B5 | B | the time of a main-memory file is the time it was created, not of its last write (MemFile) | pass | passed 14/14 |
 | U1 | U | stop words re-read from the file instead of the snapshot | not tested (file never changes during a test) | - |
 | U2 | U | value rename (disk oracle drops the .basex suffix) | not tested | - |
-| U3 | U | modified dates, directory sizes, value sizes | not compared | - |
+| U3 | U | exact modified dates, directory sizes, value sizes (TQ round 7: dates are now checked against the time span of the write, not compared) | not compared | - |
 | U4 | U | disk deletes a binary file when a missing path below it is deleted (IOFile.deleteEmpty deletes a file parent) | not tested; main memory keeps the file | - |
 | U5 | U | state after an update that fails while applying several renames (DBRename applies in HashMap order) | not tested | - |
 
@@ -152,6 +164,24 @@ their fault at the new location (noted per row). Every A dies, B1-B4 pass 14/14.
   database directory removed (the absolute directory of a disk database cannot exist in main memory).
 - The new tests run with a private java.io.tmpdir (test.sh) and only count as passed if they reached their last
   statement (completed() writes a marker, test.sh fails passed tests without one).
+  TQ round 7 (2026-12-05, both non-blocking) asked to remove completed() and to watch a private directory set up by
+  the test. Validated and kept:
+  (1) completed() is the RH round 4 fix. The suggested runner-only check (JUnit report against the declared tests)
+  cannot see a test whose error is suppressed by an extension, because the report shows it as passed. Only the
+  javadoc was reworded to say what the marker proves.
+  (2) A test cannot make its JVM use another temporary directory. Prop.TEMPDIR is static final, and the JDK fixes
+  java.io.tmpdir when the JVM starts (work/sq7: on JDK 21, File.createTempFile and Files.createTempFile still wrote to
+  the start directory after System.setProperty, in a fresh JVM). Watching only a fresh subdirectory would let A1
+  (Files.createTempFile in the temp directory, killed by all 14 tests through this watch) and SpillOutput temp files
+  pass. The private directory comes from the JVM launch (test.sh). In a shared /tmp, a foreign file created during the
+  main-memory run can still fail the test, and the message names it. 32 mutation runs on this desktop's shared /tmp
+  (results10.tsv) produced no such failure.
+- Modification dates (TQ round 7): both runs check that the dates of a stored and a replaced binary, value and their
+  directory lie in the span of the write, widened by a second for file systems that store seconds or use a coarser
+  clock. Directory dates have different rules: on disk a directory has its own date (the last change of its entries),
+  in main memory the date of its latest file. Both rules agree after the store that creates the directory, so the
+  directory date is checked only there. After a replacement they can differ: at the pin, BINARY PUT rewrites a disk
+  file in place and the directory date stays.
 - Test constraints from the blind reads: db:dir entries are sorted (disk order is filesystem order); value sizes,
   modified dates, INFO DB SIZE and directory sizes are never compared; value rename is never tested.
 - Every test also checks R9 (watch in compare()); the R9 row is the dedicated heavy case.
@@ -170,7 +200,7 @@ their fault at the new location (noted per row). Every A dies, B1-B4 pass 14/14.
 | R4 | BINARY PUT/GET, RENAME, DELETE, raw ADD, CREATE DB ADDRAW, db:put-binary/get-binary/put-value/get-value/rename/delete/add | Resources, Binaries, DBPut, DbGetValue, update primitives | memory routes over MemFiles at the disk-relative paths raw/... and values/....basex; Builder.binary writes into memory; DBNew builds in memory for main-memory targets | binaryResources, rawResources, valueResources |
 | R5 | DIR, LIST <db>, db:dir, db:list, db:list-details, INFO DB, db:info, EXPORT, db:export | Binaries.paths/children, MetaData.resources/diskStats, List, Export | memory listings, sizes and counts; export copies memory binaries | resourceListings, resourceExport |
 | R6 | same-path replacement across documents/binaries/values; error codes | DbNew.putFile/deleteFiles, BinaryPut, Resources.delete; MemFiles.put/rename refuse a file parent like the file system | Resources.exists/io/delete shared by disk and memory; IOException -> FOUP0002 / NAME_INVALID as on disk | samePath, resourceErrors |
-| R7 | no files | MetaData holds one DataFiles (data/): DiskFiles for a directory, MemFiles for dir == null (SQ round 6 design) | no temporary database, no spill builder, no index files on disk for main-memory targets | noFiles + watch in every test |
+| R7 | no files | MetaData holds one DataFiles (data/): DiskFiles for a directory, MemFiles for dir == null (SQ round 6 design); SQ round 7: DataFiles.io declares IOException and MemFiles.io raises NoSuchFileException for a missing file (disk: on reading), Builder has one setter, binaries(DataFiles) | no temporary database, no spill builder, no index files on disk for main-memory targets | noFiles + watch in every test |
 
 ## Predictions (write BEFORE every paid step)
 | date | step | prediction | actual | lesson |
@@ -453,3 +483,41 @@ their fault at the new location (noted per row). Every A dies, B1-B4 pass 14/14.
   test.patch 56316 bytes; meta.md, Dockerfile, Title.txt and Category.txt unchanged.
 
 - upload fingerprint 553af2ae105546f4: Title.txt dedcc1680926c019; Category.txt 84dec3f4aa2c68de; meta.md 21c073e2cc6df9cf; test.patch d417c544d4eb69ae; solution.patch 5f2ec7726355d0de; Dockerfile 08ba8dfc64ba7321; Base 2957ba144860dc08; Repo.txt b8f9b31c8bf97cac; .tree.test 0f0f627ee43cc9c80d4b607a3e7a3e2a343702ae; .tree.solution da600a627ff596b8136239757d13b1b6e657ec06; .tree.combined 71d3d8aced56a4d0b689b3fdacf20f968d99fc66
+- 2026-12-05 round 7 (site: SQ PASS with 2 non-blocking, TQ FAIL 3 blocking + 2 non-blocking). Validated first with
+  disposable probes (work/sq7/TqR7Probeef072fTest.java on the pristine pin and on the reference,
+  SqR7Probeef072fTest.java on the reference; r7-probe-base.log, r7-probe-solution.log).
+  TQ blocking 1: at the pin on disk, RENAME x.bin y.bin with y.bin present fails with "Name 'y.bin' is invalid." and
+  keeps both binaries. The reference gives the same in main memory, but no test ran it: A24 (a main-memory move that
+  always replaces) passed 14/14 on the round 6 test.
+  TQ blocking 2: RENAME dir/x b/y and RENAME dir b/d (b a binary) fail with "Name '...' is invalid." and db:rename
+  with FOUP0002, on disk at the pin and in main memory on the reference. Untested: A25 (rename without the parent
+  check) passed 14/14. Renaming a value below a binary succeeds on disk (values are a separate tree) and runs into
+  the value-rename disk bug (U2), so values stay out.
+  TQ blocking 3: on disk at the pin and in main memory on the reference, the modified-date of a stored or replaced
+  binary or value lies in the span of the write (offsets 0-2 ms). No test read it: A26 (time 0), A27 (time of the
+  first version kept) and the sibling A28 (directory time 0) passed 14/14.
+  Fix (test.patch only, the reference already behaved): resourceErrors gets a second scenario (RENAME of a binary onto
+  a binary and onto a directory, of a directory onto a binary, RENAME and db:rename of a binary and a directory below
+  a binary, then the resources). resourceListings stores a binary and a value, checks their dates in db:list-details
+  and db:dir and the date of their new directory, replaces them more than a second later and checks them again
+  (Results.modified; span widened by a second for file-system precision; directory checked only after its creation,
+  see Known gaps).
+  TQ non-blocking, validated and kept (Known gaps): completed() is the RH round 4 defense, and the runner-only check
+  cannot see suppressed errors (javadoc reworded). The temp-directory watch cannot be pointed at a directory the test
+  sets up: Prop.TEMPDIR is static final and the JDK fixes java.io.tmpdir at JVM start (TmpProbe.java on JDK 21), and
+  A1 dies only through this watch.
+  SQ non-blocking, both validated and fixed (solution.patch). (1) MemFiles.io raised Util.notExpected
+  (RuntimeException) for a missing file, where the disk side raises NoSuchFileException on reading (SqR7 probe).
+  DataFiles.io now declares IOException and MemFiles.io throws NoSuchFileException; Resources.io passes it on, and
+  BinaryGet reports it like other I/O errors. (2) Builder had two setters for the binaries: binariesDir(IOFile) is
+  removed, CreateDB and DBNew call binaries(DataFiles.get(dbpath)), and the javadoc keeps the temporary-instance note.
+  CreateDB.java is added to the solution owners (50 files).
+  Evidence: test.sh new 14/14, then twice more for flakiness (work/sq7/flaky-r7-*.xml). Full basex-core suite
+  (work/sq7/full/solution-r7): 3895 run, 0 failures, 2 skipped; the 3881 pre-existing tests are identical to base.
+  Mutation results10.tsv: 32 mutants, every A dies (A24, A25 on resourceErrors; A26-A28 on resourceListings), B1-B5
+  pass 14/14. verify_patches ALL PASS; leak_scan, desc_lint and ledger_check OK. local_gate ALL 4 CELLS PASS
+  (test-base 967+1/968, test-new 14/14 red, combined-base 967+1/968, combined-new 14/14). Docker Desktop was already
+  running with the desktop-linux context and was left that way. solution.patch 121244 bytes (50 files, 6 new),
+  test.patch 58960 bytes; meta.md, Dockerfile, Title.txt and Category.txt unchanged.
+
+- upload fingerprint 99a0a4c1cc741de3: Title.txt dedcc1680926c019; Category.txt 84dec3f4aa2c68de; meta.md 21c073e2cc6df9cf; test.patch 3882650278c96f4d; solution.patch ed40960f6a81415a; Dockerfile 08ba8dfc64ba7321; Base 2957ba144860dc08; Repo.txt b8f9b31c8bf97cac; .tree.test fb61865a9441401892a2c187a9f51d5a4b244d8c; .tree.solution c21c5e4fe570d6b5aba3f10fa4315557e2353300; .tree.combined dddb5ef7efb6e03cad422428480961833ed9700c

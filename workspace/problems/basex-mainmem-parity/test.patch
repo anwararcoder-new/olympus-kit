@@ -23,10 +23,10 @@ index 5a2bd96405263f75796f9a82e2809fb30cdef382..f90a973090c2ac4e5f3264c067de2dec
    @Test public final void alterBackup() {
 diff --git a/basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java b/basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..aa95cc07a911328f0a9a06b3ba6beec34a66f86a
+index 0000000000000000000000000000000000000000..117e4c9496ae9444bb19c87aa9b7bc29e94a1a48
 --- /dev/null
 +++ b/basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java
-@@ -0,0 +1,1104 @@
+@@ -0,0 +1,1155 @@
 +package org.basex.core;
 +
 +import static java.nio.file.StandardWatchEventKinds.*;
@@ -563,6 +563,14 @@ index 0000000000000000000000000000000000000000..aa95cc07a911328f0a9a06b3ba6beec3
 +      }
 +      r.query("sort(map:keys(db:get-value('" + NAME + "')))");
 +      r.query("sort(map:keys(db:get-binary('" + NAME + "')))");
++      // modification dates of resources that are stored, and replaced more than a second later
++      for(int i = 1; i <= 2; i++) {
++        if(i == 2) Performance.sleep(1100);
++        final long start = System.currentTimeMillis();
++        r.query("db:put-binary('" + NAME + "', xs:hexBinary('0" + i + "'), 'dates/b.bin'), " +
++          "db:put-value('" + NAME + "', " + i + ", 'dates/v')");
++        r.modified(start, System.currentTimeMillis(), "dates", i == 1);
++      }
 +    });
 +    completed();
 +  }
@@ -681,6 +689,22 @@ index 0000000000000000000000000000000000000000..aa95cc07a911328f0a9a06b3ba6beec3
 +      r.cmd(new Rename("vdir", "vdir/sub"));
 +      r.resources();
 +    });
++    // renaming binaries and directories to the path of an existing resource or below a binary
++    compare(r -> {
++      r.cmd(new CreateDB(NAME, "<a/>"));
++      r.cmd(new BinaryPut("x.bin", path("a.bin")));
++      r.cmd(new BinaryPut("y.bin", path("b.txt")));
++      r.query("db:put-binary('" + NAME + "', xs:hexBinary('01'), 'b'), " +
++        "db:put-binary('" + NAME + "', xs:hexBinary('02'), 'dir/x')");
++      r.cmd(new Rename("x.bin", "y.bin"));
++      r.cmd(new Rename("x.bin", "dir"));
++      r.cmd(new Rename("dir", "y.bin"));
++      r.cmd(new Rename("dir/x", "b/y"));
++      r.cmd(new Rename("dir", "b/d"));
++      r.query("db:rename('" + NAME + "', 'dir/x', 'b/z')");
++      r.query("db:rename('" + NAME + "', 'dir', 'b/e')");
++      r.resources();
++    });
 +    completed();
 +  }
 +
@@ -760,9 +784,10 @@ index 0000000000000000000000000000000000000000..aa95cc07a911328f0a9a06b3ba6beec3
 +  }
 +
 +  /**
-+   * Records that the calling test has run to its end. If the system property
-+   * {@code ef072f.completed} names a directory, a file with the name of the test is created in it;
-+   * the test script turns successful tests without such a file into failures.
++   * Records that the calling test has run to its end: if the system property
++   * {@code ef072f.completed} names a directory, a file with the name of the test is created in it.
++   * A test that is reported as successful without such a file has not run to its end, for example
++   * because an error was suppressed.
 +   */
 +  private static void completed() {
 +    final String dir = System.getProperty("ef072f.completed");
@@ -911,6 +936,15 @@ index 0000000000000000000000000000000000000000..aa95cc07a911328f0a9a06b3ba6beec3
 +     * @param query query
 +     */
 +    void query(final String query) {
++      query(query, query);
++    }
++
++    /**
++     * Runs a query and records its result or the code of its error.
++     * @param label label of the result
++     * @param query query
++     */
++    private void query(final String label, final String query) {
 +      String result;
 +      try {
 +        result = eval(query);
@@ -921,7 +955,7 @@ index 0000000000000000000000000000000000000000..aa95cc07a911328f0a9a06b3ba6beec3
 +      } catch(final IOException ex) {
 +        result = "error " + ex.getClass().getSimpleName();
 +      }
-+      list.add(query + " -> " + result);
++      list.add(label + " -> " + result);
 +    }
 +
 +    /**
@@ -985,6 +1019,23 @@ index 0000000000000000000000000000000000000000..aa95cc07a911328f0a9a06b3ba6beec3
 +      query("let $m := db:get-value('" + NAME + "') return " +
 +        "sort(map:keys($m)) ! (. || '=' || serialize($m(.), { 'method': 'adaptive' }))");
 +      query("db:get('" + NAME + "') ! (db:path(.) || '=' || serialize(.))");
++    }
++
++    /**
++     * Records if the modification dates of the resources in a directory lie in the time span in
++     * which the resources were stored. The span is extended by a second, as file systems may store
++     * dates with a lower precision or take them from a coarser clock.
++     * @param start time before the resources were stored
++     * @param end time after the resources were stored
++     * @param dir name of a directory in the root directory of the database
++     * @param created also check the date of the directory, which was created in the time span
++     */
++    void modified(final long start, final long end, final String dir, final boolean created) {
++      query("modification dates in " + dir, "(db:list-details('" + NAME + "', '" + dir + "'), " +
++        "db:dir('" + NAME + "', '" + dir + "')" +
++        (created ? ", db:dir('" + NAME + "', '')[. = '" + dir + "']" : "") + ") ! " +
++        "(convert:dateTime-to-integer(xs:dateTime(@modified-date)) - " + start + ") ! " +
++        "(. >= -1000 and . <= " + (end - start + 1000) + ")");
 +    }
 +
 +    /**

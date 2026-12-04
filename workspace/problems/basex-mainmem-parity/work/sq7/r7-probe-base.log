@@ -1,0 +1,71 @@
+== RENAMES
+  same CREATE DB m <a/> -> ok Database 'm' created.
+  DIFF BINARY PUT TO x.bin /tmp/Sandbox-103701/probe-in/a.bin -> ok Query executed.
+       mem: BINARY PUT TO x.bin /tmp/Sandbox-103701/probe-in/a.bin -> ERR Command is not available in main memory mode.
+  DIFF BINARY PUT TO y.bin /tmp/Sandbox-103701/probe-in/b.txt -> ok Query executed.
+       mem: BINARY PUT TO y.bin /tmp/Sandbox-103701/probe-in/b.txt -> ERR Command is not available in main memory mode.
+  DIFF RENAME x.bin y.bin -> ERR Name 'y.bin' is invalid. 1 resource(s) renamed in 15.41 ms.
+       mem: RENAME x.bin y.bin -> ok 0 resource(s) renamed.
+  DIFF db:list-details('m') ! string-join((string(), @type, @size[../@type != 'value']), ' ') -> [m.xml xml 2 x.bin binary 3 y.bin binary 3]
+       mem: db:list-details('m') ! string-join((string(), @type, @size[../@type != 'value']), ' ') -> [m.xml xml 2]
+  DIFF let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> [x.bin=QUFB y.bin=QkJC]
+       mem: let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> ERR Stopped at <dir>/, 1/24: [db:mainmem] Database 'm' is in main memory.
+  same db:rename('m', 'x.bin', 'y.bin') -> []
+  DIFF db:list-details('m') ! string-join((string(), @type, @size[../@type != 'value']), ' ') -> [m.xml xml 2 y.bin binary 3]
+       mem: db:list-details('m') ! string-join((string(), @type, @size[../@type != 'value']), ' ') -> [m.xml xml 2]
+  DIFF let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> [y.bin=QUFB]
+       mem: let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> ERR Stopped at <dir>/, 1/24: [db:mainmem] Database 'm' is in main memory.
+  DIFF db:put-binary('m', xs:hexBinary('01'), 'b'), db:put-binary('m', xs:hexBinary('02'), 'dir/x'), db:put-value('m', 2, 'vdir/x'), db:put-value('m', 3, 'v') -> []
+       mem: db:put-binary('m', xs:hexBinary('01'), 'b'), db:put-binary('m', xs:hexBinary('02'), 'dir/x'), db:put-value('m', 2, 'vdir/x'), db:put-value('m', 3, 'v') -> ERR Stopped at <dir>/, 1/14: [db:mainmem] Database 'm' is in main memory.
+  DIFF RENAME dir/x b/y -> ERR Name 'b/y' is invalid. 1 resource(s) renamed in 0.36 ms.
+       mem: RENAME dir/x b/y -> ok 0 resource(s) renamed.
+  DIFF db:rename('m', 'dir/x', 'b/z') -> ERR Stopped at <dir>/, 1/10: [FOUP0002] Resource '<dir>/z' cannot be written.
+       mem: db:rename('m', 'dir/x', 'b/z') -> []
+  DIFF RENAME vdir/x b/y -> ok 1 resource(s) renamed.
+       mem: RENAME vdir/x b/y -> ok 0 resource(s) renamed.
+  same db:rename('m', 'vdir/x', 'b/z') -> []
+  DIFF RENAME dir b/d -> ERR Name 'b/d' is invalid. 1 resource(s) renamed in 0.18 ms.
+       mem: RENAME dir b/d -> ok 0 resource(s) renamed.
+  DIFF db:rename('m', 'dir', 'b/e') -> ERR Stopped at <dir>/, 1/10: [FOUP0002] Resource '<dir>/x' cannot be written.
+       mem: db:rename('m', 'dir', 'b/e') -> []
+  DIFF db:list-details('m') ! string-join((string(), @type, @size[../@type != 'value']), ' ') -> ERR Range [0, -3) out of bounds for length 3
+       mem: db:list-details('m') ! string-join((string(), @type, @size[../@type != 'value']), ' ') -> [m.xml xml 2]
+  DIFF let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> [b=AQ== dir/x=Ag== y.bin=QUFB]
+       mem: let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string($m(.))) -> ERR Stopped at <dir>/, 1/24: [db:mainmem] Database 'm' is in main memory.
+  DIFF let $m := db:get-value('m') return sort(map:keys($m)) ! (. || '=' || serialize($m(.))) -> ERR Range [0, -3) out of bounds for length 3
+       mem: let $m := db:get-value('m') return sort(map:keys($m)) ! (. || '=' || serialize($m(.))) -> ERR Stopped at <dir>/, 1/23: [db:mainmem] Database 'm' is in main memory.
+  same DROP DB m -> ok Database 'm' was dropped.
+== DATES mainmem=false
+  round 0 [1796422231786, 1796422231789]
+    resource:dir/c.bin=1796422231787  offset-to-before=1 offset-to-after=-2
+    resource:dir/v=1796422231787  offset-to-before=1 offset-to-after=-2
+    resource:c.bin=1796422231787  offset-to-before=1 offset-to-after=-2
+    resource:v=1796422231787  offset-to-before=1 offset-to-after=-2
+  DIR dir -> ok  | output: Input path Type Content-Type Size -------------------------------------------------- c.bin binary application/x-binary 1 v value application/octet-stream 3 2 entries. 
+  round 1 [1796422232938, 1796422232941]
+    resource:dir/c.bin=1796422232939  offset-to-before=1 offset-to-after=-2
+    resource:dir/v=1796422232939  offset-to-before=1 offset-to-after=-2
+    resource:c.bin=1796422232939  offset-to-before=1 offset-to-after=-2
+    resource:v=1796422232939  offset-to-before=1 offset-to-after=-2
+  DIR dir -> ok  | output: Input path Type Content-Type Size -------------------------------------------------- c.bin binary application/x-binary 1 v value application/octet-stream 3 2 entries. 
+== DATES mainmem=true
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 15.89 s <<< FAILURE! -- in org.basex.core.TqR7Probeef072fTest
+[ERROR] org.basex.core.TqR7Probeef072fTest.probe -- Time elapsed: 14.24 s <<< ERROR!
+org.basex.query.QueryException: Database 'm' is in main memory.
+
+[ERROR] Errors: 
+[ERROR]   TqR7Probeef072fTest.probe » Query Stopped at /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/work/proof/pristine/basex-core/, 1/14:
+[db:mainmem] Database 'm' is in main memory.
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project basex: 
+[ERROR] 
+[ERROR] See /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/work/proof/pristine/basex-core/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+rc=1

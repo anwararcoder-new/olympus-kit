@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="org.basex.query.ast.RewritingsTest" time="1.205" tests="217" errors="0" skipped="0" failures="0" flakes="0">
+  <properties>
+    <property name="java.specification.version" value="21"/>
+    <property name="sun.jnu.encoding" value="UTF-8"/>
+    <property name="java.class.path" value="/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/target/test-classes:/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/target/classes:/home/anwararcoder/.m2/repository/org/junit/jupiter/junit-jupiter/6.1.3/junit-jupiter-6.1.3.jar:/home/anwararcoder/.m2/repository/org/junit/jupiter/junit-jupiter-api/6.1.3/junit-jupiter-api-6.1.3.jar:/home/anwararcoder/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/home/anwararcoder/.m2/repository/org/junit/platform/junit-platform-commons/6.1.3/junit-platform-commons-6.1.3.jar:/home/anwararcoder/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/home/anwararcoder/.m2/repository/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/anwararcoder/.m2/repository/org/junit/jupiter/junit-jupiter-params/6.1.3/junit-jupiter-params-6.1.3.jar:/home/anwararcoder/.m2/repository/org/junit/jupiter/junit-jupiter-engine/6.1.3/junit-jupiter-engine-6.1.3.jar:/home/anwararcoder/.m2/repository/org/junit/platform/junit-platform-engine/6.1.3/junit-platform-engine-6.1.3.jar:/home/anwararcoder/.m2/repository/jp/sourceforge/igo/igo/0.4.3/igo-0.4.3.jar:/home/anwararcoder/.m2/repository/org/apache/lucene-stemmers/3.4.0/lucene-stemmers-3.4.0.jar:/home/anwararcoder/.m2/repository/org/ccil/cowan/tagsoup/tagsoup/1.2.1/tagsoup-1.2.1.jar:/home/anwararcoder/.m2/repository/nu/validator/htmlparser/1.4.16/htmlparser-1.4.16.jar:/home/anwararcoder/.m2/repository/jline/jline/2.14.6/jline-2.14.6.jar:/home/anwararcoder/.m2/repository/org/relaxng/jing/20241231/jing-20241231.jar:/home/anwararcoder/.m2/repository/de/bottlecaps/markup-blitz/1.13/markup-blitz-1.13.jar:/home/anwararcoder/.m2/repository/com/ibm/icu/icu4j/79.1/icu4j-79.1.jar:/home/anwararcoder/.m2/repository/net/sf/saxon/Saxon-HE/13.1/Saxon-HE-13.1.jar:/home/anwararcoder/.m2/repository/org/xmlresolver/xmlresolver/6.1.0/xmlresolver-6.1.0.jar:/home/anwararcoder/.m2/repository/org/xmlresolver/xmlresolver/6.1.0/xmlresolver-6.1.0-data.jar:/home/anwararcoder/.m2/repository/io/airlift/aircompressor/2.0.3/aircompressor-2.0.3.jar:/home/anwararcoder/.m2/repository/org/tukaani/xz/1.12/xz-1.12.jar"/>
+    <property name="sun.awt.enableExtraMouseButtons" value="true"/>
+    <property name="java.vm.vendor" value="Eclipse Adoptium"/>
+    <property name="sun.arch.data.model" value="64"/>
+    <property name="java.vendor.url" value="https://adoptium.net/"/>
+    <property name="user.timezone" value="Africa/Cairo"/>
+    <property name="os.name" value="Linux"/>
+    <property name="java.vm.specification.version" value="21"/>
+    <property name="sun.java.launcher" value="SUN_STANDARD"/>
+    <property name="user.country" value="US"/>
+    <property name="sun.boot.library.path" value="/home/anwararcoder/.local/opt/jdk-21.0.13.1+2/lib"/>
+    <property name="sun.java.command" value="/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/target/surefire/surefirebooter-20261205004045444_3.jar /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/target/surefire 2026-12-05T00-40-45_285-jvmRun1 surefire-20261205004045444_1tmp surefire_0-20261205004045444_2tmp"/>
+    <property name="jdk.debug" value="release"/>
+    <property name="surefire.test.class.path" value="/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/target/test-classes:/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/target/classes:/home/anwararcoder/.m2/repository/org/junit/jupiter/junit-jupiter/6.1.3/junit-jupiter-6.1.3.jar:/home/anwararcoder/.m2/repository/org/junit/jupiter/junit-jupiter-api/6.1.3/junit-jupiter-api-6.1.3.jar:/home/anwararcoder/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/home/anwararcoder/.m2/repository/org/junit/platform/junit-platform-commons/6.1.3/junit-platform-commons-6.1.3.jar:/home/anwararcoder/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/home/anwararcoder/.m2/repository/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/anwararcoder/.m2/repository/org/junit/jupiter/junit-jupiter-params/6.1.3/junit-jupiter-params-6.1.3.jar:/home/anwararcoder/.m2/repository/org/junit/jupiter/junit-jupiter-engine/6.1.3/junit-jupiter-engine-6.1.3.jar:/home/anwararcoder/.m2/repository/org/junit/platform/junit-platform-engine/6.1.3/junit-platform-engine-6.1.3.jar:/home/anwararcoder/.m2/repository/jp/sourceforge/igo/igo/0.4.3/igo-0.4.3.jar:/home/anwararcoder/.m2/repository/org/apache/lucene-stemmers/3.4.0/lucene-stemmers-3.4.0.jar:/home/anwararcoder/.m2/repository/org/ccil/cowan/tagsoup/tagsoup/1.2.1/tagsoup-1.2.1.jar:/home/anwararcoder/.m2/repository/nu/validator/htmlparser/1.4.16/htmlparser-1.4.16.jar:/home/anwararcoder/.m2/repository/jline/jline/2.14.6/jline-2.14.6.jar:/home/anwararcoder/.m2/repository/org/relaxng/jing/20241231/jing-20241231.jar:/home/anwararcoder/.m2/repository/de/bottlecaps/markup-blitz/1.13/markup-blitz-1.13.jar:/home/anwararcoder/.m2/repository/com/ibm/icu/icu4j/79.1/icu4j-79.1.jar:/home/anwararcoder/.m2/repository/net/sf/saxon/Saxon-HE/13.1/Saxon-HE-13.1.jar:/home/anwararcoder/.m2/repository/org/xmlresolver/xmlresolver/6.1.0/xmlresolver-6.1.0.jar:/home/anwararcoder/.m2/repository/org/xmlresolver/xmlresolver/6.1.0/xmlresolver-6.1.0-data.jar:/home/anwararcoder/.m2/repository/io/airlift/aircompressor/2.0.3/aircompressor-2.0.3.jar:/home/anwararcoder/.m2/repository/org/tukaani/xz/1.12/xz-1.12.jar"/>
+    <property name="sun.cpu.endian" value="little"/>
+    <property name="user.home" value="/home/anwararcoder"/>
+    <property name="user.language" value="en"/>
+    <property name="java.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.version.date" value="2026-11-17"/>
+    <property name="java.home" value="/home/anwararcoder/.local/opt/jdk-21.0.13.1+2"/>
+    <property name="file.separator" value="/"/>
+    <property name="basedir" value="/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core"/>
+    <property name="java.vm.compressedOopsMode" value="Zero based"/>
+    <property name="line.separator" value="&#10;"/>
+    <property name="java.specification.name" value="Java Platform API Specification"/>
+    <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
+    <property name="surefire.real.class.path" value="/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/target/surefire/surefirebooter-20261205004045444_3.jar"/>
+    <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
+    <property name="java.runtime.version" value="21.0.13.1+2-LTS"/>
+    <property name="user.name" value="anwararcoder"/>
+    <property name="stdout.encoding" value="UTF-8"/>
+    <property name="path.separator" value=":"/>
+    <property name="os.version" value="7.0.0-44-generic"/>
+    <property name="java.runtime.name" value="OpenJDK Runtime Environment"/>
+    <property name="file.encoding" value="UTF-8"/>
+    <property name="surefire.failIfNoSpecifiedTests" value="false"/>
+    <property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/>
+    <property name="java.vendor.version" value="Temurin-21.0.13.1+2"/>
+    <property name="localRepository" value="/home/anwararcoder/.m2/repository"/>
+    <property name="java.vendor.url.bug" value="https://github.com/adoptium/adoptium-support/issues"/>
+    <property name="java.io.tmpdir" value="/tmp"/>
+    <property name="java.version" value="21.0.13.1"/>
+    <property name="user.dir" value="/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core"/>
+    <property name="os.arch" value="amd64"/>
+    <property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
+    <property name="native.encoding" value="UTF-8"/>
+    <property name="java.library.path" value="/usr/java/packages/lib:/usr/lib64:/lib64:/lib:/usr/lib"/>
+    <property name="java.vm.info" value="mixed mode, sharing"/>
+    <property name="stderr.encoding" value="UTF-8"/>
+    <property name="java.vendor" value="Eclipse Adoptium"/>
+    <property name="java.vm.version" value="21.0.13.1+2-LTS"/>
+    <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
+    <property name="javax.xml.transform.TransformerFactory" value="net.sf.saxon.TransformerFactoryImpl"/>
+    <property name="java.class.version" value="65.0"/>
+    <property name="maven.test.failure.ignore" value="true"/>
+  </properties>
+  <testcase name="arithUnknownOperand" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="unionComparison" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="invertNaN" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="guardedMergeEbv" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="wrappedAtomization" classname="org.basex.query.ast.RewritingsTest" time="0.003"/>
+  <testcase name="flattenEbvItems" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="dbNodeSeq" classname="org.basex.query.ast.RewritingsTest" time="0.005"/>
+  <testcase name="droppedPositionalPredicate" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="inlineTypeCheck" classname="org.basex.query.ast.RewritingsTest" time="0.005"/>
+  <testcase name="gh1769number" classname="org.basex.query.ast.RewritingsTest" time="0.004"/>
+  <testcase name="equalHugeSequences" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1769string" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="emptyDerivedStringEbv" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="guardedStepPositions" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="simplifyFor" classname="org.basex.query.ast.RewritingsTest" time="0.006"/>
+  <testcase name="gh1329" classname="org.basex.query.ast.RewritingsTest" time="0.016"/>
+  <testcase name="gh1694" classname="org.basex.query.ast.RewritingsTest" time="0.004"/>
+  <testcase name="gh1723" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1726" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1733" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh1741" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1752" classname="org.basex.query.ast.RewritingsTest" time="0.0"/>
+  <testcase name="gh1766" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1775" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1776" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh1777" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh1778" classname="org.basex.query.ast.RewritingsTest" time="0.003"/>
+  <testcase name="gh1782" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1783" classname="org.basex.query.ast.RewritingsTest" time="0.0"/>
+  <testcase name="gh1785" classname="org.basex.query.ast.RewritingsTest" time="0.0"/>
+  <testcase name="gh1787" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1788" classname="org.basex.query.ast.RewritingsTest" time="0.003"/>
+  <testcase name="gh1791" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1792" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh1795" classname="org.basex.query.ast.RewritingsTest" time="0.005"/>
+  <testcase name="gh1796" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh1798" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh1799" classname="org.basex.query.ast.RewritingsTest" time="0.0"/>
+  <testcase name="gh1801" classname="org.basex.query.ast.RewritingsTest" time="0.0"/>
+  <testcase name="gh1803" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh1804" classname="org.basex.query.ast.RewritingsTest" time="0.003"/>
+  <testcase name="gh1805" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh1806" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1809" classname="org.basex.query.ast.RewritingsTest" time="0.0"/>
+  <testcase name="gh1813" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh1814" classname="org.basex.query.ast.RewritingsTest" time="0.003"/>
+  <testcase name="gh1816" classname="org.basex.query.ast.RewritingsTest" time="0.003"/>
+  <testcase name="gh1819" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh1820" classname="org.basex.query.ast.RewritingsTest" time="0.005"/>
+  <testcase name="gh1823" classname="org.basex.query.ast.RewritingsTest" time="0.009"/>
+  <testcase name="gh1825" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1827" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1829" classname="org.basex.query.ast.RewritingsTest" time="0.01"/>
+  <testcase name="gh1831" classname="org.basex.query.ast.RewritingsTest" time="0.005"/>
+  <testcase name="gh1834" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1838" classname="org.basex.query.ast.RewritingsTest" time="0.045"/>
+  <testcase name="gh1839" classname="org.basex.query.ast.RewritingsTest" time="0.009"/>
+  <testcase name="gh1840" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh1841" classname="org.basex.query.ast.RewritingsTest" time="0.009"/>
+  <testcase name="gh1842" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh1843" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1845" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1851" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1852" classname="org.basex.query.ast.RewritingsTest" time="0.008"/>
+  <testcase name="gh1853" classname="org.basex.query.ast.RewritingsTest" time="0.003"/>
+  <testcase name="gh1855" classname="org.basex.query.ast.RewritingsTest" time="0.003"/>
+  <testcase name="gh1856" classname="org.basex.query.ast.RewritingsTest" time="0.0"/>
+  <testcase name="gh1860" classname="org.basex.query.ast.RewritingsTest" time="0.008"/>
+  <testcase name="gh1863" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh1865" classname="org.basex.query.ast.RewritingsTest" time="0.004"/>
+  <testcase name="gh1867" classname="org.basex.query.ast.RewritingsTest" time="0.0"/>
+  <testcase name="gh1868" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1874" classname="org.basex.query.ast.RewritingsTest" time="0.0"/>
+  <testcase name="gh1875" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1877" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1878" classname="org.basex.query.ast.RewritingsTest" time="0.0"/>
+  <testcase name="gh1879" classname="org.basex.query.ast.RewritingsTest" time="0.0"/>
+  <testcase name="gh1880" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh1883" classname="org.basex.query.ast.RewritingsTest" time="0.0"/>
+  <testcase name="gh1885" classname="org.basex.query.ast.RewritingsTest" time="0.003"/>
+  <testcase name="gh1889" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1890" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1891" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1892" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1893" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1895" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1897" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1898" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1899" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1901" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1902" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1905" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1906" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1907" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1908" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1911" classname="org.basex.query.ast.RewritingsTest" time="0.002">
+    <system-err><![CDATA[<a/>
+<a/>
+]]></system-err>
+  </testcase>
+  <testcase name="gh1914" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh1915" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1917" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1918" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1919" classname="org.basex.query.ast.RewritingsTest" time="0.0"/>
+  <testcase name="gh1920" classname="org.basex.query.ast.RewritingsTest" time="0.003"/>
+  <testcase name="gh1924" classname="org.basex.query.ast.RewritingsTest" time="0.003"/>
+  <testcase name="gh1927" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1928" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1930" classname="org.basex.query.ast.RewritingsTest" time="0.0"/>
+  <testcase name="gh1932" classname="org.basex.query.ast.RewritingsTest" time="0.003"/>
+  <testcase name="gh1934" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1935" classname="org.basex.query.ast.RewritingsTest" time="0.0"/>
+  <testcase name="gh1937" classname="org.basex.query.ast.RewritingsTest" time="0.003"/>
+  <testcase name="gh1941" classname="org.basex.query.ast.RewritingsTest" time="0.0"/>
+  <testcase name="gh1942" classname="org.basex.query.ast.RewritingsTest" time="0.004"/>
+  <testcase name="gh1963" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1964" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1965" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1966" classname="org.basex.query.ast.RewritingsTest" time="0.017"/>
+  <testcase name="gh1967" classname="org.basex.query.ast.RewritingsTest" time="0.065"/>
+  <testcase name="gh1971" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1972" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1973" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1974" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1975" classname="org.basex.query.ast.RewritingsTest" time="0.004"/>
+  <testcase name="gh1984" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1987" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1998" classname="org.basex.query.ast.RewritingsTest" time="0.004"/>
+  <testcase name="gh2000" classname="org.basex.query.ast.RewritingsTest" time="0.0"/>
+  <testcase name="gh2001" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh2029" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh2031" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh2032" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh2036" classname="org.basex.query.ast.RewritingsTest" time="0.005"/>
+  <testcase name="gh2054" classname="org.basex.query.ast.RewritingsTest" time="0.0"/>
+  <testcase name="gh2058" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh2059" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh2060" classname="org.basex.query.ast.RewritingsTest" time="0.003"/>
+  <testcase name="gh2061" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh2067" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh2068" classname="org.basex.query.ast.RewritingsTest" time="0.005"/>
+  <testcase name="gh2070" classname="org.basex.query.ast.RewritingsTest" time="0.008">
+    <system-err><![CDATA[2
+]]></system-err>
+  </testcase>
+  <testcase name="gh2071" classname="org.basex.query.ast.RewritingsTest" time="0.066"/>
+  <testcase name="gh2073" classname="org.basex.query.ast.RewritingsTest" time="0.0"/>
+  <testcase name="gh2077" classname="org.basex.query.ast.RewritingsTest" time="0.153"/>
+  <testcase name="gh2078" classname="org.basex.query.ast.RewritingsTest" time="0.009"/>
+  <testcase name="gh2080" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh2082" classname="org.basex.query.ast.RewritingsTest" time="0.004"/>
+  <testcase name="gh2096" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh2104" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh2110" classname="org.basex.query.ast.RewritingsTest" time="0.008"/>
+  <testcase name="gh2122" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh2123" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh2125" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh2142" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh2145" classname="org.basex.query.ast.RewritingsTest" time="0.004"/>
+  <testcase name="gh2161" classname="org.basex.query.ast.RewritingsTest" time="0.0"/>
+  <testcase name="gh2164" classname="org.basex.query.ast.RewritingsTest" time="0.003"/>
+  <testcase name="gh2166" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh2175" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh2183" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh2190" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh2191" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh2195" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh2196" classname="org.basex.query.ast.RewritingsTest" time="0.115"/>
+  <testcase name="gh2201" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh2213" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh2217" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh2259" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh2261" classname="org.basex.query.ast.RewritingsTest" time="0.003"/>
+  <testcase name="gh2263" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh2271" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh2272" classname="org.basex.query.ast.RewritingsTest" time="0.007"/>
+  <testcase name="gh2314" classname="org.basex.query.ast.RewritingsTest" time="0.052"/>
+  <testcase name="gh2326" classname="org.basex.query.ast.RewritingsTest" time="0.012"/>
+  <testcase name="gh2334" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh2345" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="gh2373" classname="org.basex.query.ast.RewritingsTest" time="0.009"/>
+  <testcase name="gh2395" classname="org.basex.query.ast.RewritingsTest" time="0.13"/>
+  <testcase name="gh2415" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh2569" classname="org.basex.query.ast.RewritingsTest" time="0.003"/>
+  <testcase name="gh2794" classname="org.basex.query.ast.RewritingsTest" time="0.003"/>
+  <testcase name="flattenedAttributes" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="rangeFilter" classname="org.basex.query.ast.RewritingsTest" time="0.011"/>
+  <testcase name="concatSingleSequence" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="distributeEmpty" classname="org.basex.query.ast.RewritingsTest" time="0.004"/>
+  <testcase name="positionalBranches" classname="org.basex.query.ast.RewritingsTest" time="0.004"/>
+  <testcase name="nodeIdentity" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="atomizedArrayTypes" classname="org.basex.query.ast.RewritingsTest" time="0.009"/>
+  <testcase name="invertPositionEmpty" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="listToUnion" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="unorderedPath" classname="org.basex.query.ast.RewritingsTest" time="0.003"/>
+  <testcase name="refinedReturnType" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="dataArray" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="simplifyInPlace" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="stringSeqTypes" classname="org.basex.query.ast.RewritingsTest" time="0.0"/>
+  <testcase name="switches" classname="org.basex.query.ast.RewritingsTest" time="0.003"/>
+  <testcase name="splitPathFilter" classname="org.basex.query.ast.RewritingsTest" time="0.006"/>
+  <testcase name="compileOrder" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="closureError" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="guardedFilterEbv" classname="org.basex.query.ast.RewritingsTest" time="0.006"/>
+  <testcase name="optionalBooleanCmp" classname="org.basex.query.ast.RewritingsTest" time="0.003"/>
+  <testcase name="hashFilter" classname="org.basex.query.ast.RewritingsTest" time="0.012"/>
+  <testcase name="arrayConstructor" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="gh1769data" classname="org.basex.query.ast.RewritingsTest" time="0.004"/>
+  <testcase name="checkedType" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="mappedBooleanOrder" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="preEvalConstructors" classname="org.basex.query.ast.RewritingsTest" time="0.005"/>
+  <testcase name="booleanSequence" classname="org.basex.query.ast.RewritingsTest" time="0.003"/>
+  <testcase name="otherwiseInlineError" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="atomizedArrays" classname="org.basex.query.ast.RewritingsTest" time="0.004"/>
+  <testcase name="gh1769ebv" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="existencePathPredicate" classname="org.basex.query.ast.RewritingsTest" time="0.003"/>
+  <testcase name="mapPositional" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="namedFunctionItems" classname="org.basex.query.ast.RewritingsTest" time="0.001"/>
+  <testcase name="inlineClosure" classname="org.basex.query.ast.RewritingsTest" time="0.003"/>
+  <testcase name="contextFunction" classname="org.basex.query.ast.RewritingsTest" time="0.002"/>
+  <testcase name="hashCmpRuntimeTypes" classname="org.basex.query.ast.RewritingsTest" time="0.007"/>
+  <testcase name="stepNodeTest" classname="org.basex.query.ast.RewritingsTest" time="0.005"/>
+  <testcase name="existentialMap" classname="org.basex.query.ast.RewritingsTest" time="0.004"/>
+</testsuite>

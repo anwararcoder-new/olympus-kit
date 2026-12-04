@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: org.basex.api.client.XdmInfoTest
+-------------------------------------------------------------------------------
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.510 s -- in org.basex.api.client.XdmInfoTest

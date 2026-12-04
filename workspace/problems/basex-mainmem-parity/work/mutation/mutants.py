@@ -155,3 +155,30 @@ _set('A23', 'full-text options of a thesaurus database only adopted on disk (SQ 
   '''    Data data = thesData instanceof DiskData ? thesData : null;'''),
  (J+'query/expr/ft/ThesAccessor.java', '''      if((dt instanceof DiskData || qc.context.datas.pinned(dt)) &&''',
   '''      if(dt instanceof DiskData &&''')])
+
+# ---- round 7 (TQ round 7): renames onto or below binaries, modification dates
+_set('A24', 'RENAME replaces an existing binary in main memory (TQ round 7, finding 1)', [
+ (D+'MemFiles.java', '''    if(replace) delete(target);
+    else if(exists(target)) throw new FileAlreadyExistsException(target);''', '''    delete(target);''')])
+_set('A25', 'renames below a binary are not refused in main memory (TQ round 7, finding 2)', [
+ (D+'MemFiles.java', '''    checkParents(target);
+''', '')])
+_set('A26', 'main-memory files report the time 0 (TQ round 7, finding 3)', [
+ (J+'io/random/MemFile.java', '''    return time;
+  }''', '''    return 0;
+  }''')])
+_set('A27', 'resource dates keep the time of the first file at a path (TQ round 7, finding 3)', [
+ (D+'MemFiles.java', '''    return file != null ? file.time() : 0;
+  }''', '''    return file != null ? first.computeIfAbsent(path, p -> file.time()) : 0;
+  }
+
+  /** Times of the first files at the paths. */
+  private final Map<String, Long> first = new HashMap<>();''')])
+_set('A28', 'directories in listings report the time 0 (TQ round 7, finding 3, sibling)', [
+ (D+'MemFiles.java', '''visitor.visit(child, true, 0, time);''', '''visitor.visit(child, true, 0, 0);'''),
+ (D+'MemFiles.java', '''visitor.visit(child, true, 0, time);''', '''visitor.visit(child, true, 0, 0);''')])
+_set('B5', 'time of a main-memory file is the time it was created, not of its last write', [
+ (J+'io/random/MemFile.java', '''    time = System.currentTimeMillis();
+''', ''),
+ (J+'io/random/MemFile.java', '''    time = System.currentTimeMillis();
+''', '')])
