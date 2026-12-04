@@ -23,10 +23,10 @@ index 5a2bd96405263f75796f9a82e2809fb30cdef382..f90a973090c2ac4e5f3264c067de2dec
    @Test public final void alterBackup() {
 diff --git a/basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java b/basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..0e0220d37b1408b9c87ccc656688068f989ab24d
+index 0000000000000000000000000000000000000000..aa95cc07a911328f0a9a06b3ba6beec34a66f86a
 --- /dev/null
 +++ b/basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java
-@@ -0,0 +1,1084 @@
+@@ -0,0 +1,1104 @@
 +package org.basex.core;
 +
 +import static java.nio.file.StandardWatchEventKinds.*;
@@ -81,6 +81,13 @@ index 0000000000000000000000000000000000000000..0e0220d37b1408b9c87ccc656688068f
 +    "alpha", "beta", "gamma", "delta", "epsilon", "zeta", "theta", "kappa", "lambda", "dogs",
 +    "fox", "Foxes", "café", "Haus"
 +  };
++  /** Thesaurus. */
++  private static final String THESAURUS =
++    "<thesaurus xmlns='http://www.w3.org/2007/xqftts/thesaurus'>" +
++    "<entry><term>car</term><synonym><term>automobile</term>" +
++    "<relationship>UF</relationship></synonym></entry>" +
++    "<entry><term>café</term><synonym><term>coffee</term>" +
++    "<relationship>UF</relationship></synonym></entry></thesaurus>";
 +  /** Options that are reset before each run. */
 +  private static final Option<?>[] OPTIONS = {
 +    MainOptions.FTINDEX, MainOptions.UPDINDEX, MainOptions.AUTOOPTIMIZE, MainOptions.LANGUAGE,
@@ -287,6 +294,19 @@ index 0000000000000000000000000000000000000000..0e0220d37b1408b9c87ccc656688068f
 +        r.query("serialize(ft:extract(" + docs + "[text() contains text 'fox'], 'b', 1))");
 +        r.query("serialize(ft:mark(" + docs + "[text() contains text 'dogs' ftor 'fox'], 'hit'))");
 +        r.query("string-join(ft:tokens('" + NAME + "', 'd') ! (. || ':' || @count), ' ')");
++      });
++    }
++    // thesaurus in a database, which may have been created with other full-text options
++    for(final boolean diacritics : new boolean[] { false, true }) {
++      compare(r -> {
++        r.cmd(new Set(MainOptions.DIACRITICS, diacritics));
++        r.cmd(new CreateDB(NAME, THESAURUS));
++        r.cmd(new Set(MainOptions.DIACRITICS, false));
++        for(final String term : new String[] { "car", "cafe", "café" }) {
++          r.query("<x>automobile coffee</x>[text() contains text '" + term +
++            "' using thesaurus at '" + NAME + "'] ! string()");
++          r.query("ft:thesaurus(db:get('" + NAME + "'), '" + term + "')");
++        }
 +      });
 +    }
 +    completed();

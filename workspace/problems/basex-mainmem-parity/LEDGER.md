@@ -20,7 +20,7 @@ merged into 7 families; R4+R5 (binary/value) and R7+R8 (same path/errors) became
 |---|---|---|---|---|
 | fullTextIndexLifecycle | R1 | disk twin (same commands/queries) | CREATE DB with FTINDEX and CREATE INDEX FULLTEXT fail with NO_MAINMEM | index built by one route only; drop or optimize routes not wired; index of an empty or later-filled database, CREATE INDEX after updates or db:optimize index options not handled; INFO/db:info not reporting it |
 | fullTextIndexOptions | R2 | disk twin, 32 combinations of language x stemming x case x diacritics x stop words | CREATE DB with FTINDEX fails | index ignoring language/stemming/case/diacritics/stop words; wildcard/fuzzy/phrase search not supported |
-| fullTextQueryOptions | R2 | disk twin, ft:search query options x stemming, full-text operators, score, ft:score, ft:extract | CREATE DB with FTINDEX fails | positions, scores or operator evaluation differing for main-memory indexes ("every ... query option") |
+| fullTextQueryOptions | R2 | disk twin, ft:search query options x stemming, full-text operators, score, ft:score, ft:extract; thesaurus option with the database itself as thesaurus (created with DIACRITICS off / on, queried with car / cafe / café) and ft:thesaurus | CREATE DB with FTINDEX fails | positions, scores or operator evaluation differing for main-memory indexes ("any index and query options"); `using thesaurus at` not finding a main-memory database (FTST0018) or ignoring the full-text options it was created with ("same input data and settings", SQ round 6) |
 | fullTextIndexIncludes | R2 | disk twin, FTINCLUDE x FTMIXED | CREATE DB with FTINDEX fails | index ignoring included elements or mixed content ("identical settings") |
 | fullTextIndexUpdates | R3 | disk twin, UPDINDEX on/off, document and node updates, OPTIMIZE | CREATE DB with FTINDEX fails | index built once and not maintained; stale or missing hits after updates, document renames or directory input |
 | fullTextIndexHistories | R3 | disk twin, 4 seeds x UPDINDEX on/off, 40 random updates, small segment threshold | CREATE DB with FTINDEX fails | broken segment writes, merges, renames or buffer logs in main memory |
@@ -43,7 +43,7 @@ merged into 7 families; R4+R5 (binary/value) and R7+R8 (same path/errors) became
 | B3 | "database information ... the way the disk counterpart does" | INFO DB SIZE equals the disk size? impossible | text now says "database information counts them"; tests never compare SIZE or other byte sizes of the database |
 | B4 | "resource details" | value size = serialized length as on disk? modified-date? | SURE-ENOUGH for size (disk counterpart); tests compare resource type, content type and size, never modified-date |
 | B5 | "every ... stop word setting" | snapshot the stop-word file vs re-read it | no test changes the stop-word file after indexing |
-| B7 | thesaurus | needs a main-memory thesaurus index? | not stated, not tested |
+| B7 | thesaurus | needs a main-memory thesaurus index? | not stated, not tested (2026-12-04, SQ round 6: thesaurus query RESULTS with a main-memory thesaurus database are now compared under "same series of commands and queries" and R2; a thesaurus index is still neither required nor tested) |
 Blind read 2 (2026-12-02, fresh subagent, meta.md v3 = author's v2 merged): 12 behaviours, all inside R1-R9.
 | # | phrase | UNSURE reading | resolution |
 |---|---|---|---|
@@ -78,6 +78,7 @@ work/cross/SqProbeef072fTest.java, never in a patch); the cells marked "new" wer
 | R2 query options | ft:search mode any / any word / all, ordered, distance, window, scope sentence, content at start / at end / entire content, x stemming on/off | parity; fullTextQueryOptions (new) | ok |
 | R2 expressions | contains text with ftand, ftor, ftnot, not in, at start, at end, entire content, distance, window, ordered, occurs, same sentence, using stop words, weight, all words, any word; score variables | parity; fullTextQueryOptions (new) | ok |
 | R2 ft functions | ft:search, ft:count, ft:mark, ft:tokens (all / prefix), ft:score, ft:extract | parity; fullTextIndexOptions + fullTextQueryOptions (new) | ok |
+| R2 thesaurus | `using thesaurus at '<db>'` and ft:thesaurus with the database as thesaurus, created with DIACRITICS off / on | **FAIL found by SQ round 6**: FTST0018 in main memory (only databases on disk were resolved), and the options of a main-memory thesaurus database were not adopted. Fixed in QueryParser.ftThesaurusID and ThesAccessor.source; now parity; fullTextQueryOptions (new), mutants A22, A23 | ok after fix |
 | R3 node updates | insert, replace value, delete, rename, replace node, insert text x UPDINDEX on/off | parity; fullTextIndexUpdates, fullTextIndexHistories, 24 SQ histories (80 updates each, threshold 64) | ok |
 | R3 document updates | ADD, PUT, DELETE, db:add, db:put, db:delete x UPDINDEX on/off | parity; fullTextIndexUpdates | ok |
 | R3 document updates | RENAME and db:rename of documents and directories, ADD of an input directory | parity; fullTextIndexUpdates (new) | ok |
@@ -102,6 +103,8 @@ work/cross/SqProbeef072fTest.java, never in a patch); the cells marked "new" wer
 
 ## Mutation gate
 2026-12-03 rerun on the 14-test suite (work/mutation/results2.tsv); 2026-12-02 run on 13 tests in results.tsv.
+2026-12-04 SQ round 6: all 26 mutants rerun after the DataFiles refactor (results8.tsv); mutants of moved code keep
+their fault at the new location (noted per row). Every A dies, B1-B4 pass 14/14.
 | id | family (A wrong / B correct-different / U accepted gap) | mutation | expected | observed (test that died) |
 |---|---|---|---|---|
 | A1 | A | temp file created and removed whenever an in-memory file is written | die: noFiles (+ watch in all) | died: all 14 |
@@ -109,24 +112,26 @@ work/cross/SqProbeef072fTest.java, never in a patch); the cells marked "new" wer
 | A3 | A | resources only: CREATE INDEX FULLTEXT still refused | die: full-text tests | died: fullTextIndexHistories, fullTextIndexIncludes, fullTextIndexLifecycle, fullTextIndexOptions, fullTextIndexUpdates, fullTextQueryOptions, noFiles, samePath |
 | A4 | A | index built once, updates not applied (no finishUpdate) | die: fullTextIndexUpdates/Histories | died: fullTextIndexHistories, fullTextIndexLifecycle, fullTextIndexUpdates, noFiles, samePath |
 | A5 | A | stemming ignored for main-memory indexes | die: fullTextIndexOptions | died: fullTextIndexLifecycle, fullTextIndexOptions, fullTextQueryOptions |
-| A7 | A | resources missing in DIR and db:dir | die: resourceListings | died: resourceListings |
+| A7 | A | resources missing in DIR and db:dir (round 6: data/MemFiles.children lists nothing) | die: resourceListings | died: resourceListings (round 6: binaryResources, noFiles, resourceListings) |
 | A8 | A | binaries not exported | die: resourceExport | died: resourceExport |
 | A9 | A | resources of another type at the same path not deleted | die: samePath | died: binaryResources, noFiles, samePath, valueResources |
-| A10 | A | no error for a resource stored below a file | die: resourceErrors | died: resourceErrors |
+| A10 | A | no error for a resource stored below a file (round 6: data/MemFiles.put without checkParents) | die: resourceErrors | died: resourceErrors |
 | A11 | A | config-only: MAINMEM ignored, CREATE DB builds a disk database | die: all (database directory, watch) | died: all 14 |
-| A12 | A | segment renames lost in main memory | die: fullTextIndexUpdates/Histories | died: fullTextIndexHistories, fullTextIndexUpdates, noFiles, samePath |
-| A13 | A | RENAME moves a directory into its own subdirectory (SQ probe finding, fixed in MemFiles.move) | die: resourceErrors | died: resourceErrors |
+| A12 | A | segment renames lost in main memory (round 6: MetaData.rename deletes the source in main memory) | die: fullTextIndexUpdates/Histories | died: fullTextIndexHistories, fullTextIndexUpdates, noFiles, samePath |
+| A13 | A | RENAME moves a directory into its own subdirectory (SQ probe finding; round 6: guard in data/MemFiles.rename removed) | die: resourceErrors | died: resourceErrors |
 | A14 | A | LIST reads resource sizes from the file system (crossing table finding, fixed in List.java) | die: resourceListings | died: resourceListings |
 | A15 | A | memory paths keep trailing slashes (SQ round 2 findings 1 and 3, fixed in ResourceType) | die: binaryResources | died: binaryResources |
-| A16 | A | RENAME of a source onto itself fails in main memory (SQ round 2 finding 2, fixed in Rename) | die: binaryResources | died: binaryResources |
+| A16 | A | RENAME of a source onto itself fails in main memory (SQ round 2 finding 2; round 6: same-path guard in data/MemFiles.move removed) | die: binaryResources | died: binaryResources |
 | A17 | A | input stream of a main-memory file returns the first buffer again (TQ round 4, finding 1) | die: binaryResources | died: binaryResources |
 | A18 | A | main-memory RENAME fails with a different message (TQ round 4, finding 2) | die: resourceErrors | died: resourceErrors |
 | A19 | A | main-memory DELETE counts a directory of binaries as one resource (TQ round 4, finding 3) | die: binaryResources | died: binaryResources (after the DELETE-directory step was added) |
 | A20 | A | main-memory db:add replaces an existing binary or value (TQ round 4, finding 4) | die: resourceErrors | died: resourceErrors |
-| A21 | A | disk write truncates a binary that is read while it is stored back to its own path (SQ round 5) | die: binaryResources | died: binaryResources |
+| A21 | A | disk write truncates a binary that is read while it is stored back to its own path (SQ round 5; round 6: data/DiskFiles.write) | die: binaryResources | died: binaryResources |
+| A22 | A | thesaurus location resolves databases on disk only, main memory raises FTST0018 (SQ round 6, fixed in QueryParser.ftThesaurusID) | die: fullTextQueryOptions | died: fullTextQueryOptions |
+| A23 | A | full-text options of a thesaurus database adopted on disk only (SQ round 6, fixed in ThesAccessor.source) | die: fullTextQueryOptions | died: fullTextQueryOptions |
 | B1 | B | exact growth of in-memory files | pass | passed 14/14 |
-| B2 | B | directory entries listed in reverse order | pass | passed 14/14 |
-| B3 | B | INFO DB SIZE reports the size of the files in main memory | pass | passed 14/14 |
+| B2 | B | directory entries listed in reverse order (round 6: data/MemFiles.children) | pass | passed 14/14 |
+| B3 | B | INFO DB SIZE reports a non-zero value in main memory (round 6: the number of database files) | pass | passed 14/14 |
 | B4 | B | value resources report size 0 | pass | passed 14/14 |
 | U1 | U | stop words re-read from the file instead of the snapshot | not tested (file never changes during a test) | - |
 | U2 | U | value rename (disk oracle drops the .basex suffix) | not tested | - |
@@ -150,17 +155,22 @@ work/cross/SqProbeef072fTest.java, never in a patch); the cells marked "new" wer
 - Test constraints from the blind reads: db:dir entries are sorted (disk order is filesystem order); value sizes,
   modified dates, INFO DB SIZE and directory sizes are never compared; value rename is never tested.
 - Every test also checks R9 (watch in compare()); the R9 row is the dedicated heavy case.
+- Thesaurus index (THESINDEX, disk only): a main-memory thesaurus database is read from its documents, with the
+  full-text options it was created with, so results equal the disk counterpart; db:property thesindex and the
+  evaluation info ("index" vs "main memory") would differ with THESINDEX on. Building that index in main memory would
+  be a new feature: not stated, not tested. Temporary instances of fn:doc are not pinned and are still not adopted as
+  thesaurus databases (unchanged from base, on both sides).
 
 ## Solution map
 | R# | public route | semantic owner | code | evidence |
 |---|---|---|---|---|
 | R1 | CREATE DB + FTINDEX, CREATE/DROP INDEX, OPTIMIZE, db:optimize, INFO INDEX/DB, db:info | MemData.createIndex/dropIndex/finishUpdate | MemData builds FTBuilder like DiskData; index files live in MetaData's MemFiles | fullTextIndexLifecycle |
-| R2 | contains text, ft:search/count/tokens/mark/score/extract | FTIndex/FTSegment/FTList (unchanged logic) | DataAccess over MemFile (Storage seam); MetaData.access/output/input/length/exists; StopWords snapshot in memory | fullTextIndexOptions, fullTextIndexIncludes, fullTextQueryOptions |
+| R2 | contains text, ft:search/count/tokens/mark/score/extract, using thesaurus at, ft:thesaurus | FTIndex/FTSegment/FTList (unchanged logic); QueryParser.ftThesaurusID, ThesAccessor.source | DataAccess over MemFile (Storage seam); MetaData.access/output/input/length/exists; StopWords snapshot in memory; thesaurus location resolves pinned main-memory databases, whose full-text options are adopted like those of a disk database | fullTextIndexOptions, fullTextIndexIncludes, fullTextQueryOptions |
 | R3 | XQUF updates, ADD/PUT/DELETE/RENAME, db:add/put/delete/rename, OPTIMIZE, UPDINDEX | SegmentedIndex/IndexBuffer/IndexSegment | log append/truncate/read, segment rename/orphans/drop by name through MetaData; MemData.finishUpdate flushes indexes like DiskData | fullTextIndexUpdates, fullTextIndexHistories |
 | R4 | BINARY PUT/GET, RENAME, DELETE, raw ADD, CREATE DB ADDRAW, db:put-binary/get-binary/put-value/get-value/rename/delete/add | Resources, Binaries, DBPut, DbGetValue, update primitives | memory routes over MemFiles at the disk-relative paths raw/... and values/....basex; Builder.binary writes into memory; DBNew builds in memory for main-memory targets | binaryResources, rawResources, valueResources |
 | R5 | DIR, LIST <db>, db:dir, db:list, db:list-details, INFO DB, db:info, EXPORT, db:export | Binaries.paths/children, MetaData.resources/diskStats, List, Export | memory listings, sizes and counts; export copies memory binaries | resourceListings, resourceExport |
-| R6 | same-path replacement across documents/binaries/values; error codes | DbNew.putFile/deleteFiles, BinaryPut, Resources.delete; MemFiles.create/move refuse a file parent like the file system | Resources.exists/io/delete shared by disk and memory; IOException -> FOUP0002 / NAME_INVALID as on disk | samePath, resourceErrors |
-| R7 | no files | MetaData (dir == null -> MemFiles) | no temporary database, no spill builder, no index files on disk for main-memory targets | noFiles + watch in every test |
+| R6 | same-path replacement across documents/binaries/values; error codes | DbNew.putFile/deleteFiles, BinaryPut, Resources.delete; MemFiles.put/rename refuse a file parent like the file system | Resources.exists/io/delete shared by disk and memory; IOException -> FOUP0002 / NAME_INVALID as on disk | samePath, resourceErrors |
+| R7 | no files | MetaData holds one DataFiles (data/): DiskFiles for a directory, MemFiles for dir == null (SQ round 6 design) | no temporary database, no spill builder, no index files on disk for main-memory targets | noFiles + watch in every test |
 
 ## Predictions (write BEFORE every paid step)
 | date | step | prediction | actual | lesson |
@@ -413,3 +423,33 @@ work/cross/SqProbeef072fTest.java, never in a patch); the cells marked "new" wer
   (work/ide-residue/project-2026-12-04.diff). solution.patch 115762 bytes (48 files), test.patch 55257 bytes.
 
 - upload fingerprint fd5c36e0ab3dc58b: Title.txt dedcc1680926c019; Category.txt 84dec3f4aa2c68de; meta.md 21c073e2cc6df9cf; test.patch 323fcbace5bcfbc6; solution.patch d04e0a8299714857; Dockerfile 08ba8dfc64ba7321; Base 2957ba144860dc08; Repo.txt b8f9b31c8bf97cac; .tree.test 77795c824b47f7d654f8948cebbe30194749a12a; .tree.solution 8bba0c7530d192a422192f20f190d920badc6460; .tree.combined 0a57e15f1573ed47627b8f4164724476a571ce52
+
+- 2026-12-04 SQ round 6 (FAIL: 1 blocking wrong output, 4 non-blocking). Validated first (work/sq7/ThesProbeef072fTest,
+  thes-base/current/fixed.log): with a main-memory database m holding a thesaurus, `<x>automobile</x>[text() contains
+  text 'car' using thesaurus at 'm']` raised FTST0018 while the disk counterpart returned "automobile"
+  (QueryParser.ftThesaurusID only resolved databases on disk, so the name was read as a file). Same family, found by
+  the probe: ThesAccessor adopted the full-text options of a thesaurus database (diacritics, stemming, case, language)
+  only from a DiskData, so for a thesaurus created with DIACRITICS on, ft:thesaurus(db:get('m'), 'cafe') returned
+  coffee in main memory and nothing on disk. Fix (solution.patch): the parser also resolves main-memory databases
+  (Datas.pins), and ThesAccessor adopts the options of any database instance on disk or pinned in main memory
+  (temporary fn:doc instances stay excluded, as in base); the thesaurus index stays disk-only (Known gaps). Probe after
+  the fix: every step equal on both sides, disk output identical to base.
+  Non-blocking, each validated and fixed: dead Resources.file and MetaData.file(String, ResourceType) removed (no
+  caller in any module); design: one storage abstraction, org.basex.data.DataFiles (DiskFiles for a database
+  directory, MemFiles for main memory), created once by MetaData and shared by its copies, replaces ResourceFiles,
+  DiskResourceFiles, MemResourceFiles, io/random/MemFiles and the dir != null branches of the MetaData file methods
+  (diskStats keeps the base's disk-size guard); callers use data.meta.files(), so nothing is allocated per call and
+  no directory is derived from meta.dir(BINARY).parent(); moving a missing source file between database files throws
+  NoSuchFileException like Files.move. Disk calls unchanged: atomic index renames, delete + move for resources,
+  DropDB.drop, absolute paths in messages.
+  Test (test.patch): fullTextQueryOptions creates the database from a thesaurus with DIACRITICS off and on and
+  compares `using thesaurus at` and ft:thesaurus for car / cafe / café (rule matrix, crossing table, B7 updated).
+  Evidence: full basex-core suite (work/sq7/full): solution 3895 run, 0 failures, 2 skipped; the 3881 pre-existing
+  tests have identical results on base, only the 14 new tests differ. Mutation results8.tsv: all 26 rerun, every A
+  dies (A22, A23 on fullTextQueryOptions), B1-B4 pass 14/14. test.sh new 14/14 twice; verify_patches ALL PASS;
+  leak_scan, desc_lint, ledger_check OK; local_gate ALL 4 CELLS PASS (test-base 967+1/968, test-new 14/14 red,
+  combined-base 967+1/968, combined-new 14/14; Docker Desktop started for the gate and stopped again). IDE .project
+  residue restored again (work/ide-residue/project-2026-12-04-r6.diff). solution.patch 119943 bytes (49 files, 6 new),
+  test.patch 56316 bytes; meta.md, Dockerfile, Title.txt and Category.txt unchanged.
+
+- upload fingerprint 553af2ae105546f4: Title.txt dedcc1680926c019; Category.txt 84dec3f4aa2c68de; meta.md 21c073e2cc6df9cf; test.patch d417c544d4eb69ae; solution.patch 5f2ec7726355d0de; Dockerfile 08ba8dfc64ba7321; Base 2957ba144860dc08; Repo.txt b8f9b31c8bf97cac; .tree.test 0f0f627ee43cc9c80d4b607a3e7a3e2a343702ae; .tree.solution da600a627ff596b8136239757d13b1b6e657ec06; .tree.combined 71d3d8aced56a4d0b689b3fdacf20f968d99fc66

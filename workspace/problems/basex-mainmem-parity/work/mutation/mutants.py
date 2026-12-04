@@ -115,3 +115,43 @@ _set('A21', 'disk write truncates a binary that is read while it is stored back 
  (J+'index/resource/DiskResourceFiles.java', '''    file.delete();
     try(BufferOutput out''', '''    if(file.isDir()) file.delete();
     try(BufferOutput out''')])
+# ---- round 6: one storage abstraction (DataFiles with DiskFiles and MemFiles in org.basex.data)
+# ---- replaced ResourceFiles and the main-memory store; mutants of moved code are re-targeted
+# ---- with the same fault.
+D = J + 'data/'
+_set('A7', 'resources missing in directory listings', [
+ (D+'MemFiles.java', '''    for(final Map.Entry<String, MemFile> entry : below(dir).entrySet()) {''',
+  '''    for(final Map.Entry<String, MemFile> entry : below("none/").entrySet()) {''')])
+_set('A10', 'no error for a resource below a file', [
+ (D+'MemFiles.java', '''  private synchronized void put(final String path, final MemFile file) throws IOException {
+    checkParents(path);''', '''  private synchronized void put(final String path, final MemFile file) throws IOException {''')])
+_set('A12', 'renamed index files lost', [
+ (D+'MetaData.java', '''    files.rename(path(source), path(target));''',
+  '''    if(dir != null) files.rename(path(source), path(target));
+    else files.delete(path(source));''')])
+_set('B2', 'directory entries in reverse order', [
+ (D+'MemFiles.java', '''    for(final Map.Entry<String, MemFile> entry : below(dir).entrySet()) {''',
+  '''    for(final Map.Entry<String, MemFile> entry :
+        ((NavigableMap<String, MemFile>) below(dir)).descendingMap().entrySet()) {''')])
+_set('B3', 'database size reports the size of the files in main memory', [
+ (D+'MetaData.java', '''        resources(ResourceType.VALUE), 0);''',
+  '''        resources(ResourceType.VALUE), files.files(files.root()));''')])
+_set('A13', 'directory moved into itself by RENAME (SQ probe finding)', [
+ (D+'MemFiles.java', '''    if(isDir(source) && (target.equals(source) || target.startsWith(prefix(source)))) {''',
+  '''    if(false) {''')])
+_set('A16', 'RENAME of a source onto itself fails in main memory (SQ round 2 finding 2)', [
+ (D+'MemFiles.java', '''    if(source.equals(target)) return;
+''', '')])
+_set('A21', 'disk write truncates a binary that is read while it is stored back to its own path (SQ round 5)', [
+ (D+'DiskFiles.java', '''    file.delete();
+    try(BufferOutput out''', '''    if(file.isDir()) file.delete();
+    try(BufferOutput out''')])
+# ---- round 6: Solution Quality finding (thesaurus databases in main memory)
+_set('A22', 'thesaurus location only resolves databases on disk (SQ round 6)', [
+ (J+'query/QueryParser.java', '''(qc.context.soptions.dbExists(location) ||
+        qc.context.datas.pins(location) != 0)''', '''qc.context.soptions.dbExists(location)''')])
+_set('A23', 'full-text options of a thesaurus database only adopted on disk (SQ round 6)', [
+ (J+'query/expr/ft/ThesAccessor.java', '''    Data data = thesData;''',
+  '''    Data data = thesData instanceof DiskData ? thesData : null;'''),
+ (J+'query/expr/ft/ThesAccessor.java', '''      if((dt instanceof DiskData || qc.context.datas.pinned(dt)) &&''',
+  '''      if(dt instanceof DiskData &&''')])

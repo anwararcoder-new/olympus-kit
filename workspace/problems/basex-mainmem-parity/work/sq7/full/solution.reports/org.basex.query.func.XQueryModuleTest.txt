@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: org.basex.query.func.XQueryModuleTest
+-------------------------------------------------------------------------------
+Tests run: 25, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.430 s -- in org.basex.query.func.XQueryModuleTest

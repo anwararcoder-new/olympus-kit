@@ -1,0 +1,19 @@
+== DIACRITICS false
+  same CREATE DB m <thesaurus xmlns='http://www.w3.org/2007/xqftts/thesaurus'><entry><term>car</term><synonym><term>automobile</term><relationship>UF</relationship></synonym></entry><entry><term>café</term><synonym><term>coffee</term><relationship>UF</relationship></synonym></entry></thesaurus> -> ok
+  DIFF <x>automobile</x>[text() contains text 'car' using thesaurus at 'm'] ! string() -> [automobile]
+       mem: <x>automobile</x>[text() contains text 'car' using thesaurus at 'm'] ! string() -> ERR Stopped at <dir>/, 1/68: [FTST0018] Thesaurus not found: <dir>/m.
+  DIFF <x>coffee</x>[text() contains text 'cafe' using thesaurus at 'm'] ! string() -> [coffee]
+       mem: <x>coffee</x>[text() contains text 'cafe' using thesaurus at 'm'] ! string() -> ERR Stopped at <dir>/, 1/65: [FTST0018] Thesaurus not found: <dir>/m.
+  same ft:thesaurus(db:get('m'), 'car') -> [automobile]
+  same ft:thesaurus(db:get('m'), 'cafe') -> [coffee]
+  same DROP DB m -> ok
+== DIACRITICS true
+  same CREATE DB m <thesaurus xmlns='http://www.w3.org/2007/xqftts/thesaurus'><entry><term>car</term><synonym><term>automobile</term><relationship>UF</relationship></synonym></entry><entry><term>café</term><synonym><term>coffee</term><relationship>UF</relationship></synonym></entry></thesaurus> -> ok
+  DIFF <x>automobile</x>[text() contains text 'car' using thesaurus at 'm'] ! string() -> [automobile]
+       mem: <x>automobile</x>[text() contains text 'car' using thesaurus at 'm'] ! string() -> ERR Stopped at <dir>/, 1/68: [FTST0018] Thesaurus not found: <dir>/m.
+  DIFF <x>coffee</x>[text() contains text 'cafe' using thesaurus at 'm'] ! string() -> []
+       mem: <x>coffee</x>[text() contains text 'cafe' using thesaurus at 'm'] ! string() -> ERR Stopped at <dir>/, 1/65: [FTST0018] Thesaurus not found: <dir>/m.
+  same ft:thesaurus(db:get('m'), 'car') -> [automobile]
+  DIFF ft:thesaurus(db:get('m'), 'cafe') -> []
+       mem: ft:thesaurus(db:get('m'), 'cafe') -> [coffee]
+  same DROP DB m -> ok

@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="org.basex.query.NamespaceTest" time="0.634" tests="97" errors="0" skipped="0" failures="0" flakes="0">
+  <properties>
+    <property name="java.specification.version" value="21"/>
+    <property name="sun.jnu.encoding" value="UTF-8"/>
+    <property name="java.class.path" value="/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/work/proof/pristine/basex-core/target/test-classes:/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/work/proof/pristine/basex-core/target/classes:/home/anwararcoder/.m2/repository/org/junit/jupiter/junit-jupiter/6.1.3/junit-jupiter-6.1.3.jar:/home/anwararcoder/.m2/repository/org/junit/jupiter/junit-jupiter-api/6.1.3/junit-jupiter-api-6.1.3.jar:/home/anwararcoder/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/home/anwararcoder/.m2/repository/org/junit/platform/junit-platform-commons/6.1.3/junit-platform-commons-6.1.3.jar:/home/anwararcoder/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/home/anwararcoder/.m2/repository/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/anwararcoder/.m2/repository/org/junit/jupiter/junit-jupiter-params/6.1.3/junit-jupiter-params-6.1.3.jar:/home/anwararcoder/.m2/repository/org/junit/jupiter/junit-jupiter-engine/6.1.3/junit-jupiter-engine-6.1.3.jar:/home/anwararcoder/.m2/repository/org/junit/platform/junit-platform-engine/6.1.3/junit-platform-engine-6.1.3.jar:/home/anwararcoder/.m2/repository/jp/sourceforge/igo/igo/0.4.3/igo-0.4.3.jar:/home/anwararcoder/.m2/repository/org/apache/lucene-stemmers/3.4.0/lucene-stemmers-3.4.0.jar:/home/anwararcoder/.m2/repository/org/ccil/cowan/tagsoup/tagsoup/1.2.1/tagsoup-1.2.1.jar:/home/anwararcoder/.m2/repository/nu/validator/htmlparser/1.4.16/htmlparser-1.4.16.jar:/home/anwararcoder/.m2/repository/jline/jline/2.14.6/jline-2.14.6.jar:/home/anwararcoder/.m2/repository/org/relaxng/jing/20241231/jing-20241231.jar:/home/anwararcoder/.m2/repository/de/bottlecaps/markup-blitz/1.13/markup-blitz-1.13.jar:/home/anwararcoder/.m2/repository/com/ibm/icu/icu4j/79.1/icu4j-79.1.jar:/home/anwararcoder/.m2/repository/net/sf/saxon/Saxon-HE/13.1/Saxon-HE-13.1.jar:/home/anwararcoder/.m2/repository/org/xmlresolver/xmlresolver/6.1.0/xmlresolver-6.1.0.jar:/home/anwararcoder/.m2/repository/org/xmlresolver/xmlresolver/6.1.0/xmlresolver-6.1.0-data.jar:/home/anwararcoder/.m2/repository/io/airlift/aircompressor/2.0.3/aircompressor-2.0.3.jar:/home/anwararcoder/.m2/repository/org/tukaani/xz/1.12/xz-1.12.jar"/>
+    <property name="sun.awt.enableExtraMouseButtons" value="true"/>
+    <property name="java.vm.vendor" value="Eclipse Adoptium"/>
+    <property name="sun.arch.data.model" value="64"/>
+    <property name="java.vendor.url" value="https://adoptium.net/"/>
+    <property name="user.timezone" value="Africa/Cairo"/>
+    <property name="os.name" value="Linux"/>
+    <property name="java.vm.specification.version" value="21"/>
+    <property name="sun.java.launcher" value="SUN_STANDARD"/>
+    <property name="user.country" value="US"/>
+    <property name="sun.boot.library.path" value="/home/anwararcoder/.local/opt/jdk-21.0.13.1+2/lib"/>
+    <property name="sun.java.command" value="/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/work/proof/pristine/basex-core/target/surefire/surefirebooter-20261204171354614_3.jar /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/work/proof/pristine/basex-core/target/surefire 2026-12-04T17-13-54_456-jvmRun1 surefire-20261204171354614_1tmp surefire_0-20261204171354614_2tmp"/>
+    <property name="jdk.debug" value="release"/>
+    <property name="surefire.test.class.path" value="/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/work/proof/pristine/basex-core/target/test-classes:/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/work/proof/pristine/basex-core/target/classes:/home/anwararcoder/.m2/repository/org/junit/jupiter/junit-jupiter/6.1.3/junit-jupiter-6.1.3.jar:/home/anwararcoder/.m2/repository/org/junit/jupiter/junit-jupiter-api/6.1.3/junit-jupiter-api-6.1.3.jar:/home/anwararcoder/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/home/anwararcoder/.m2/repository/org/junit/platform/junit-platform-commons/6.1.3/junit-platform-commons-6.1.3.jar:/home/anwararcoder/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/home/anwararcoder/.m2/repository/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/anwararcoder/.m2/repository/org/junit/jupiter/junit-jupiter-params/6.1.3/junit-jupiter-params-6.1.3.jar:/home/anwararcoder/.m2/repository/org/junit/jupiter/junit-jupiter-engine/6.1.3/junit-jupiter-engine-6.1.3.jar:/home/anwararcoder/.m2/repository/org/junit/platform/junit-platform-engine/6.1.3/junit-platform-engine-6.1.3.jar:/home/anwararcoder/.m2/repository/jp/sourceforge/igo/igo/0.4.3/igo-0.4.3.jar:/home/anwararcoder/.m2/repository/org/apache/lucene-stemmers/3.4.0/lucene-stemmers-3.4.0.jar:/home/anwararcoder/.m2/repository/org/ccil/cowan/tagsoup/tagsoup/1.2.1/tagsoup-1.2.1.jar:/home/anwararcoder/.m2/repository/nu/validator/htmlparser/1.4.16/htmlparser-1.4.16.jar:/home/anwararcoder/.m2/repository/jline/jline/2.14.6/jline-2.14.6.jar:/home/anwararcoder/.m2/repository/org/relaxng/jing/20241231/jing-20241231.jar:/home/anwararcoder/.m2/repository/de/bottlecaps/markup-blitz/1.13/markup-blitz-1.13.jar:/home/anwararcoder/.m2/repository/com/ibm/icu/icu4j/79.1/icu4j-79.1.jar:/home/anwararcoder/.m2/repository/net/sf/saxon/Saxon-HE/13.1/Saxon-HE-13.1.jar:/home/anwararcoder/.m2/repository/org/xmlresolver/xmlresolver/6.1.0/xmlresolver-6.1.0.jar:/home/anwararcoder/.m2/repository/org/xmlresolver/xmlresolver/6.1.0/xmlresolver-6.1.0-data.jar:/home/anwararcoder/.m2/repository/io/airlift/aircompressor/2.0.3/aircompressor-2.0.3.jar:/home/anwararcoder/.m2/repository/org/tukaani/xz/1.12/xz-1.12.jar"/>
+    <property name="sun.cpu.endian" value="little"/>
+    <property name="user.home" value="/home/anwararcoder"/>
+    <property name="user.language" value="en"/>
+    <property name="java.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.version.date" value="2026-11-17"/>
+    <property name="java.home" value="/home/anwararcoder/.local/opt/jdk-21.0.13.1+2"/>
+    <property name="file.separator" value="/"/>
+    <property name="basedir" value="/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/work/proof/pristine/basex-core"/>
+    <property name="java.vm.compressedOopsMode" value="Zero based"/>
+    <property name="line.separator" value="&#10;"/>
+    <property name="java.specification.name" value="Java Platform API Specification"/>
+    <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
+    <property name="surefire.real.class.path" value="/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/work/proof/pristine/basex-core/target/surefire/surefirebooter-20261204171354614_3.jar"/>
+    <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
+    <property name="java.runtime.version" value="21.0.13.1+2-LTS"/>
+    <property name="user.name" value="anwararcoder"/>
+    <property name="stdout.encoding" value="UTF-8"/>
+    <property name="path.separator" value=":"/>
+    <property name="os.version" value="7.0.0-44-generic"/>
+    <property name="java.runtime.name" value="OpenJDK Runtime Environment"/>
+    <property name="file.encoding" value="UTF-8"/>
+    <property name="surefire.failIfNoSpecifiedTests" value="false"/>
+    <property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/>
+    <property name="java.vendor.version" value="Temurin-21.0.13.1+2"/>
+    <property name="localRepository" value="/home/anwararcoder/.m2/repository"/>
+    <property name="java.vendor.url.bug" value="https://github.com/adoptium/adoptium-support/issues"/>
+    <property name="java.io.tmpdir" value="/tmp"/>
+    <property name="java.version" value="21.0.13.1"/>
+    <property name="user.dir" value="/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/work/proof/pristine/basex-core"/>
+    <property name="os.arch" value="amd64"/>
+    <property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
+    <property name="native.encoding" value="UTF-8"/>
+    <property name="java.library.path" value="/usr/java/packages/lib:/usr/lib64:/lib64:/lib:/usr/lib"/>
+    <property name="java.vm.info" value="mixed mode, sharing"/>
+    <property name="stderr.encoding" value="UTF-8"/>
+    <property name="java.vendor" value="Eclipse Adoptium"/>
+    <property name="java.vm.version" value="21.0.13.1+2-LTS"/>
+    <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
+    <property name="javax.xml.transform.TransformerFactory" value="net.sf.saxon.TransformerFactoryImpl"/>
+    <property name="java.class.version" value="65.0"/>
+    <property name="maven.test.failure.ignore" value="true"/>
+  </properties>
+  <testcase name="nsInAtt" classname="org.basex.query.NamespaceTest" time="0.001"/>
+  <testcase name="namespaceLimit" classname="org.basex.query.NamespaceTest" time="0.015"/>
+  <testcase name="stripNS" classname="org.basex.query.NamespaceTest" time="0.001"/>
+  <testcase name="insertD3intoD1b" classname="org.basex.query.NamespaceTest" time="0.005"/>
+  <testcase name="insertTransform1" classname="org.basex.query.NamespaceTest" time="0.001"/>
+  <testcase name="insertTransform2" classname="org.basex.query.NamespaceTest" time="0.001"/>
+  <testcase name="insertTransform3" classname="org.basex.query.NamespaceTest" time="0.0"/>
+  <testcase name="defaultNS" classname="org.basex.query.NamespaceTest" time="0.002"/>
+  <testcase name="nsHierarchy" classname="org.basex.query.NamespaceTest" time="0.002"/>
+  <testcase name="defaultElementNamespaceAny" classname="org.basex.query.NamespaceTest" time="0.001"/>
+  <testcase name="queryPathOpt2" classname="org.basex.query.NamespaceTest" time="0.003"/>
+  <testcase name="gh2184" classname="org.basex.query.NamespaceTest" time="0.004"/>
+  <testcase name="gh2642" classname="org.basex.query.NamespaceTest" time="0.002"/>
+  <testcase name="defaultNamespace" classname="org.basex.query.NamespaceTest" time="0.015"/>
+  <testcase name="manyNamespaces" classname="org.basex.query.NamespaceTest" time="0.015"/>
+  <testcase name="uriStack" classname="org.basex.query.NamespaceTest" time="0.002"/>
+  <testcase name="insertD6intoD4" classname="org.basex.query.NamespaceTest" time="0.005"/>
+  <testcase name="simple" classname="org.basex.query.NamespaceTest" time="0.002"/>
+  <testcase name="uriQualifiedName" classname="org.basex.query.NamespaceTest" time="0.001"/>
+  <testcase name="defaultElementNamespaceTest" classname="org.basex.query.NamespaceTest" time="0.0"/>
+  <testcase name="newPrefix" classname="org.basex.query.NamespaceTest" time="0.0"/>
+  <testcase name="leafAncestors" classname="org.basex.query.NamespaceTest" time="0.032"/>
+  <testcase name="attributeValueSkip" classname="org.basex.query.NamespaceTest" time="0.002"/>
+  <testcase name="updateOrder" classname="org.basex.query.NamespaceTest" time="0.001"/>
+  <testcase name="serializeUriPrefix" classname="org.basex.query.NamespaceTest" time="0.0"/>
+  <testcase name="nsHierarchy2" classname="org.basex.query.NamespaceTest" time="0.002"/>
+  <testcase name="nsHierarchy3" classname="org.basex.query.NamespaceTest" time="0.003"/>
+  <testcase name="nsHierarchy4" classname="org.basex.query.NamespaceTest" time="0.002"/>
+  <testcase name="duplicateNamespaces" classname="org.basex.query.NamespaceTest" time="0.002"/>
+  <testcase name="copyNoPreserve" classname="org.basex.query.NamespaceTest" time="0.0"/>
+  <testcase name="insertD2intoD1" classname="org.basex.query.NamespaceTest" time="0.007"/>
+  <testcase name="constructorFixup" classname="org.basex.query.NamespaceTest" time="0.001"/>
+  <testcase name="constructorScope" classname="org.basex.query.NamespaceTest" time="0.001"/>
+  <testcase name="copyEnclosedDirect" classname="org.basex.query.NamespaceTest" time="0.001"/>
+  <testcase name="duplAttribute1" classname="org.basex.query.NamespaceTest" time="0.0"/>
+  <testcase name="insertD7intoD1" classname="org.basex.query.NamespaceTest" time="0.005"/>
+  <testcase name="insertIntoShiftPreValues2" classname="org.basex.query.NamespaceTest" time="0.002"/>
+  <testcase name="insertIntoShiftPreValues3" classname="org.basex.query.NamespaceTest" time="0.003"/>
+  <testcase name="defaultNsRoots" classname="org.basex.query.NamespaceTest" time="0.009"/>
+  <testcase name="inheritedNamespaces" classname="org.basex.query.NamespaceTest" time="0.002"/>
+  <testcase name="copy1" classname="org.basex.query.NamespaceTest" time="0.001"/>
+  <testcase name="copy2" classname="org.basex.query.NamespaceTest" time="0.003"/>
+  <testcase name="copy3" classname="org.basex.query.NamespaceTest" time="0.003"/>
+  <testcase name="copy4" classname="org.basex.query.NamespaceTest" time="0.0"/>
+  <testcase name="copy5" classname="org.basex.query.NamespaceTest" time="0.001"/>
+  <testcase name="avoidDuplicateNSDeclaration" classname="org.basex.query.NamespaceTest" time="0.002"/>
+  <testcase name="fixed" classname="org.basex.query.NamespaceTest" time="0.001"/>
+  <testcase name="gh249" classname="org.basex.query.NamespaceTest" time="0.003"/>
+  <testcase name="nsUri" classname="org.basex.query.NamespaceTest" time="0.007"/>
+  <testcase name="xmlNS" classname="org.basex.query.NamespaceTest" time="0.001"/>
+  <testcase name="duplicatePrefixes1" classname="org.basex.query.NamespaceTest" time="0.0"/>
+  <testcase name="duplicatePrefixes2" classname="org.basex.query.NamespaceTest" time="0.001"/>
+  <testcase name="duplicatePrefixes3" classname="org.basex.query.NamespaceTest" time="0.0"/>
+  <testcase name="duplicatePrefixes4" classname="org.basex.query.NamespaceTest" time="0.0"/>
+  <testcase name="bogusDetector" classname="org.basex.query.NamespaceTest" time="0.003"/>
+  <testcase name="newPrefix2" classname="org.basex.query.NamespaceTest" time="0.0"/>
+  <testcase name="renameRemoveNS1" classname="org.basex.query.NamespaceTest" time="0.001"/>
+  <testcase name="renameRemoveNS2" classname="org.basex.query.NamespaceTest" time="0.0"/>
+  <testcase name="undeclarations" classname="org.basex.query.NamespaceTest" time="0.005"/>
+  <testcase name="updateConflicts" classname="org.basex.query.NamespaceTest" time="0.001"/>
+  <testcase name="inheritedDefaultNamespace" classname="org.basex.query.NamespaceTest" time="0.003"/>
+  <testcase name="duplicateDefaultNamespace" classname="org.basex.query.NamespaceTest" time="0.0"/>
+  <testcase name="insertD3intoD1" classname="org.basex.query.NamespaceTest" time="0.007"/>
+  <testcase name="queryPathOpt" classname="org.basex.query.NamespaceTest" time="0.002"/>
+  <testcase name="renameNSCheck1" classname="org.basex.query.NamespaceTest" time="0.0"/>
+  <testcase name="renameNSCheck2" classname="org.basex.query.NamespaceTest" time="0.001"/>
+  <testcase name="renameNSCheck3" classname="org.basex.query.NamespaceTest" time="0.0"/>
+  <testcase name="renameNSCheck4" classname="org.basex.query.NamespaceTest" time="0.001"/>
+  <testcase name="renameNSCheck5" classname="org.basex.query.NamespaceTest" time="0.0"/>
+  <testcase name="duplicateXMLNamespace" classname="org.basex.query.NamespaceTest" time="0.003"/>
+  <testcase name="deleteShiftPreValues2" classname="org.basex.query.NamespaceTest" time="0.004"/>
+  <testcase name="deleteShiftPreValues3" classname="org.basex.query.NamespaceTest" time="0.003"/>
+  <testcase name="deleteShiftPreValues4" classname="org.basex.query.NamespaceTest" time="0.003"/>
+  <testcase name="insertIntoShiftPreValues" classname="org.basex.query.NamespaceTest" time="0.002"/>
+  <testcase name="attributeConstructor" classname="org.basex.query.NamespaceTest" time="0.001"/>
+  <testcase name="insertNoNamespace" classname="org.basex.query.NamespaceTest" time="0.004"/>
+  <testcase name="transfers" classname="org.basex.query.NamespaceTest" time="0.06"/>
+  <testcase name="precedingSiblingNsDecl" classname="org.basex.query.NamespaceTest" time="0.003"/>
+  <testcase name="emptyDefaultNamespace" classname="org.basex.query.NamespaceTest" time="0.001"/>
+  <testcase name="storageFormat" classname="org.basex.query.NamespaceTest" time="0.042"/>
+  <testcase name="insertAttributeWithNs" classname="org.basex.query.NamespaceTest" time="0.002"/>
+  <testcase name="contentNamespaces" classname="org.basex.query.NamespaceTest" time="0.001"/>
+  <testcase name="insertD4intoD1" classname="org.basex.query.NamespaceTest" time="0.007"/>
+  <testcase name="insertD4intoD5" classname="org.basex.query.NamespaceTest" time="0.005"/>
+  <testcase name="delete1" classname="org.basex.query.NamespaceTest" time="0.003"/>
+  <testcase name="delete2" classname="org.basex.query.NamespaceTest" time="0.003"/>
+  <testcase name="deleteDocumentNode" classname="org.basex.query.NamespaceTest" time="0.003"/>
+  <testcase name="renameDefaultNamespace" classname="org.basex.query.NamespaceTest" time="0.004"/>
+  <testcase name="distantNamespaces" classname="org.basex.query.NamespaceTest" time="0.031"/>
+  <testcase name="nsInBraces" classname="org.basex.query.NamespaceTest" time="0.001"/>
+  <testcase name="deleteShiftPreValues" classname="org.basex.query.NamespaceTest" time="0.002"/>
+  <testcase name="materialize" classname="org.basex.query.NamespaceTest" time="0.001"/>
+  <testcase name="manyDefaultNamespaces" classname="org.basex.query.NamespaceTest" time="0.227"/>
+  <testcase name="duplicateNamespaceUpdates" classname="org.basex.query.NamespaceTest" time="0.001"/>
+  <testcase name="invalidNamespaces" classname="org.basex.query.NamespaceTest" time="0.0"/>
+  <testcase name="renameBelowUndeclaration" classname="org.basex.query.NamespaceTest" time="0.001"/>
+  <testcase name="copiedAttributeDefaultNS" classname="org.basex.query.NamespaceTest" time="0.001"/>
+</testsuite>

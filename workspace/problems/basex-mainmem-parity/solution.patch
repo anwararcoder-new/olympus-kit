@@ -1,41 +1,37 @@
 diff --git a/basex-core/src/main/java/org/basex/build/Builder.java b/basex-core/src/main/java/org/basex/build/Builder.java
-index 25e2b721f9faeb7e5c4013f714e8c388d07f7d4f..d404dd475bb833293b04ea1e0afcc1f98186b46d 100644
+index 25e2b721f9faeb7e5c4013f714e8c388d07f7d4f..8ea077bed3f45a4c71d37f8454f3d6fe751233ed 100644
 --- a/basex-core/src/main/java/org/basex/build/Builder.java
 +++ b/basex-core/src/main/java/org/basex/build/Builder.java
-@@ -16,6 +16,7 @@ import org.basex.index.resource.*;
- import org.basex.index.stats.*;
- import org.basex.io.*;
- import org.basex.io.parse.*;
-+import org.basex.io.random.*;
- import org.basex.util.*;
- import org.basex.util.list.*;
+@@ -57,8 +57,8 @@ public abstract class Builder extends Job implements XmlHandler {
+   /** Current tree height. */
+   private int level;
  
-@@ -59,6 +60,8 @@ public abstract class Builder extends Job implements XmlHandler {
- 
-   /** Optional path to binary resources. */
-   private IOFile binariesDir;
-+  /** Optional files of a main-memory database, to which binary resources are written. */
-+  private MemFiles binaries;
+-  /** Optional path to binary resources. */
+-  private IOFile binariesDir;
++  /** Optional files to which binary resources are written. */
++  private DataFiles binaries;
  
    /** Source locations of the parsed nodes (can be {@code null}). */
    Locations locations;
-@@ -131,6 +134,15 @@ public abstract class Builder extends Job implements XmlHandler {
-     if(dbpath != null) binariesDir = ResourceType.BINARY.dir(dbpath);
-   }
- 
-+  /**
-+   * Sets the files of the main-memory database to which binary resources are written.
-+   * By default, the resources of a main-memory instance are written to its own files.
-+   * @param files files of the database
-+   */
-+  public final void binaries(final MemFiles files) {
-+    binaries = files;
+@@ -128,7 +128,16 @@ public abstract class Builder extends Job implements XmlHandler {
+    * @param dbpath database path (can be {@code null})
+    */
+   public final void binariesDir(final IOFile dbpath) {
+-    if(dbpath != null) binariesDir = ResourceType.BINARY.dir(dbpath);
++    if(dbpath != null) binaries = DataFiles.get(dbpath);
 +  }
 +
++  /**
++   * Sets the files of the database to which binary resources are written.
++   * By default, binary resources are written to the files of the built database.
++   * @param files files of the database
++   */
++  public final void binaries(final DataFiles files) {
++    binaries = files;
+   }
+ 
    /**
-    * Opens a document node.
-    * @param value document name
-@@ -213,10 +225,24 @@ public abstract class Builder extends Job implements XmlHandler {
+@@ -213,10 +222,10 @@ public abstract class Builder extends Job implements XmlHandler {
     * @throws IOException I/O exception
     */
    public final void binary(final String target, final IO data) throws IOException {
@@ -43,32 +39,18 @@ index 25e2b721f9faeb7e5c4013f714e8c388d07f7d4f..d404dd475bb833293b04ea1e0afcc1f9
 -    final IOFile file = new IOFile(binariesDir, target);
 -    if(!binariesDir.contains(file)) throw new BaseXException(PATH_INVALID_X, target);
 -    BinaryPut.put(data.inputSource(), file);
-+    final ResourceFiles files;
-+    final String file;
-+    if(binariesDir == null) {
-+      final MemFiles mem = binaries != null ? binaries : meta.files();
-+      if(mem == null) throw new BaseXException(NO_MAINMEM);
-+      final String path = MetaData.normPath(target);
-+      if(path == null || path.isEmpty() || Strings.endsWith(path, '/')) {
-+        throw new BaseXException(PATH_INVALID_X, target);
-+      }
-+      files = ResourceFiles.get(mem);
-+      file = files.file(path, ResourceType.BINARY);
-+    } else {
-+      final IOFile bin = new IOFile(binariesDir, target);
-+      if(!binariesDir.contains(bin)) throw new BaseXException(PATH_INVALID_X, target);
-+      files = ResourceFiles.get(binariesDir.parent());
-+      file = bin.path();
-+    }
++    final DataFiles files = binaries != null ? binaries : meta.files();
++    final String file = files.resolve(target, ResourceType.BINARY);
++    if(file == null) throw new BaseXException(PATH_INVALID_X, target);
 +    BinaryPut.put(data.inputSource(), files, file);
    }
  
    // PROGRESS INFORMATION =========================================================================
 diff --git a/basex-core/src/main/java/org/basex/core/cmd/Add.java b/basex-core/src/main/java/org/basex/core/cmd/Add.java
-index 940e4d76765b62cb63a2a972662f1c5ec5ef30f5..19a31d2521ecb1425e0d3b5361d9201645d2bbe9 100644
+index 940e4d76765b62cb63a2a972662f1c5ec5ef30f5..6847d08e942ee766e68844db7c6e2600dc47d212 100644
 --- a/basex-core/src/main/java/org/basex/core/cmd/Add.java
 +++ b/basex-core/src/main/java/org/basex/core/cmd/Add.java
-@@ -108,10 +108,11 @@ public final class Add extends ACreate {
+@@ -108,10 +108,10 @@ public final class Add extends ACreate {
        final Parser parser = new DirParser(source, options).target(target);
  
        // main memory mode: never write to disk
@@ -78,8 +60,7 @@ index 940e4d76765b62cb63a2a972662f1c5ec5ef30f5..19a31d2521ecb1425e0d3b5361d92016
 +        new MemBuilder(path, parser) : new SpillBuilder(name, parser, soptions);
  
 -      if(!data.inMemory()) builder.binariesDir(soptions.dbPath(name));
-+      if(data.inMemory()) builder.binaries(data.meta.files());
-+      else builder.binariesDir(soptions.dbPath(name));
++      builder.binaries(data.meta.files());
        try {
          tmpData = pushJob(builder).build();
        } finally {
@@ -101,7 +82,7 @@ index 65fbb40dff2a94071f6f0a7cd8ae300589c08957..06594c0c2313a6238cffd4b08c8a0424
      try(BufferInput bi = BufferInput.get(bin)) {
        bi.transferTo(out);
 diff --git a/basex-core/src/main/java/org/basex/core/cmd/BinaryPut.java b/basex-core/src/main/java/org/basex/core/cmd/BinaryPut.java
-index d4fbe862ef939cf813584fd56a0c9bff5f2dbcaa..62ecf03a5f05fc420189212622b78cdec5730378 100644
+index d4fbe862ef939cf813584fd56a0c9bff5f2dbcaa..c1ab6edfbbeed9f969702bbc29ba0251a59f8cca 100644
 --- a/basex-core/src/main/java/org/basex/core/cmd/BinaryPut.java
 +++ b/basex-core/src/main/java/org/basex/core/cmd/BinaryPut.java
 @@ -13,6 +13,7 @@ import org.basex.index.resource.*;
@@ -135,7 +116,7 @@ index d4fbe862ef939cf813584fd56a0c9bff5f2dbcaa..62ecf03a5f05fc420189212622b78cde
        auc.execute(false);
  
 -      put(in, bin);
-+      final ResourceFiles files = data.resources.files();
++      final DataFiles files = data.meta.files();
 +      put(in, files, files.path(path, ResourceType.BINARY));
        data.resources.delete(path, ResourceType.VALUE);
      }
@@ -154,7 +135,7 @@ index d4fbe862ef939cf813584fd56a0c9bff5f2dbcaa..62ecf03a5f05fc420189212622b78cde
 -  public static void put(final InputSource in, final IOFile file) throws IOException {
 -    // replace directory with the same name
 -    if(file.isDir()) file.delete();
-+  public static void put(final InputSource in, final ResourceFiles files, final String path)
++  public static void put(final InputSource in, final DataFiles files, final String path)
 +      throws IOException {
 +    try {
 +      files.write(path, out -> {
@@ -200,7 +181,7 @@ index d4fbe862ef939cf813584fd56a0c9bff5f2dbcaa..62ecf03a5f05fc420189212622b78cde
      }
    }
 diff --git a/basex-core/src/main/java/org/basex/core/cmd/Delete.java b/basex-core/src/main/java/org/basex/core/cmd/Delete.java
-index babdb6e53937a7e496af7ce3fa0b66b7674332f7..298c44d6b272c15dbe502e61371a36cbf4e0d588 100644
+index babdb6e53937a7e496af7ce3fa0b66b7674332f7..47e8ae220deb741df0c8df48595653108113a8f6 100644
 --- a/basex-core/src/main/java/org/basex/core/cmd/Delete.java
 +++ b/basex-core/src/main/java/org/basex/core/cmd/Delete.java
 @@ -5,7 +5,6 @@ import static org.basex.core.Text.*;
@@ -219,7 +200,7 @@ index babdb6e53937a7e496af7ce3fa0b66b7674332f7..298c44d6b272c15dbe502e61371a36cb
 -    if(bin == null || !bin.exists()) return 0;
 -    final int size = bin.files();
 -    bin.delete();
-+    final ResourceFiles files = data.resources.files();
++    final DataFiles files = data.meta.files();
 +    final String bin = files.path(path, type);
 +    if(!files.exists(bin)) return 0;
 +    final int size = files.files(bin);
@@ -231,7 +212,7 @@ index babdb6e53937a7e496af7ce3fa0b66b7674332f7..298c44d6b272c15dbe502e61371a36cb
    }
  }
 diff --git a/basex-core/src/main/java/org/basex/core/cmd/Dir.java b/basex-core/src/main/java/org/basex/core/cmd/Dir.java
-index ef81a83e1fd22d2a7382d223ceb937ea75633c67..087965de8e83e2fa4235fe317a18be634c40c0b1 100644
+index ef81a83e1fd22d2a7382d223ceb937ea75633c67..05f90381612208c9b78d93d201f17bb4607b165d 100644
 --- a/basex-core/src/main/java/org/basex/core/cmd/Dir.java
 +++ b/basex-core/src/main/java/org/basex/core/cmd/Dir.java
 @@ -11,7 +11,6 @@ import org.basex.core.locks.*;
@@ -255,7 +236,7 @@ index ef81a83e1fd22d2a7382d223ceb937ea75633c67..087965de8e83e2fa4235fe317a18be63
 -          if(set.add(name)) contents.add(entry(dir, name, attrs.size(), type));
 -        });
 -      }
-+    final ResourceFiles files = data.resources.files();
++    final DataFiles files = data.meta.files();
 +    for(final ResourceType type : Resources.BINARIES) {
 +      files.children(files.path(path, type), (fn, dir, size, time) -> {
 +        final String name = dir ? fn : type.dbPath(fn);
@@ -265,7 +246,7 @@ index ef81a83e1fd22d2a7382d223ceb937ea75633c67..087965de8e83e2fa4235fe317a18be63
      out.println(table.sort().finish());
      return true;
 diff --git a/basex-core/src/main/java/org/basex/core/cmd/Export.java b/basex-core/src/main/java/org/basex/core/cmd/Export.java
-index 2b5cd3d405f751e3496561f4a9cf88281c764f40..6958dac6b9097bb0140f3fa08128d451d5be0d0e 100644
+index 2b5cd3d405f751e3496561f4a9cf88281c764f40..1fde9987cae1512561eeced3a0e3d6d0f7d66769 100644
 --- a/basex-core/src/main/java/org/basex/core/cmd/Export.java
 +++ b/basex-core/src/main/java/org/basex/core/cmd/Export.java
 @@ -87,15 +87,9 @@ public final class Export extends Command {
@@ -281,7 +262,7 @@ index 2b5cd3d405f751e3496561f4a9cf88281c764f40..6958dac6b9097bb0140f3fa08128d451
 -      source = data.meta.dir(ResourceType.BINARY);
 -      files = source.descendants();
 -    }
-+    final ResourceFiles rf = data.resources.files();
++    final DataFiles rf = data.meta.files();
 +    final String dir = rf.root(ResourceType.BINARY);
 +    final StringList files = rf.descendants(dir);
      if(export != null) {
@@ -299,7 +280,7 @@ index 2b5cd3d405f751e3496561f4a9cf88281c764f40..6958dac6b9097bb0140f3fa08128d451
      }
    }
 diff --git a/basex-core/src/main/java/org/basex/core/cmd/List.java b/basex-core/src/main/java/org/basex/core/cmd/List.java
-index 3833cb48bae6b56b238a060cffcb77c353162c01..69a39746bd8a25d7c6e01ea7b7fa3adbb377b361 100644
+index 3833cb48bae6b56b238a060cffcb77c353162c01..0ee63659764304d14c05221ebbd4feb977b4666c 100644
 --- a/basex-core/src/main/java/org/basex/core/cmd/List.java
 +++ b/basex-core/src/main/java/org/basex/core/cmd/List.java
 @@ -9,7 +9,6 @@ import org.basex.core.locks.*;
@@ -314,7 +295,7 @@ index 3833cb48bae6b56b238a060cffcb77c353162c01..69a39746bd8a25d7c6e01ea7b7fa3adb
            add(table, string, data.size(pre, Data.DOC), ResourceType.XML);
          }
          // list file resources
-+        final ResourceFiles files = resources.files();
++        final DataFiles files = data.meta.files();
          for(final ResourceType type : Resources.BINARIES) {
 -          final IOFile bin = data.meta.dir(type);
            for(final String path : resources.paths(root, type)) {
@@ -324,7 +305,7 @@ index 3833cb48bae6b56b238a060cffcb77c353162c01..69a39746bd8a25d7c6e01ea7b7fa3adb
          }
        } finally {
 diff --git a/basex-core/src/main/java/org/basex/core/cmd/Rename.java b/basex-core/src/main/java/org/basex/core/cmd/Rename.java
-index 23d1271d61ebc666b9e3bc5ec23d8fd2ca1deee0..779a66e11b389c65104f06ee94ee66dbec19f79a 100644
+index 23d1271d61ebc666b9e3bc5ec23d8fd2ca1deee0..d7d87a443d7dab5e1d0e609a394e29c013633796 100644
 --- a/basex-core/src/main/java/org/basex/core/cmd/Rename.java
 +++ b/basex-core/src/main/java/org/basex/core/cmd/Rename.java
 @@ -4,6 +4,7 @@ import static org.basex.core.Text.*;
@@ -339,7 +320,7 @@ index 23d1271d61ebc666b9e3bc5ec23d8fd2ca1deee0..779a66e11b389c65104f06ee94ee66db
        }
  
        // rename file resources
-+      final ResourceFiles files = data.resources.files();
++      final DataFiles files = data.meta.files();
        for(final ResourceType type : Resources.BINARIES) {
 -        final IOFile src = data.meta.file(source, type);
 -        if(src != null && src.exists()) {
@@ -354,6 +335,518 @@ index 23d1271d61ebc666b9e3bc5ec23d8fd2ca1deee0..779a66e11b389c65104f06ee94ee66db
            } catch(final IOException ex) {
              Util.debug(ex);
              ok = !info(NAME_INVALID_X, target);
+diff --git a/basex-core/src/main/java/org/basex/data/DataFiles.java b/basex-core/src/main/java/org/basex/data/DataFiles.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..7614ec7ce97b66339a34248264c65bf4d3a80721
+--- /dev/null
++++ b/basex-core/src/main/java/org/basex/data/DataFiles.java
+@@ -0,0 +1,303 @@
++package org.basex.data;
++
++import java.io.*;
++
++import org.basex.index.resource.*;
++import org.basex.io.*;
++import org.basex.io.in.DataInput;
++import org.basex.io.out.DataOutput;
++import org.basex.io.random.*;
++import org.basex.query.*;
++import org.basex.util.*;
++import org.basex.util.list.*;
++
++/**
++ * Files of a database: the files in the directory of a database on disk, or the files of a
++ * main-memory database. Paths of files and directories are returned by {@link #root()},
++ * {@link #root(ResourceType)}, {@link #path}, {@link #file}, {@link #target}, {@link #resolve}
++ * and {@link #child}, and passed on to the other functions.
++ *
++ * @author BaseX Team, BSD License
++ */
++public abstract class DataFiles {
++  /**
++   * Returns the files of a database.
++   * @param dir database directory ({@code null} for a new main-memory database)
++   * @return files
++   */
++  public static DataFiles get(final IOFile dir) {
++    return dir != null ? new DiskFiles(dir) : new MemFiles();
++  }
++
++  /** Visitor for the children of a directory. */
++  @FunctionalInterface
++  public interface Visitor {
++    /**
++     * Visits a child.
++     * @param name name of the child
++     * @param dir directory flag
++     * @param size size
++     * @param time time of the last modification
++     */
++    void visit(String name, boolean dir, long size, long time);
++  }
++
++  /** Writer of the contents of a file. */
++  @FunctionalInterface
++  public interface Writer {
++    /**
++     * Writes the contents.
++     * @param out output stream (will be closed by the caller)
++     * @throws IOException I/O exception
++     * @throws QueryException query exception
++     */
++    void write(OutputStream out) throws IOException, QueryException;
++  }
++
++  // PATHS ========================================================================================
++
++  /**
++   * Returns the database directory.
++   * @return path
++   */
++  public abstract String root();
++
++  /**
++   * Returns the directory of all resources of the specified type.
++   * @param type resource type
++   * @return path
++   */
++  public abstract String root(ResourceType type);
++
++  /**
++   * Returns the path to the directory with the specified database path, if it exists, or to the
++   * file of the resource.
++   * @param path database path
++   * @param type resource type
++   * @return path
++   */
++  public abstract String path(String path, ResourceType type);
++
++  /**
++   * Returns the path to the file of a resource.
++   * @param path database path
++   * @param type resource type
++   * @return path
++   */
++  public abstract String file(String path, ResourceType type);
++
++  /**
++   * Returns the path that results from appending a database path to the directory of a type.
++   * @param path database path
++   * @param type resource type
++   * @return path
++   */
++  public abstract String target(String path, ResourceType type);
++
++  /**
++   * Returns the path to the file of a resource with a path that has not been normalized.
++   * @param path path of the resource
++   * @param type resource type
++   * @return path, or {@code null} if the path does not point to a file in the directory of the type
++   */
++  public abstract String resolve(String path, ResourceType type);
++
++  /**
++   * Returns the path to a child of a directory.
++   * @param dir path to the directory
++   * @param name name or relative path of the child
++   * @return path
++   */
++  public abstract String child(String dir, String name);
++
++  // FILES AND DIRECTORIES ========================================================================
++
++  /**
++   * Checks if a file or directory exists.
++   * @param path path
++   * @return result of check
++   */
++  public abstract boolean exists(String path);
++
++  /**
++   * Checks if a directory exists.
++   * @param path path
++   * @return result of check
++   */
++  public abstract boolean isDir(String path);
++
++  /**
++   * Checks if a file exists.
++   * @param path path
++   * @return result of check
++   */
++  public final boolean isFile(final String path) {
++    return exists(path) && !isDir(path);
++  }
++
++  /**
++   * Returns the size of a file.
++   * @param path path
++   * @return size ({@code 0} if the file does not exist)
++   */
++  public abstract long length(String path);
++
++  /**
++   * Returns the time of the last modification of a file.
++   * @param path path
++   * @return time in milliseconds
++   */
++  public abstract long time(String path);
++
++  /**
++   * Returns the number of files at the specified path.
++   * @param path path to a file or directory
++   * @return number of files
++   */
++  public abstract int files(String path);
++
++  /**
++   * Visits the children of a directory.
++   * @param dir path to the directory
++   * @param visitor visitor
++   */
++  public abstract void children(String dir, Visitor visitor);
++
++  /**
++   * Returns the relative paths of all files below a directory.
++   * @param dir path to the directory
++   * @return paths
++   */
++  public abstract StringList descendants(String dir);
++
++  /**
++   * Returns a reference to the contents of an existing file.
++   * @param path path
++   * @param name name of the reference
++   * @return reference
++   */
++  public abstract IO io(String path, String name);
++
++  /**
++   * Creates or replaces a file, and replaces a directory with the same path.
++   * @param path path
++   * @param writer writer of the contents
++   * @throws IOException I/O exception
++   * @throws QueryException query exception
++   */
++  public abstract void write(String path, Writer writer) throws IOException, QueryException;
++
++  /**
++   * Creates a directory and its parents.
++   * @param dir path to the directory
++   */
++  public abstract void md(String dir);
++
++  /**
++   * Moves a file or directory. Nothing happens if source and target are the same.
++   * @param source source path
++   * @param target target path
++   * @param replace replace an existing target
++   * @throws IOException I/O exception, or if the target exists and is not replaced
++   */
++  public abstract void move(String source, String target, boolean replace) throws IOException;
++
++  /**
++   * Moves a file of other database files to these files. An existing target file is replaced.
++   * @param from files of the source
++   * @param source source path
++   * @param target target path
++   * @throws IOException I/O exception, or if the source file does not exist
++   */
++  public abstract void move(DataFiles from, String source, String target) throws IOException;
++
++  /**
++   * Deletes a file or directory.
++   * @param path path
++   */
++  public abstract void delete(String path);
++
++  /**
++   * Deletes the parent directories of a deleted or moved file or directory that have been
++   * emptied.
++   * @param path path
++   * @param type resource type
++   */
++  public abstract void discard(String path, ResourceType type);
++
++  // DATABASE FILES ===============================================================================
++
++  /**
++   * Returns positional access to a file, which is created if it does not exist.
++   * @param path path
++   * @return access
++   * @throws IOException I/O exception
++   */
++  public abstract DataAccess access(String path) throws IOException;
++
++  /**
++   * Returns an output for writing a file. An existing file is replaced.
++   * @param path path
++   * @return output
++   * @throws IOException I/O exception
++   */
++  public abstract DataOutput output(String path) throws IOException;
++
++  /**
++   * Returns an output stream that appends bytes to a file.
++   * @param path path
++   * @return output stream
++   * @throws IOException I/O exception
++   */
++  public abstract OutputStream append(String path) throws IOException;
++
++  /**
++   * Returns an input for reading an existing file.
++   * @param path path
++   * @return input
++   * @throws IOException I/O exception
++   */
++  public final DataInput input(final String path) throws IOException {
++    return new DataInput(io(path, path));
++  }
++
++  /**
++   * Returns the contents of a file.
++   * @param path path
++   * @return contents (empty if the file does not exist)
++   * @throws IOException I/O exception
++   */
++  public final byte[] read(final String path) throws IOException {
++    return exists(path) ? io(path, path).read() : Token.EMPTY;
++  }
++
++  /**
++   * Truncates or extends a file.
++   * @param path path
++   * @param length new length
++   * @throws IOException I/O exception
++   */
++  public abstract void truncate(String path, long length) throws IOException;
++
++  /**
++   * Renames a file. An existing target file is replaced.
++   * @param source source path
++   * @param target target path
++   * @throws IOException I/O exception
++   */
++  public abstract void rename(String source, String target) throws IOException;
++
++  /**
++   * Returns the names of the files in the database directory.
++   * @return names
++   */
++  public abstract StringList names();
++
++  /**
++   * Deletes the files and directories in the database directory whose names match the specified
++   * pattern.
++   * @param pattern regular expression
++   * @return success flag
++   */
++  public abstract boolean drop(String pattern);
++}
+diff --git a/basex-core/src/main/java/org/basex/data/DiskFiles.java b/basex-core/src/main/java/org/basex/data/DiskFiles.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..b3b5b5931d9c21b83c21255ac8baffd46c35eebd
+--- /dev/null
++++ b/basex-core/src/main/java/org/basex/data/DiskFiles.java
+@@ -0,0 +1,197 @@
++package org.basex.data;
++
++import java.io.*;
++import java.nio.file.*;
++
++import org.basex.core.cmd.*;
++import org.basex.index.resource.*;
++import org.basex.io.*;
++import org.basex.io.out.*;
++import org.basex.io.out.DataOutput;
++import org.basex.io.random.*;
++import org.basex.query.*;
++import org.basex.util.list.*;
++
++/**
++ * Files in the directory of a database on disk. Paths are absolute file paths.
++ *
++ * @author BaseX Team, BSD License
++ */
++final class DiskFiles extends DataFiles {
++  /** Database directory. */
++  private final IOFile dir;
++
++  /**
++   * Constructor.
++   * @param dir database directory
++   */
++  DiskFiles(final IOFile dir) {
++    this.dir = dir;
++  }
++
++  @Override
++  public String root() {
++    return dir.path();
++  }
++
++  @Override
++  public String root(final ResourceType type) {
++    return type.dir(dir).path();
++  }
++
++  @Override
++  public String path(final String path, final ResourceType type) {
++    final IOFile bin = type.dir(dir), file = new IOFile(bin, path);
++    return (file.isDir() ? file : type.filePath(bin, path)).path();
++  }
++
++  @Override
++  public String file(final String path, final ResourceType type) {
++    return type.filePath(type.dir(dir), path).path();
++  }
++
++  @Override
++  public String target(final String path, final ResourceType type) {
++    return new IOFile(type.dir(dir), path).path();
++  }
++
++  @Override
++  public String resolve(final String path, final ResourceType type) {
++    final IOFile bin = type.dir(dir), file = type.filePath(bin, path);
++    return bin.contains(file) ? file.path() : null;
++  }
++
++  @Override
++  public String child(final String path, final String name) {
++    return new IOFile(path, name).path();
++  }
++
++  @Override
++  public boolean exists(final String path) {
++    return new IOFile(path).exists();
++  }
++
++  @Override
++  public boolean isDir(final String path) {
++    return new IOFile(path).isDir();
++  }
++
++  @Override
++  public long length(final String path) {
++    return new IOFile(path).length();
++  }
++
++  @Override
++  public long time(final String path) {
++    return new IOFile(path).timeStamp();
++  }
++
++  @Override
++  public int files(final String path) {
++    return new IOFile(path).files();
++  }
++
++  @Override
++  public void children(final String path, final Visitor visitor) {
++    new IOFile(path).children((name, attrs) -> visitor.visit(name, attrs.isDirectory(),
++      attrs.size(), attrs.lastModifiedTime().toMillis()));
++  }
++
++  @Override
++  public StringList descendants(final String path) {
++    return new IOFile(path).descendants();
++  }
++
++  @Override
++  public IO io(final String path, final String name) {
++    return new IOFile(path);
++  }
++
++  @Override
++  public void write(final String path, final Writer writer) throws IOException, QueryException {
++    // replace an existing file or directory: inputs that are reading the old file keep its contents
++    final IOFile file = new IOFile(path);
++    file.delete();
++    try(BufferOutput out = new BufferOutput(file)) {
++      writer.write(out);
++    }
++  }
++
++  @Override
++  public void md(final String path) {
++    new IOFile(path).md();
++  }
++
++  @Override
++  public void move(final String source, final String target, final boolean replace)
++      throws IOException {
++    final IOFile trg = new IOFile(target);
++    if(replace) trg.delete();
++    new IOFile(source).moveTo(trg, false);
++  }
++
++  @Override
++  public void move(final DataFiles from, final String source, final String target)
++      throws IOException {
++    if(from instanceof DiskFiles) {
++      new IOFile(source).moveTo(new IOFile(target), false);
++    } else {
++      if(!from.isFile(source)) throw new NoSuchFileException(source);
++      try(InputStream in = from.io(source, source).inputStream()) {
++        new IOFile(target).write(in);
++      }
++      from.delete(source);
++    }
++  }
++
++  @Override
++  public void delete(final String path) {
++    new IOFile(path).delete();
++  }
++
++  @Override
++  public void discard(final String path, final ResourceType type) {
++    new IOFile(path).parent().deleteEmpty(type.dir(dir));
++  }
++
++  @Override
++  public DataAccess access(final String path) throws IOException {
++    return new DataAccess(new IOFile(path));
++  }
++
++  @Override
++  public DataOutput output(final String path) throws IOException {
++    return new DataOutput(new IOFile(path));
++  }
++
++  @Override
++  public OutputStream append(final String path) throws IOException {
++    return new IOFile(path).outputStream(true);
++  }
++
++  @Override
++  public void truncate(final String path, final long length) throws IOException {
++    try(RandomAccessFile raf = new RandomAccessFile(new IOFile(path).file(), "rw")) {
++      raf.setLength(length);
++    }
++  }
++
++  @Override
++  public void rename(final String source, final String target) throws IOException {
++    new IOFile(source).moveTo(new IOFile(target), true);
++  }
++
++  @Override
++  public StringList names() {
++    final StringList names = new StringList();
++    for(final IOFile file : dir.children()) {
++      if(!file.isDir()) names.add(file.name());
++    }
++    return names;
++  }
++
++  @Override
++  public boolean drop(final String pattern) {
++    return DropDB.drop(dir, pattern);
++  }
++}
 diff --git a/basex-core/src/main/java/org/basex/data/MemData.java b/basex-core/src/main/java/org/basex/data/MemData.java
 index d9eead911446df8b65527f3901dbd27f6dcd90d1..0812bbf90daaaa9232045f1b188bb2642b47201f 100644
 --- a/basex-core/src/main/java/org/basex/data/MemData.java
@@ -408,19 +901,324 @@ index d9eead911446df8b65527f3901dbd27f6dcd90d1..0812bbf90daaaa9232045f1b188bb264
    }
  
    @Override
+diff --git a/basex-core/src/main/java/org/basex/data/MemFiles.java b/basex-core/src/main/java/org/basex/data/MemFiles.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..2c5415eb944a9c615ebc73dec276b6179fa2c258
+--- /dev/null
++++ b/basex-core/src/main/java/org/basex/data/MemFiles.java
+@@ -0,0 +1,301 @@
++package org.basex.data;
++
++import java.io.*;
++import java.nio.file.*;
++import java.util.*;
++import java.util.regex.*;
++
++import org.basex.index.resource.*;
++import org.basex.io.*;
++import org.basex.io.out.DataOutput;
++import org.basex.io.random.*;
++import org.basex.query.*;
++import org.basex.util.*;
++import org.basex.util.list.*;
++
++/**
++ * Files of a main-memory database, organized like the files in the directory of a disk database.
++ * Paths are relative and separated by slashes. Directories exist as long as they contain files.
++ *
++ * @author BaseX Team, BSD License
++ */
++final class MemFiles extends DataFiles {
++  /** Files, sorted by their paths. */
++  private final TreeMap<String, MemFile> files = new TreeMap<>();
++
++  @Override
++  public String root() {
++    return "";
++  }
++
++  @Override
++  public String root(final ResourceType type) {
++    return type.dirName();
++  }
++
++  @Override
++  public String path(final String path, final ResourceType type) {
++    final String dir = type.dirPath(path);
++    return isDir(dir) ? dir : type.filePath(path);
++  }
++
++  @Override
++  public String file(final String path, final ResourceType type) {
++    return type.filePath(path);
++  }
++
++  @Override
++  public String target(final String path, final ResourceType type) {
++    return type.dirPath(path);
++  }
++
++  @Override
++  public String resolve(final String path, final ResourceType type) {
++    // paths are not resolved by a file system: reject paths that cannot be normalized
++    final String norm = MetaData.normPath(path);
++    return norm == null || norm.isEmpty() || Strings.endsWith(norm, '/') ? null :
++      type.filePath(norm);
++  }
++
++  @Override
++  public String child(final String dir, final String name) {
++    return dir.isEmpty() ? name : dir + '/' + name;
++  }
++
++  @Override
++  public synchronized boolean exists(final String path) {
++    return files.containsKey(path) || isDir(path);
++  }
++
++  @Override
++  public synchronized boolean isDir(final String path) {
++    final String prefix = prefix(path);
++    final String key = files.ceilingKey(prefix);
++    return key != null && key.startsWith(prefix);
++  }
++
++  @Override
++  public synchronized long length(final String path) {
++    final MemFile file = files.get(path);
++    return file != null ? file.length() : 0;
++  }
++
++  @Override
++  public synchronized long time(final String path) {
++    final MemFile file = files.get(path);
++    return file != null ? file.time() : 0;
++  }
++
++  @Override
++  public synchronized int files(final String path) {
++    return files.containsKey(path) ? 1 : below(path).size();
++  }
++
++  @Override
++  public synchronized void children(final String dir, final Visitor visitor) {
++    // the files of a directory are adjacent; a directory has the time of its latest file
++    final int pl = prefix(dir).length();
++    String child = null;
++    long time = 0;
++    for(final Map.Entry<String, MemFile> entry : below(dir).entrySet()) {
++      final String name = entry.getKey().substring(pl);
++      final MemFile file = entry.getValue();
++      final int slash = name.indexOf('/');
++      final String nm = slash == -1 ? null : name.substring(0, slash);
++      if(child != null && !child.equals(nm)) {
++        visitor.visit(child, true, 0, time);
++        child = null;
++      }
++      if(nm == null) {
++        visitor.visit(name, false, file.length(), file.time());
++      } else {
++        time = child == null ? file.time() : Math.max(time, file.time());
++        child = nm;
++      }
++    }
++    if(child != null) visitor.visit(child, true, 0, time);
++  }
++
++  @Override
++  public synchronized StringList descendants(final String dir) {
++    final StringList list = new StringList();
++    final int pl = prefix(dir).length();
++    for(final String key : below(dir).keySet()) list.add(key.substring(pl));
++    return list;
++  }
++
++  @Override
++  public synchronized IO io(final String path, final String name) {
++    final MemFile file = files.get(path);
++    if(file == null) throw Util.notExpected("File not found: %", path);
++    return new IOMem(file, name);
++  }
++
++  @Override
++  public void write(final String path, final Writer writer) throws IOException, QueryException {
++    // the file is only added if it has been completely written
++    final MemFile file = new MemFile();
++    try(OutputStream out = file.outputStream()) {
++      writer.write(out);
++    }
++    synchronized(this) {
++      if(isDir(path)) delete(path);
++      put(path, file);
++    }
++  }
++
++  @Override
++  public void md(final String dir) {
++    // directories exist as long as they contain files
++  }
++
++  @Override
++  public synchronized void move(final String source, final String target, final boolean replace)
++      throws IOException {
++    if(source.equals(target)) return;
++    if(replace) delete(target);
++    else if(exists(target)) throw new FileAlreadyExistsException(target);
++    rename(source, target);
++  }
++
++  @Override
++  public void move(final DataFiles from, final String source, final String target)
++      throws IOException {
++    // the source must exist: a missing file is never added
++    if(!from.isFile(source)) throw new NoSuchFileException(source);
++    if(from instanceof final MemFiles mf) {
++      put(target, mf.get(source));
++    } else {
++      final MemFile file = new MemFile();
++      try(InputStream in = from.io(source, source).inputStream();
++          OutputStream out = file.outputStream()) {
++        in.transferTo(out);
++      }
++      put(target, file);
++    }
++    from.delete(source);
++  }
++
++  @Override
++  public synchronized void delete(final String path) {
++    if(files.remove(path) == null) below(path).clear();
++  }
++
++  @Override
++  public void discard(final String path, final ResourceType type) {
++    // directories exist as long as they contain files
++  }
++
++  @Override
++  public synchronized DataAccess access(final String path) throws IOException {
++    return new DataAccess(files.computeIfAbsent(path, p -> new MemFile()));
++  }
++
++  @Override
++  public synchronized DataOutput output(final String path) throws IOException {
++    final MemFile file = new MemFile();
++    put(path, file);
++    return new DataOutput(file.outputStream());
++  }
++
++  @Override
++  public synchronized OutputStream append(final String path) {
++    return files.computeIfAbsent(path, p -> new MemFile()).outputStream();
++  }
++
++  @Override
++  public synchronized void truncate(final String path, final long length) throws IOException {
++    files.computeIfAbsent(path, p -> new MemFile()).length(length);
++  }
++
++  @Override
++  public synchronized void rename(final String source, final String target) throws IOException {
++    if(!exists(source)) throw new NoSuchFileException(source);
++    checkParents(target);
++    if(isDir(source) && (target.equals(source) || target.startsWith(prefix(source)))) {
++      throw new FileSystemException(source, target, "Directory cannot be moved into itself");
++    }
++    final MemFile file = files.remove(source);
++    if(file != null) {
++      files.put(target, file);
++    } else {
++      final SortedMap<String, MemFile> below = below(source);
++      final Map<String, MemFile> moved = new LinkedHashMap<>(below);
++      below.clear();
++      final int sl = prefix(source).length();
++      final String trg = prefix(target);
++      moved.forEach((path, mf) -> files.put(trg + path.substring(sl), mf));
++    }
++  }
++
++  @Override
++  public synchronized StringList names() {
++    final StringList list = new StringList();
++    for(final String path : files.keySet()) {
++      if(path.indexOf('/') == -1) list.add(path);
++    }
++    return list;
++  }
++
++  @Override
++  public synchronized boolean drop(final String pattern) {
++    final Pattern p = Pattern.compile(pattern);
++    files.keySet().removeIf(path -> {
++      final int slash = path.indexOf('/');
++      return p.matcher(slash == -1 ? path : path.substring(0, slash)).matches();
++    });
++    return true;
++  }
++
++  /**
++   * Returns an existing file.
++   * @param path path
++   * @return file, or {@code null} if it does not exist
++   */
++  private synchronized MemFile get(final String path) {
++    return files.get(path);
++  }
++
++  /**
++   * Adds a file, replacing an existing file with the same path.
++   * @param path path
++   * @param file file
++   * @throws IOException if a parent of the path is a file
++   */
++  private synchronized void put(final String path, final MemFile file) throws IOException {
++    checkParents(path);
++    files.put(path, file);
++  }
++
++  /**
++   * Checks that no parent of the specified path is a file.
++   * As on disk, an exception is raised for the first parent that exists as a file.
++   * @param path path
++   * @throws IOException I/O exception
++   */
++  private void checkParents(final String path) throws IOException {
++    for(int s = path.indexOf('/'); s != -1; s = path.indexOf('/', s + 1)) {
++      final String parent = path.substring(0, s);
++      if(files.containsKey(parent)) throw new FileAlreadyExistsException(parent);
++    }
++  }
++
++  /**
++   * Returns the files below the specified directory.
++   * @param path path to the directory
++   * @return view on the files
++   */
++  private SortedMap<String, MemFile> below(final String path) {
++    final String prefix = prefix(path);
++    return prefix.isEmpty() ? files : files.subMap(prefix, prefix + Character.MAX_VALUE);
++  }
++
++  /**
++   * Returns the prefix of the files below a directory.
++   * @param path path to the directory
++   * @return prefix
++   */
++  private static String prefix(final String path) {
++    return path.isEmpty() || path.endsWith("/") ? path : path + '/';
++  }
++}
 diff --git a/basex-core/src/main/java/org/basex/data/MetaData.java b/basex-core/src/main/java/org/basex/data/MetaData.java
-index 716c7781361c83c5d2c1bf1e17386eb1559e1c66..aff7fadc651027b4591ab4d1269e57ad9928d0fd 100644
+index 716c7781361c83c5d2c1bf1e17386eb1559e1c66..097e8b56ba863f73dd39b0b6e0f86fc0d93bbbd1 100644
 --- a/basex-core/src/main/java/org/basex/data/MetaData.java
 +++ b/basex-core/src/main/java/org/basex/data/MetaData.java
-@@ -7,6 +7,7 @@ import static org.basex.util.Strings.*;
- import java.io.*;
- import java.nio.file.*;
- import java.util.*;
-+import java.util.regex.*;
+@@ -10,12 +10,12 @@ import java.util.*;
  
  import org.basex.build.*;
  import org.basex.core.*;
-@@ -16,6 +17,7 @@ import org.basex.index.resource.*;
+-import org.basex.core.cmd.*;
+ import org.basex.index.*;
+ import org.basex.index.resource.*;
  import org.basex.io.*;
  import org.basex.io.in.DataInput;
  import org.basex.io.out.DataOutput;
@@ -428,16 +1226,16 @@ index 716c7781361c83c5d2c1bf1e17386eb1559e1c66..aff7fadc651027b4591ab4d1269e57ad
  import org.basex.util.*;
  import org.basex.util.ft.*;
  import org.basex.util.list.*;
-@@ -132,6 +134,8 @@ public final class MetaData {
+@@ -132,6 +132,8 @@ public final class MetaData {
  
    /** Database directory. Set to {@code null} if database is in main memory. */
    private final IOFile dir;
-+  /** Files of a main-memory database ({@code null} if database is disk-based). */
-+  private final MemFiles files;
++  /** Files of the database. */
++  private final DataFiles files;
    /** Flag for out-of-date indexes. */
    private boolean oldindex;
    /** Serialized XML parsing options (main-memory instances). */
-@@ -162,6 +166,7 @@ public final class MetaData {
+@@ -162,6 +164,7 @@ public final class MetaData {
    public MetaData(final MetaData meta) {
      name = meta.name;
      dir = meta.dir;
@@ -445,51 +1243,89 @@ index 716c7781361c83c5d2c1bf1e17386eb1559e1c66..aff7fadc651027b4591ab4d1269e57ad
      original = meta.original;
      inputsize = meta.inputsize;
      time = meta.time;
-@@ -219,6 +224,7 @@ public final class MetaData {
+@@ -219,6 +222,7 @@ public final class MetaData {
    private MetaData(final String name, final IOFile dir, final MainOptions options) {
      this.name = name;
      this.dir = dir;
-+    files = dir == null ? new MemFiles() : null;
++    files = DataFiles.get(dir);
      createtext = options.get(MainOptions.TEXTINDEX);
      createattr = options.get(MainOptions.ATTRINDEX);
      createtoken = options.get(MainOptions.TOKENINDEX);
-@@ -329,7 +335,7 @@ public final class MetaData {
+@@ -329,7 +333,7 @@ public final class MetaData {
     * @return number of resources
     */
    public int resources(final ResourceType type) {
 -    return dir != null ? dir(type).files() : 0;
-+    return dir != null ? dir(type).files() : files.files(type.dirName());
++    return files.files(files.root(type));
    }
  
    /**
-@@ -339,7 +345,10 @@ public final class MetaData {
+@@ -337,17 +341,19 @@ public final class MetaData {
+    * @return statistics
+    */
    public DiskStats diskStats() {
++    // main-memory database: no disk size
++    if(dir == null) return new DiskStats(resources(ResourceType.BINARY),
++        resources(ResourceType.VALUE), 0);
++
      // number of binaries, number of values, disk size
      final long[] stats = new long[3];
 -    if(dir != null) {
-+    if(dir == null) {
-+      stats[0] = files.files(ResourceType.BINARY.dirName());
-+      stats[1] = files.files(ResourceType.VALUE.dirName());
-+    } else {
-       final Path binaries = dir(ResourceType.BINARY).file().toPath();
-       final Path values = dir(ResourceType.VALUE).file().toPath();
-       dir.walk(null, (path, attrs) -> {
-@@ -367,6 +376,14 @@ public final class MetaData {
+-      final Path binaries = dir(ResourceType.BINARY).file().toPath();
+-      final Path values = dir(ResourceType.VALUE).file().toPath();
+-      dir.walk(null, (path, attrs) -> {
+-        if(path.startsWith(binaries)) stats[0]++;
+-        else if(path.startsWith(values)) stats[1]++;
+-        stats[2] += attrs.size();
+-      });
+-    }
++    final Path binaries = dir(ResourceType.BINARY).file().toPath();
++    final Path values = dir(ResourceType.VALUE).file().toPath();
++    dir.walk(null, (path, attrs) -> {
++      if(path.startsWith(binaries)) stats[0]++;
++      else if(path.startsWith(values)) stats[1]++;
++      stats[2] += attrs.size();
++    });
+     return new DiskStats((int) stats[0], (int) stats[1], stats[2]);
+   }
+ 
+@@ -367,6 +373,14 @@ public final class MetaData {
      return dir != null ? dir.timeStamp() : 0;
    }
  
 +  /**
-+   * Returns the files of a main-memory database.
-+   * @return files, or {@code null} if database is disk-based
++   * Returns the files of the database.
++   * @return files
 +   */
-+  public MemFiles files() {
++  public DataFiles files() {
 +    return files;
 +  }
 +
    /**
     * Returns a database file for the specified filename.
     * Should only be called if database is disk-based.
-@@ -410,12 +427,161 @@ public final class MetaData {
+@@ -386,20 +400,6 @@ public final class MetaData {
+     return dir == null ? null : type.dir(dir);
+   }
+ 
+-  /**
+-   * Returns the resource with the specified path.
+-   * @param path internal file path
+-   * @param type resource type
+-   * @return path, or {@code null} if this is a main-memory database
+-   */
+-  public IOFile file(final String path, final ResourceType type) {
+-    if(dir != null) {
+-      final IOFile bin = dir(type), file = new IOFile(bin, path);
+-      return file.isDir() ? file : type.filePath(bin, path);
+-    }
+-    return null;
+-  }
+-
+   /**
+    * Returns a file that indicates ongoing updates.
+    * @return updating file
+@@ -410,12 +410,132 @@ public final class MetaData {
  
    /**
     * Drops the specified database files.
@@ -499,20 +1335,18 @@ index 716c7781361c83c5d2c1bf1e17386eb1559e1c66..aff7fadc651027b4591ab4d1269e57ad
     */
    public synchronized boolean drop(final String pattern) {
 -    return dir != null && DropDB.drop(dir, pattern + IO.BASEXSUFFIX);
-+    if(dir != null) return DropDB.drop(dir, pattern + IO.BASEXSUFFIX);
-+    files.drop(pattern + Pattern.quote(IO.BASEXSUFFIX));
-+    return true;
++    return files.drop(pattern + IO.BASEXSUFFIX);
 +  }
 +
 +  // DATABASE FILES ===============================================================================
 +
 +  /**
-+   * Returns the name of a database file in main memory.
++   * Returns the path to a database file.
 +   * @param filename filename
-+   * @return name
++   * @return path
 +   */
-+  private static String memName(final String filename) {
-+    return filename + IO.BASEXSUFFIX;
++  private String path(final String filename) {
++    return files.child(files.root(), filename + IO.BASEXSUFFIX);
 +  }
 +
 +  /**
@@ -522,8 +1356,7 @@ index 716c7781361c83c5d2c1bf1e17386eb1559e1c66..aff7fadc651027b4591ab4d1269e57ad
 +   * @throws IOException I/O exception
 +   */
 +  public DataAccess access(final String filename) throws IOException {
-+    return dir != null ? new DataAccess(dbFile(filename)) :
-+      new DataAccess(files.open(memName(filename)));
++    return files.access(path(filename));
 +  }
 +
 +  /**
@@ -533,8 +1366,7 @@ index 716c7781361c83c5d2c1bf1e17386eb1559e1c66..aff7fadc651027b4591ab4d1269e57ad
 +   * @throws IOException I/O exception
 +   */
 +  public DataOutput output(final String filename) throws IOException {
-+    return dir != null ? new DataOutput(dbFile(filename)) :
-+      new DataOutput(files.create(memName(filename)).outputStream());
++    return files.output(path(filename));
 +  }
 +
 +  /**
@@ -544,19 +1376,17 @@ index 716c7781361c83c5d2c1bf1e17386eb1559e1c66..aff7fadc651027b4591ab4d1269e57ad
 +   * @throws IOException I/O exception
 +   */
 +  public OutputStream append(final String filename) throws IOException {
-+    return dir != null ? dbFile(filename).outputStream(true) :
-+      files.open(memName(filename)).outputStream();
++    return files.append(path(filename));
 +  }
 +
 +  /**
-+   * Returns an input for reading a database file.
++   * Returns an input for reading an existing database file.
 +   * @param filename filename
 +   * @return input
 +   * @throws IOException I/O exception
 +   */
 +  public DataInput input(final String filename) throws IOException {
-+    return new DataInput(dir != null ? dbFile(filename) :
-+      new IOContent(read(filename), memName(filename)));
++    return files.input(path(filename));
 +  }
 +
 +  /**
@@ -566,12 +1396,7 @@ index 716c7781361c83c5d2c1bf1e17386eb1559e1c66..aff7fadc651027b4591ab4d1269e57ad
 +   * @throws IOException I/O exception
 +   */
 +  public byte[] read(final String filename) throws IOException {
-+    if(dir != null) {
-+      final IOFile file = dbFile(filename);
-+      return file.exists() ? file.read() : Token.EMPTY;
-+    }
-+    final MemFile file = files.get(memName(filename));
-+    return file != null ? file.read() : Token.EMPTY;
++    return files.read(path(filename));
 +  }
 +
 +  /**
@@ -580,7 +1405,7 @@ index 716c7781361c83c5d2c1bf1e17386eb1559e1c66..aff7fadc651027b4591ab4d1269e57ad
 +   * @return result of check
 +   */
 +  public boolean exists(final String filename) {
-+    return dir != null ? dbFile(filename).exists() : files.get(memName(filename)) != null;
++    return files.exists(path(filename));
 +  }
 +
 +  /**
@@ -589,9 +1414,7 @@ index 716c7781361c83c5d2c1bf1e17386eb1559e1c66..aff7fadc651027b4591ab4d1269e57ad
 +   * @return length ({@code 0} if the file does not exist)
 +   */
 +  public long length(final String filename) {
-+    if(dir != null) return dbFile(filename).length();
-+    final MemFile file = files.get(memName(filename));
-+    return file != null ? file.length() : 0;
++    return files.length(path(filename));
 +  }
 +
 +  /**
@@ -601,22 +1424,15 @@ index 716c7781361c83c5d2c1bf1e17386eb1559e1c66..aff7fadc651027b4591ab4d1269e57ad
 +   * @throws IOException I/O exception
 +   */
 +  public void truncate(final String filename, final long length) throws IOException {
-+    if(dir != null) {
-+      try(RandomAccessFile raf = new RandomAccessFile(dbFile(filename).file(), "rw")) {
-+        raf.setLength(length);
-+      }
-+    } else {
-+      files.open(memName(filename)).length(length);
-+    }
++    files.truncate(path(filename), length);
 +  }
 +
 +  /**
 +   * Deletes a database file.
 +   * @param filename filename
-+   * @return success flag
 +   */
-+  public boolean delete(final String filename) {
-+    return dir != null ? dbFile(filename).delete() : files.delete(memName(filename));
++  public void delete(final String filename) {
++    files.delete(path(filename));
 +  }
 +
 +  /**
@@ -626,8 +1442,7 @@ index 716c7781361c83c5d2c1bf1e17386eb1559e1c66..aff7fadc651027b4591ab4d1269e57ad
 +   * @throws IOException I/O exception
 +   */
 +  public void rename(final String source, final String target) throws IOException {
-+    if(dir != null) dbFile(source).moveTo(dbFile(target), true);
-+    else files.move(memName(source), memName(target));
++    files.rename(path(source), path(target));
 +  }
 +
 +  /**
@@ -635,16 +1450,8 @@ index 716c7781361c83c5d2c1bf1e17386eb1559e1c66..aff7fadc651027b4591ab4d1269e57ad
 +   * @return filenames
 +   */
 +  public StringList filenames() {
-+    final StringList names = new StringList();
-+    if(dir != null) {
-+      for(final IOFile file : dir.children()) {
-+        if(!file.isDir()) names.add(file.name());
-+      }
-+    } else {
-+      names.add(files.names());
-+    }
 +    final StringList list = new StringList();
-+    for(final String name : names) {
++    for(final String name : files.names()) {
 +      if(name.endsWith(IO.BASEXSUFFIX)) {
 +        list.add(name.substring(0, name.length() - IO.BASEXSUFFIX.length()));
 +      }
@@ -907,7 +1714,7 @@ index 35ac8b9330474b77a8862dac85ed1e71fc9eeaf6..311b32b14ede89674882a85358ac339d
      } catch(final IOException ex) {
        for(final DataOutput out : outs) {
 diff --git a/basex-core/src/main/java/org/basex/index/resource/Binaries.java b/basex-core/src/main/java/org/basex/index/resource/Binaries.java
-index 4958ef7a6b555b6261c87f37f178af81a19e4428..a2ea3dd144be7876b40d56ef5ed95d6c2f8d5df6 100644
+index 4958ef7a6b555b6261c87f37f178af81a19e4428..f0c3d80a653ddc0702525e955b5431936ce721ae 100644
 --- a/basex-core/src/main/java/org/basex/index/resource/Binaries.java
 +++ b/basex-core/src/main/java/org/basex/index/resource/Binaries.java
 @@ -3,7 +3,6 @@ package org.basex.index.resource;
@@ -926,7 +1733,7 @@ index 4958ef7a6b555b6261c87f37f178af81a19e4428..a2ea3dd144be7876b40d56ef5ed95d6c
 -      final IOFile bin = data.meta.dir(type), root = new IOFile(bin, norm);
 -      if(root.isDir()) {
 +    if(norm != null) {
-+      final ResourceFiles files = data.resources.files();
++      final DataFiles files = data.meta.files();
 +      final String root = files.target(norm, type);
 +      if(files.isDir(root)) {
          if(!(norm.isEmpty() || norm.endsWith("/"))) norm += '/';
@@ -943,7 +1750,7 @@ index 4958ef7a6b555b6261c87f37f178af81a19e4428..a2ea3dd144be7876b40d56ef5ed95d6c
    static void children(final Data data, final String path, final boolean dir,
        final TokenObjectMap<ResourceType> map) {
  
-+    final ResourceFiles files = data.resources.files();
++    final DataFiles files = data.meta.files();
      for(final ResourceType type : Resources.BINARIES) {
 -      final IOFile bin = data.meta.file(path, type);
 -      if(bin != null) {
@@ -967,547 +1774,10 @@ index 4958ef7a6b555b6261c87f37f178af81a19e4428..a2ea3dd144be7876b40d56ef5ed95d6c
    static boolean isDir(final Data data, final String path, final ResourceType type) {
 -    final IOFile bin = data.meta.file(path, type);
 -    return bin != null && bin.isDir();
-+    final ResourceFiles files = data.resources.files();
++    final DataFiles files = data.meta.files();
 +    return files.isDir(files.path(path, type));
    }
  }
-diff --git a/basex-core/src/main/java/org/basex/index/resource/DiskResourceFiles.java b/basex-core/src/main/java/org/basex/index/resource/DiskResourceFiles.java
-new file mode 100644
-index 0000000000000000000000000000000000000000..ea4f3dc43c4dd3d21fb3e515f0455337f380a4fc
---- /dev/null
-+++ b/basex-core/src/main/java/org/basex/index/resource/DiskResourceFiles.java
-@@ -0,0 +1,139 @@
-+package org.basex.index.resource;
-+
-+import java.io.*;
-+
-+import org.basex.io.*;
-+import org.basex.io.out.*;
-+import org.basex.query.*;
-+import org.basex.util.list.*;
-+
-+/**
-+ * Files of the binary and value resources of a database on disk.
-+ *
-+ * @author BaseX Team, BSD License
-+ */
-+final class DiskResourceFiles extends ResourceFiles {
-+  /** Database directory. */
-+  private final IOFile dbdir;
-+
-+  /**
-+   * Constructor.
-+   * @param dbdir database directory
-+   */
-+  DiskResourceFiles(final IOFile dbdir) {
-+    this.dbdir = dbdir;
-+  }
-+
-+  @Override
-+  public String root(final ResourceType type) {
-+    return type.dir(dbdir).path();
-+  }
-+
-+  @Override
-+  public String path(final String path, final ResourceType type) {
-+    final IOFile bin = type.dir(dbdir), file = new IOFile(bin, path);
-+    return (file.isDir() ? file : type.filePath(bin, path)).path();
-+  }
-+
-+  @Override
-+  public String file(final String path, final ResourceType type) {
-+    return type.filePath(type.dir(dbdir), path).path();
-+  }
-+
-+  @Override
-+  public String target(final String path, final ResourceType type) {
-+    return new IOFile(type.dir(dbdir), path).path();
-+  }
-+
-+  @Override
-+  public String child(final String dir, final String name) {
-+    return new IOFile(dir, name).path();
-+  }
-+
-+  @Override
-+  public boolean exists(final String path) {
-+    return new IOFile(path).exists();
-+  }
-+
-+  @Override
-+  public boolean isDir(final String path) {
-+    return new IOFile(path).isDir();
-+  }
-+
-+  @Override
-+  public long length(final String path) {
-+    return new IOFile(path).length();
-+  }
-+
-+  @Override
-+  public long time(final String path) {
-+    return new IOFile(path).timeStamp();
-+  }
-+
-+  @Override
-+  public int files(final String path) {
-+    return new IOFile(path).files();
-+  }
-+
-+  @Override
-+  public void children(final String dir, final Visitor visitor) {
-+    new IOFile(dir).children((name, attrs) -> visitor.visit(name, attrs.isDirectory(),
-+      attrs.size(), attrs.lastModifiedTime().toMillis()));
-+  }
-+
-+  @Override
-+  public StringList descendants(final String dir) {
-+    return new IOFile(dir).descendants();
-+  }
-+
-+  @Override
-+  public IO io(final String path, final String name) {
-+    return new IOFile(path);
-+  }
-+
-+  @Override
-+  public void write(final String path, final Writer writer) throws IOException, QueryException {
-+    // replace an existing file or directory: inputs that are reading the old file keep its contents
-+    final IOFile file = new IOFile(path);
-+    file.delete();
-+    try(BufferOutput out = new BufferOutput(file)) {
-+      writer.write(out);
-+    }
-+  }
-+
-+  @Override
-+  public void md(final String dir) {
-+    new IOFile(dir).md();
-+  }
-+
-+  @Override
-+  public void move(final String source, final String target, final boolean replace)
-+      throws IOException {
-+    final IOFile trg = new IOFile(target);
-+    if(replace) trg.delete();
-+    new IOFile(source).moveTo(trg, false);
-+  }
-+
-+  @Override
-+  public void move(final ResourceFiles files, final String source, final String target)
-+      throws IOException {
-+    if(files instanceof DiskResourceFiles) {
-+      new IOFile(source).moveTo(new IOFile(target), false);
-+    } else {
-+      try(InputStream in = files.io(source, source).inputStream()) {
-+        new IOFile(target).write(in);
-+      }
-+      files.delete(source);
-+    }
-+  }
-+
-+  @Override
-+  public void delete(final String path) {
-+    new IOFile(path).delete();
-+  }
-+
-+  @Override
-+  public void discard(final String path, final ResourceType type) {
-+    new IOFile(path).parent().deleteEmpty(type.dir(dbdir));
-+  }
-+}
-diff --git a/basex-core/src/main/java/org/basex/index/resource/MemResourceFiles.java b/basex-core/src/main/java/org/basex/index/resource/MemResourceFiles.java
-new file mode 100644
-index 0000000000000000000000000000000000000000..b9988ae1491aa25ef957507eb78f33d3174676ff
---- /dev/null
-+++ b/basex-core/src/main/java/org/basex/index/resource/MemResourceFiles.java
-@@ -0,0 +1,155 @@
-+package org.basex.index.resource;
-+
-+import java.io.*;
-+import java.nio.file.*;
-+
-+import org.basex.data.*;
-+import org.basex.io.*;
-+import org.basex.io.random.*;
-+import org.basex.query.*;
-+import org.basex.util.list.*;
-+
-+/**
-+ * Files of the binary and value resources of a main-memory database.
-+ *
-+ * @author BaseX Team, BSD License
-+ */
-+final class MemResourceFiles extends ResourceFiles {
-+  /** Files of the database. */
-+  private final MemFiles files;
-+  /** Meta data (can be {@code null}). */
-+  private final MetaData meta;
-+
-+  /**
-+   * Constructor.
-+   * @param files files of the database
-+   * @param meta meta data (can be {@code null})
-+   */
-+  MemResourceFiles(final MemFiles files, final MetaData meta) {
-+    this.files = files;
-+    this.meta = meta;
-+  }
-+
-+  @Override
-+  public String root(final ResourceType type) {
-+    return type.dirName();
-+  }
-+
-+  @Override
-+  public String path(final String path, final ResourceType type) {
-+    final String dir = type.dirPath(path);
-+    return files.isDir(dir) ? dir : type.filePath(path);
-+  }
-+
-+  @Override
-+  public String file(final String path, final ResourceType type) {
-+    return type.filePath(path);
-+  }
-+
-+  @Override
-+  public String target(final String path, final ResourceType type) {
-+    return type.dirPath(path);
-+  }
-+
-+  @Override
-+  public String child(final String dir, final String name) {
-+    return dir + '/' + name;
-+  }
-+
-+  @Override
-+  public boolean exists(final String path) {
-+    return files.exists(path);
-+  }
-+
-+  @Override
-+  public boolean isDir(final String path) {
-+    return files.isDir(path);
-+  }
-+
-+  @Override
-+  public long length(final String path) {
-+    final MemFile file = files.get(path);
-+    return file != null ? file.length() : 0;
-+  }
-+
-+  @Override
-+  public long time(final String path) {
-+    final MemFile file = files.get(path);
-+    return file != null ? file.time() : 0;
-+  }
-+
-+  @Override
-+  public int files(final String path) {
-+    return files.files(path);
-+  }
-+
-+  @Override
-+  public void children(final String dir, final Visitor visitor) {
-+    // directories of a main-memory database have the time of the database
-+    final long time = meta != null ? meta.time : 0;
-+    files.children(dir, (name, file) -> visitor.visit(name, file == null,
-+      file != null ? file.length() : 0, file != null ? file.time() : time));
-+  }
-+
-+  @Override
-+  public StringList descendants(final String dir) {
-+    return files.descendants(dir);
-+  }
-+
-+  @Override
-+  public IO io(final String path, final String name) {
-+    return new IOMem(files.get(path), name);
-+  }
-+
-+  @Override
-+  public void write(final String path, final Writer writer) throws IOException, QueryException {
-+    // the file is only added if it has been completely written
-+    final MemFile file = new MemFile();
-+    try(OutputStream out = file.outputStream()) {
-+      writer.write(out);
-+    }
-+    if(files.isDir(path)) files.delete(path);
-+    files.put(path, file);
-+  }
-+
-+  @Override
-+  public void md(final String dir) {
-+    // directories of a main-memory database exist as long as they contain files
-+  }
-+
-+  @Override
-+  public void move(final String source, final String target, final boolean replace)
-+      throws IOException {
-+    if(source.equals(target)) return;
-+    if(replace) files.delete(target);
-+    else if(files.exists(target)) throw new FileAlreadyExistsException(target);
-+    files.move(source, target);
-+  }
-+
-+  @Override
-+  public void move(final ResourceFiles rf, final String source, final String target)
-+      throws IOException {
-+    if(rf instanceof final MemResourceFiles mrf) {
-+      files.put(target, mrf.files.get(source));
-+      mrf.files.delete(source);
-+    } else {
-+      final MemFile file = new MemFile();
-+      try(InputStream in = rf.io(source, source).inputStream();
-+          OutputStream out = file.outputStream()) {
-+        in.transferTo(out);
-+      }
-+      files.put(target, file);
-+      rf.delete(source);
-+    }
-+  }
-+
-+  @Override
-+  public void delete(final String path) {
-+    files.delete(path);
-+  }
-+
-+  @Override
-+  public void discard(final String path, final ResourceType type) {
-+    // directories of a main-memory database exist as long as they contain files
-+  }
-+}
-diff --git a/basex-core/src/main/java/org/basex/index/resource/ResourceFiles.java b/basex-core/src/main/java/org/basex/index/resource/ResourceFiles.java
-new file mode 100644
-index 0000000000000000000000000000000000000000..76c87b91ae51836be29f2db03105a20118e15f17
---- /dev/null
-+++ b/basex-core/src/main/java/org/basex/index/resource/ResourceFiles.java
-@@ -0,0 +1,225 @@
-+package org.basex.index.resource;
-+
-+import java.io.*;
-+
-+import org.basex.data.*;
-+import org.basex.io.*;
-+import org.basex.io.random.*;
-+import org.basex.query.*;
-+import org.basex.util.list.*;
-+
-+/**
-+ * Files of the binary and value resources of a database: a directory on disk, or the files of a
-+ * main-memory database. Paths of files and directories are returned by {@link #path},
-+ * {@link #file}, {@link #root}, {@link #target} and {@link #child}, and passed on to the other
-+ * functions.
-+ *
-+ * @author BaseX Team, BSD License
-+ */
-+public abstract class ResourceFiles {
-+  /**
-+   * Returns the resource files of a database.
-+   * @param meta meta data
-+   * @return resource files
-+   */
-+  public static ResourceFiles get(final MetaData meta) {
-+    return meta.files() != null ? new MemResourceFiles(meta.files(), meta) :
-+      new DiskResourceFiles(meta.dir(ResourceType.BINARY).parent());
-+  }
-+
-+  /**
-+   * Returns the resource files of a database on disk.
-+   * @param dbdir database directory
-+   * @return resource files
-+   */
-+  public static ResourceFiles get(final IOFile dbdir) {
-+    return new DiskResourceFiles(dbdir);
-+  }
-+
-+  /**
-+   * Returns the resource files of a main-memory database.
-+   * @param files files of the database
-+   * @return resource files
-+   */
-+  public static ResourceFiles get(final MemFiles files) {
-+    return new MemResourceFiles(files, null);
-+  }
-+
-+  /** Visitor for the children of a directory. */
-+  @FunctionalInterface
-+  public interface Visitor {
-+    /**
-+     * Visits a child.
-+     * @param name name of the child
-+     * @param dir directory flag
-+     * @param size size
-+     * @param time time of the last modification
-+     */
-+    void visit(String name, boolean dir, long size, long time);
-+  }
-+
-+  /** Writer of the contents of a file. */
-+  @FunctionalInterface
-+  public interface Writer {
-+    /**
-+     * Writes the contents.
-+     * @param out output stream (will be closed by the caller)
-+     * @throws IOException I/O exception
-+     * @throws QueryException query exception
-+     */
-+    void write(OutputStream out) throws IOException, QueryException;
-+  }
-+
-+  /**
-+   * Returns the directory of all resources of the specified type.
-+   * @param type resource type
-+   * @return path
-+   */
-+  public abstract String root(ResourceType type);
-+
-+  /**
-+   * Returns the path to the directory with the specified database path, if it exists, or to the
-+   * file of the resource.
-+   * @param path database path
-+   * @param type resource type
-+   * @return path
-+   */
-+  public abstract String path(String path, ResourceType type);
-+
-+  /**
-+   * Returns the path to the file of a resource.
-+   * @param path database path
-+   * @param type resource type
-+   * @return path
-+   */
-+  public abstract String file(String path, ResourceType type);
-+
-+  /**
-+   * Returns the path that results from appending a database path to the directory of a type.
-+   * @param path database path
-+   * @param type resource type
-+   * @return path
-+   */
-+  public abstract String target(String path, ResourceType type);
-+
-+  /**
-+   * Returns the path to a child of a directory.
-+   * @param dir path to the directory
-+   * @param name name or relative path of the child
-+   * @return path
-+   */
-+  public abstract String child(String dir, String name);
-+
-+  /**
-+   * Checks if a file or directory exists.
-+   * @param path path
-+   * @return result of check
-+   */
-+  public abstract boolean exists(String path);
-+
-+  /**
-+   * Checks if a directory exists.
-+   * @param path path
-+   * @return result of check
-+   */
-+  public abstract boolean isDir(String path);
-+
-+  /**
-+   * Checks if a file exists.
-+   * @param path path
-+   * @return result of check
-+   */
-+  public final boolean isFile(final String path) {
-+    return exists(path) && !isDir(path);
-+  }
-+
-+  /**
-+   * Returns the size of a file.
-+   * @param path path
-+   * @return size ({@code 0} if the file does not exist)
-+   */
-+  public abstract long length(String path);
-+
-+  /**
-+   * Returns the time of the last modification of a file.
-+   * @param path path
-+   * @return time in milliseconds
-+   */
-+  public abstract long time(String path);
-+
-+  /**
-+   * Returns the number of files at the specified path.
-+   * @param path path to a file or directory
-+   * @return number of files
-+   */
-+  public abstract int files(String path);
-+
-+  /**
-+   * Visits the children of a directory.
-+   * @param dir path to the directory
-+   * @param visitor visitor
-+   */
-+  public abstract void children(String dir, Visitor visitor);
-+
-+  /**
-+   * Returns the relative paths of all files below a directory.
-+   * @param dir path to the directory
-+   * @return paths
-+   */
-+  public abstract StringList descendants(String dir);
-+
-+  /**
-+   * Returns a reference to the contents of a file.
-+   * @param path path
-+   * @param name database path of the resource
-+   * @return reference
-+   */
-+  public abstract IO io(String path, String name);
-+
-+  /**
-+   * Creates or replaces a file, and replaces a directory with the same path.
-+   * @param path path
-+   * @param writer writer of the contents
-+   * @throws IOException I/O exception
-+   * @throws QueryException query exception
-+   */
-+  public abstract void write(String path, Writer writer) throws IOException, QueryException;
-+
-+  /**
-+   * Creates a directory and its parents.
-+   * @param dir path to the directory
-+   */
-+  public abstract void md(String dir);
-+
-+  /**
-+   * Moves a file or directory. Nothing happens if source and target are the same.
-+   * @param source source path
-+   * @param target target path
-+   * @param replace replace an existing target
-+   * @throws IOException I/O exception, or if the target exists and is not replaced
-+   */
-+  public abstract void move(String source, String target, boolean replace) throws IOException;
-+
-+  /**
-+   * Moves a file of another instance to this instance.
-+   * @param files resource files of the source
-+   * @param source source path
-+   * @param target target path
-+   * @throws IOException I/O exception
-+   */
-+  public abstract void move(ResourceFiles files, String source, String target) throws IOException;
-+
-+  /**
-+   * Deletes a file or directory.
-+   * @param path path
-+   */
-+  public abstract void delete(String path);
-+
-+  /**
-+   * Deletes the parent directories of a deleted or moved file or directory that have been
-+   * emptied.
-+   * @param path path
-+   * @param type resource type
-+   */
-+  public abstract void discard(String path, ResourceType type);
-+}
 diff --git a/basex-core/src/main/java/org/basex/index/resource/ResourceType.java b/basex-core/src/main/java/org/basex/index/resource/ResourceType.java
 index 0ba64d1787127933d0acf42456725716e87ec22e..91ceac5dae4bd1235ea731098551f184afd8b85b 100644
 --- a/basex-core/src/main/java/org/basex/index/resource/ResourceType.java
@@ -1623,21 +1893,22 @@ index 0ba64d1787127933d0acf42456725716e87ec22e..91ceac5dae4bd1235ea731098551f184
  
    /**
 diff --git a/basex-core/src/main/java/org/basex/index/resource/Resources.java b/basex-core/src/main/java/org/basex/index/resource/Resources.java
-index 9f62a0c1e0f2d70507dcb6f9fd08d113f4a8640d..8ac4cdc5065c8d31d4b1d807bf71eb3e2ee59b8b 100644
+index 9f62a0c1e0f2d70507dcb6f9fd08d113f4a8640d..5d744b08bfbadc6c3e2907a54a821a9b598e93ac 100644
 --- a/basex-core/src/main/java/org/basex/index/resource/Resources.java
 +++ b/basex-core/src/main/java/org/basex/index/resource/Resources.java
-@@ -143,6 +143,30 @@ public final class Resources {
-     return file != null && file.exists() && !file.isDir() ? file : null;
+@@ -133,14 +133,27 @@ public final class Resources {
    }
  
-+  /**
+   /**
+-   * Returns the file of an existing file resource.
 +   * Checks if a file resource exists.
-+   * @param path path
-+   * @param type resource type
+    * @param path path
+    * @param type resource type
+-   * @return file, or {@code null} if no file exists at the specified path
 +   * @return result of check
 +   */
 +  public boolean exists(final String path, final ResourceType type) {
-+    final ResourceFiles files = files();
++    final DataFiles files = data.meta.files();
 +    return files.isFile(files.path(path, type));
 +  }
 +
@@ -1647,17 +1918,18 @@ index 9f62a0c1e0f2d70507dcb6f9fd08d113f4a8640d..8ac4cdc5065c8d31d4b1d807bf71eb3e
 +   * @param type resource type
 +   * @return file on disk, contents of a main-memory database,
 +   *   or {@code null} if no file exists at the specified path
-+   */
+    */
+-  public IOFile file(final String path, final ResourceType type) {
+-    final IOFile file = data.meta.file(path, type);
+-    return file != null && file.exists() && !file.isDir() ? file : null;
 +  public IO io(final String path, final ResourceType type) {
-+    final ResourceFiles files = files();
++    final DataFiles files = data.meta.files();
 +    final String file = files.path(path, type);
 +    return files.isFile(file) ? files.io(file, path) : null;
-+  }
-+
+   }
+ 
    /**
-    * Returns the number of existing file resources at the specified path.
-    * @param path path
-@@ -151,7 +175,7 @@ public final class Resources {
+@@ -151,7 +164,7 @@ public final class Resources {
    public int files(final String path) {
      int files = 0;
      for(final ResourceType type : BINARIES) {
@@ -1666,7 +1938,7 @@ index 9f62a0c1e0f2d70507dcb6f9fd08d113f4a8640d..8ac4cdc5065c8d31d4b1d807bf71eb3e
      }
      return files;
    }
-@@ -162,13 +186,22 @@ public final class Resources {
+@@ -162,10 +175,11 @@ public final class Resources {
     * @param type resource type
     */
    public void delete(final String path, final ResourceType type) {
@@ -1674,7 +1946,7 @@ index 9f62a0c1e0f2d70507dcb6f9fd08d113f4a8640d..8ac4cdc5065c8d31d4b1d807bf71eb3e
 -    if(file != null) {
 -      file.delete();
 -      file.parent().deleteEmpty(data.meta.dir(type));
-+    final ResourceFiles files = files();
++    final DataFiles files = data.meta.files();
 +    final String file = files.path(path, type);
 +    if(files.isFile(file)) {
 +      files.delete(file);
@@ -1682,17 +1954,6 @@ index 9f62a0c1e0f2d70507dcb6f9fd08d113f4a8640d..8ac4cdc5065c8d31d4b1d807bf71eb3e
      }
    }
  
-+  /**
-+   * Returns the files of the binary and value resources.
-+   * @return resource files
-+   */
-+  public ResourceFiles files() {
-+    return ResourceFiles.get(data.meta);
-+  }
-+
-   /**
-    * Determines whether the given path is the path to a directory.
-    * @param path given path
 diff --git a/basex-core/src/main/java/org/basex/index/value/SegmentedValues.java b/basex-core/src/main/java/org/basex/index/value/SegmentedValues.java
 index ffb700956b8fda2fcc33e0a13868bab545e50ad6..133cd72ae905f9e59efe39b950d30b39051d2407 100644
 --- a/basex-core/src/main/java/org/basex/index/value/SegmentedValues.java
@@ -2129,242 +2390,6 @@ index 0000000000000000000000000000000000000000..2759c257cb5c696e2cd31be4e06ff1b4
 +    return (int) (len + SIZE - 1 >>> BITS);
 +  }
 +}
-diff --git a/basex-core/src/main/java/org/basex/io/random/MemFiles.java b/basex-core/src/main/java/org/basex/io/random/MemFiles.java
-new file mode 100644
-index 0000000000000000000000000000000000000000..62a2733961a434c6e78657294c9258337f147fa8
---- /dev/null
-+++ b/basex-core/src/main/java/org/basex/io/random/MemFiles.java
-@@ -0,0 +1,230 @@
-+package org.basex.io.random;
-+
-+import java.io.*;
-+import java.nio.file.*;
-+import java.util.*;
-+import java.util.function.*;
-+import java.util.regex.*;
-+
-+import org.basex.util.list.*;
-+
-+/**
-+ * Files of a main-memory database, organized like the files in the directory of a disk database.
-+ * Paths are relative and separated by slashes. Directories exist as long as they contain files.
-+ *
-+ * @author BaseX Team, BSD License
-+ */
-+public final class MemFiles {
-+  /** Files, sorted by their paths. */
-+  private final TreeMap<String, MemFile> files = new TreeMap<>();
-+
-+  /**
-+   * Returns the file with the specified path.
-+   * @param path path
-+   * @return file, or {@code null} if it does not exist
-+   */
-+  public synchronized MemFile get(final String path) {
-+    return files.get(path);
-+  }
-+
-+  /**
-+   * Returns the file with the specified path, creating it if it does not exist.
-+   * @param path path
-+   * @return file
-+   */
-+  public synchronized MemFile open(final String path) {
-+    return files.computeIfAbsent(path, p -> new MemFile());
-+  }
-+
-+  /**
-+   * Creates a new, empty file with the specified path, replacing an existing file.
-+   * @param path path
-+   * @return file
-+   * @throws IOException if a parent of the path is a file
-+   */
-+  public synchronized MemFile create(final String path) throws IOException {
-+    checkParents(path);
-+    final MemFile file = new MemFile();
-+    files.put(path, file);
-+    return file;
-+  }
-+
-+  /**
-+   * Adds a file, replacing an existing file with the same path.
-+   * @param path path
-+   * @param file file
-+   * @throws IOException if a parent of the path is a file
-+   */
-+  public synchronized void put(final String path, final MemFile file) throws IOException {
-+    checkParents(path);
-+    files.put(path, file);
-+  }
-+
-+  /**
-+   * Checks if a file or directory exists at the specified path.
-+   * @param path path
-+   * @return result of check
-+   */
-+  public synchronized boolean exists(final String path) {
-+    return files.containsKey(path) || isDir(path);
-+  }
-+
-+  /**
-+   * Checks if the specified path points to a directory.
-+   * @param path path
-+   * @return result of check
-+   */
-+  public synchronized boolean isDir(final String path) {
-+    final String prefix = prefix(path);
-+    final String key = files.ceilingKey(prefix);
-+    return key != null && key.startsWith(prefix);
-+  }
-+
-+  /**
-+   * Returns the number of files at or below the specified path.
-+   * @param path path
-+   * @return number of files
-+   */
-+  public synchronized int files(final String path) {
-+    return files.containsKey(path) ? 1 : below(path).size();
-+  }
-+
-+  /**
-+   * Returns the total length of the files at or below the specified path.
-+   * @param path path
-+   * @return length
-+   */
-+  public synchronized long size(final String path) {
-+    final MemFile file = files.get(path);
-+    if(file != null) return file.length();
-+    long size = 0;
-+    for(final MemFile mf : below(path).values()) size += mf.length();
-+    return size;
-+  }
-+
-+  /**
-+   * Deletes the file or directory at the specified path.
-+   * @param path path
-+   * @return {@code true} if something was deleted
-+   */
-+  public synchronized boolean delete(final String path) {
-+    if(files.remove(path) != null) return true;
-+    final SortedMap<String, MemFile> below = below(path);
-+    final boolean deleted = !below.isEmpty();
-+    below.clear();
-+    return deleted;
-+  }
-+
-+  /**
-+   * Deletes the files in the top directory whose names match the specified pattern.
-+   * @param pattern pattern
-+   */
-+  public synchronized void drop(final String pattern) {
-+    final Pattern p = Pattern.compile(pattern);
-+    files.keySet().removeIf(path -> path.indexOf('/') == -1 && p.matcher(path).matches());
-+  }
-+
-+  /**
-+   * Moves the file or directory at the specified path to a new path.
-+   * Existing files at the target path are replaced.
-+   * @param source source path
-+   * @param target target path
-+   * @throws IOException if a parent of the target path is a file,
-+   *   or if a directory is moved to itself or to one of its descendants
-+   */
-+  public synchronized void move(final String source, final String target) throws IOException {
-+    checkParents(target);
-+    if(isDir(source) && (target.equals(source) || target.startsWith(prefix(source)))) {
-+      throw new FileSystemException(source, target, "Directory cannot be moved into itself");
-+    }
-+    final MemFile file = files.remove(source);
-+    if(file != null) {
-+      files.put(target, file);
-+    } else {
-+      final SortedMap<String, MemFile> below = below(source);
-+      final Map<String, MemFile> moved = new LinkedHashMap<>(below);
-+      below.clear();
-+      final int sl = prefix(source).length();
-+      final String trg = prefix(target);
-+      moved.forEach((path, mf) -> files.put(trg + path.substring(sl), mf));
-+    }
-+  }
-+
-+  /**
-+   * Returns the relative paths of all files below the specified directory.
-+   * @param path path to the directory
-+   * @return relative paths
-+   */
-+  public synchronized StringList descendants(final String path) {
-+    final StringList list = new StringList();
-+    final int pl = prefix(path).length();
-+    for(final String key : below(path).keySet()) list.add(key.substring(pl));
-+    return list;
-+  }
-+
-+  /**
-+   * Passes on the names of the files and directories of the specified directory.
-+   * @param path path to the directory
-+   * @param visitor visitor, consuming the name and the file ({@code null} for directories)
-+   */
-+  public synchronized void children(final String path,
-+      final BiConsumer<String, MemFile> visitor) {
-+    final int pl = prefix(path).length();
-+    String dir = null;
-+    for(final Map.Entry<String, MemFile> entry : below(path).entrySet()) {
-+      final String name = entry.getKey().substring(pl);
-+      final int slash = name.indexOf('/');
-+      if(slash == -1) {
-+        visitor.accept(name, entry.getValue());
-+      } else {
-+        final String nm = name.substring(0, slash);
-+        if(!nm.equals(dir)) visitor.accept(nm, null);
-+        dir = nm;
-+      }
-+    }
-+  }
-+
-+  /**
-+   * Returns the names of the files in the top directory.
-+   * @return names
-+   */
-+  public synchronized StringList names() {
-+    final StringList list = new StringList();
-+    for(final String path : files.keySet()) {
-+      if(path.indexOf('/') == -1) list.add(path);
-+    }
-+    return list;
-+  }
-+
-+  /**
-+   * Checks that no parent of the specified path is a file.
-+   * As on disk, an exception is raised for the first parent that exists as a file.
-+   * @param path path
-+   * @throws IOException I/O exception
-+   */
-+  private void checkParents(final String path) throws IOException {
-+    for(int s = path.indexOf('/'); s != -1; s = path.indexOf('/', s + 1)) {
-+      final String parent = path.substring(0, s);
-+      if(files.containsKey(parent)) throw new FileAlreadyExistsException(parent);
-+    }
-+  }
-+
-+  /**
-+   * Returns the files below the specified directory.
-+   * @param path path to the directory
-+   * @return view on the files
-+   */
-+  private SortedMap<String, MemFile> below(final String path) {
-+    final String prefix = prefix(path);
-+    return prefix.isEmpty() ? files : files.subMap(prefix, prefix + Character.MAX_VALUE);
-+  }
-+
-+  /**
-+   * Returns the prefix of the files below a directory.
-+   * @param path path to the directory
-+   * @return prefix
-+   */
-+  private static String prefix(final String path) {
-+    return path.isEmpty() || path.endsWith("/") ? path : path + '/';
-+  }
-+}
 diff --git a/basex-core/src/main/java/org/basex/io/random/Storage.java b/basex-core/src/main/java/org/basex/io/random/Storage.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..026ceed27791b104c9740267743ce24a99fe56d5
@@ -2454,6 +2479,68 @@ index 0000000000000000000000000000000000000000..026ceed27791b104c9740267743ce24a
 +   */
 +  void length(long length) throws IOException;
 +}
+diff --git a/basex-core/src/main/java/org/basex/query/QueryParser.java b/basex-core/src/main/java/org/basex/query/QueryParser.java
+index 708c616d526423627940800de2923aab921a773b..894368a84e3b4d5546857ce72d8e23dc0e1f2516 100644
+--- a/basex-core/src/main/java/org/basex/query/QueryParser.java
++++ b/basex-core/src/main/java/org/basex/query/QueryParser.java
+@@ -4961,9 +4961,9 @@ public class QueryParser extends InputParser {
+ 
+     // optional: resolve URI reference
+     final String location = string(stringLiteral());
+-    // favor database with the same name; files require ADMIN permission
+-    final String db = Databases.validName(location) &&
+-        qc.context.soptions.dbExists(location) ? location : null;
++    // favor database with the same name (on disk or in main memory); files require ADMIN permission
++    final String db = Databases.validName(location) && (qc.context.soptions.dbExists(location) ||
++        qc.context.datas.pins(location) != 0) ? location : null;
+     if(db == null) checkExternal(location, info());
+     final IO fl = qc.resources.thesaurus(location, sc, info());
+     final byte[] rel = wsConsumeWs(RELATIONSHIP) ? stringLiteral() : EMPTY;
+diff --git a/basex-core/src/main/java/org/basex/query/expr/ft/ThesAccessor.java b/basex-core/src/main/java/org/basex/query/expr/ft/ThesAccessor.java
+index 5df091883e50a8b097e9cc6ab0f211a214045e9e..3e25e4627b87106a1ae7167e527ba03d630127a7 100644
+--- a/basex-core/src/main/java/org/basex/query/expr/ft/ThesAccessor.java
++++ b/basex-core/src/main/java/org/basex/query/expr/ft/ThesAccessor.java
+@@ -139,15 +139,16 @@ public final class ThesAccessor {
+    * @throws QueryException query exception
+    */
+   private synchronized Source source(final FTOpt opt, final QueryContext qc) throws QueryException {
+-    // database that may contain a thesaurus index
++    // database on disk or in main memory (temporary main-memory instances are not pinned)
+     final Data thesData = db != null ? qc.resources.database(db, qc, false, info) : null;
+-    DiskData data = null;
+-    if(thesData instanceof final DiskData dd) {
+-      data = dd;
+-    } else if(node instanceof final DBNode dbnode && node.kind() == Kind.DOCUMENT &&
+-        dbnode.data() instanceof final DiskData dd && dd.resources.docs().size() == 1) {
+-      data = dd;
++    Data data = thesData;
++    if(data == null && node instanceof final DBNode dbnode && node.kind() == Kind.DOCUMENT) {
++      final Data dt = dbnode.data();
++      if((dt instanceof DiskData || qc.context.datas.pinned(dt)) &&
++          dt.resources.docs().size() == 1) data = dt;
+     }
++    // database on disk that may contain a thesaurus index
++    final DiskData disk = data instanceof final DiskData dd ? dd : null;
+ 
+     // options for normalizing terms: unassigned options are adopted from the database
+     final FTOpt norm = new FTOpt();
+@@ -165,13 +166,13 @@ public final class ThesAccessor {
+       try {
+         final String name = db != null ? db : data != null ? data.meta.name :
+           file != null ? file.path() : "node";
+-        final ThesIndex index = data != null && data.meta.thesindex ? data.thesIndex() : null;
++        final ThesIndex index = disk != null && disk.meta.thesindex ? disk.thesIndex() : null;
+         if(index != null && index.compatible(norm)) {
+           source = new Source(norm, index);
+           qc.evalInfo("Thesaurus \"" + name + "\": index");
+         } else {
+-          qc.evalInfo("Thesaurus \"" + name + "\": main memory" + (data == null ? "" :
+-            !data.meta.createthes ? " (no index)" : index == null ? " (index is outdated)" :
++          qc.evalInfo("Thesaurus \"" + name + "\": main memory" + (disk == null ? "" :
++            !disk.meta.createthes ? " (no index)" : index == null ? " (index is outdated)" :
+             !index.current() ? " (index format is outdated)" : " (full-text options differ)"));
+           final Value roots = node != null ? node : thesData != null ?
+             DBNodeSeq.get(thesData.resources.docs(), thesData, true, true) : new DBNode(file);
 diff --git a/basex-core/src/main/java/org/basex/query/func/db/DbContentType.java b/basex-core/src/main/java/org/basex/query/func/db/DbContentType.java
 index a0cba718a7224642e72f8a8922376e9671e39675..417c8567167836c1d7b76b30dec66271929fc805 100644
 --- a/basex-core/src/main/java/org/basex/query/func/db/DbContentType.java
@@ -2499,7 +2586,7 @@ index 51f82054939f505da16fa0b595d76c3151bb0d46..70536fd8b6c4b0c9ac292476b1f81c04
      return Empty.VALUE;
    }
 diff --git a/basex-core/src/main/java/org/basex/query/func/db/DbDir.java b/basex-core/src/main/java/org/basex/query/func/db/DbDir.java
-index cb5e79ea19732949c25fd1cd8057d923ecf83886..17eb6cecc002ee59c8d315719ea10c3140349c95 100644
+index cb5e79ea19732949c25fd1cd8057d923ecf83886..2e450d5126a38f9d10de89a8a509375e8f8998bd 100644
 --- a/basex-core/src/main/java/org/basex/query/func/db/DbDir.java
 +++ b/basex-core/src/main/java/org/basex/query/func/db/DbDir.java
 @@ -7,7 +7,6 @@ import java.util.*;
@@ -2524,7 +2611,7 @@ index cb5e79ea19732949c25fd1cd8057d923ecf83886..17eb6cecc002ee59c8d315719ea10c31
 -              type));
 -        });
 -      }
-+    final ResourceFiles files = data.resources.files();
++    final DataFiles files = data.meta.files();
 +    for(final ResourceType type : Resources.BINARIES) {
 +      files.children(files.path(path, type), (fn, dir, size, time) -> {
 +        final String nm = dir ? fn : type.dbPath(fn);
@@ -2571,7 +2658,7 @@ index 1dca8aa9bc8566bb71e193e486ed117be41194e0..fae0ffb443f50fc412d45cf7dd7c203c
    }
  
 diff --git a/basex-core/src/main/java/org/basex/query/func/db/DbGetValue.java b/basex-core/src/main/java/org/basex/query/func/db/DbGetValue.java
-index a81fb42990b5191c5623a8359213888c72f55232..e6dbbb63c843ec5ccf9c14722fa2ab79243d3aa7 100644
+index a81fb42990b5191c5623a8359213888c72f55232..0f6a5725015601f0388495979515284bb303932f 100644
 --- a/basex-core/src/main/java/org/basex/query/func/db/DbGetValue.java
 +++ b/basex-core/src/main/java/org/basex/query/func/db/DbGetValue.java
 @@ -37,19 +37,18 @@ public class DbGetValue extends DbAccessFn {
@@ -2591,7 +2678,7 @@ index a81fb42990b5191c5623a8359213888c72f55232..e6dbbb63c843ec5ccf9c14722fa2ab79
  
        final MapBuilder mb = new MapBuilder();
 -      final IOFile bin = data.meta.dir(type);
-+      final ResourceFiles files = data.resources.files();
++      final DataFiles files = data.meta.files();
        for(final String pth : data.resources.paths("", type)) {
 -        mb.put(pth, resource(type.filePath(bin, pth), qc));
 +        mb.put(pth, resource(files.io(files.file(pth, type), pth), qc));
@@ -2608,7 +2695,7 @@ index a81fb42990b5191c5623a8359213888c72f55232..e6dbbb63c843ec5ccf9c14722fa2ab79
        return Stores.read(in, qc, info);
      }
 diff --git a/basex-core/src/main/java/org/basex/query/func/db/DbListDetails.java b/basex-core/src/main/java/org/basex/query/func/db/DbListDetails.java
-index 6c15635615a4fe1bc8e6c36ba680c521196bbe05..2c4deb96035183b2ed625bb4ee6774e1459bf958 100644
+index 6c15635615a4fe1bc8e6c36ba680c521196bbe05..34cf512a524946621a3a2fffe8886c3fbda31fbe 100644
 --- a/basex-core/src/main/java/org/basex/query/func/db/DbListDetails.java
 +++ b/basex-core/src/main/java/org/basex/query/func/db/DbListDetails.java
 @@ -7,7 +7,6 @@ import java.io.*;
@@ -2623,7 +2710,7 @@ index 6c15635615a4fe1bc8e6c36ba680c521196bbe05..2c4deb96035183b2ed625bb4ee6774e1
      final String path = toZeroString(arg(1), qc);
  
      final Resources resources = data.resources;
-+    final ResourceFiles files = resources.files();
++    final DataFiles files = data.meta.files();
      final IntList docs = resources.docs(path);
      final StringList binaries = resources.paths(path, ResourceType.BINARY);
      final StringList values = resources.paths(path, ResourceType.VALUE);
@@ -2665,14 +2752,14 @@ index 16e5a7e0f17da1f68397bac817232c7493f05bf9..e7aaeb0950839dae7c77e33eb59b70c2
      final IntList docs = data.resources.docsAt(path);
      if(!put(docs, data.resources.files(path), options)) return;
 diff --git a/basex-core/src/main/java/org/basex/query/func/db/DbRename.java b/basex-core/src/main/java/org/basex/query/func/db/DbRename.java
-index bd79e1c3b146b25b190084e1002147350b211f0e..0c26f906d83e4a45f3742bd9834870c9447a217c 100644
+index bd79e1c3b146b25b190084e1002147350b211f0e..5a54aed26269220eec110a86e7494cfa391e4ada 100644
 --- a/basex-core/src/main/java/org/basex/query/func/db/DbRename.java
 +++ b/basex-core/src/main/java/org/basex/query/func/db/DbRename.java
 @@ -40,12 +40,12 @@ public final class DbRename extends DbAccessFn {
          updates.add(new ReplaceValue(pre, data, info, token(trg)), qc);
        }
        // rename file resources
-+      final ResourceFiles files = data.resources.files();
++      final DataFiles files = data.meta.files();
        for(final ResourceType type : Resources.BINARIES) {
 -        final IOFile src = data.meta.file(source, type);
 -        if(src != null && src.exists()) {
@@ -2698,7 +2785,7 @@ index bd79e1c3b146b25b190084e1002147350b211f0e..0c26f906d83e4a45f3742bd9834870c9
     */
 -  private void rename(final Data data, final IOFile src, final IOFile trg, final QueryContext qc)
 -      throws QueryException {
-+  private void rename(final Data data, final ResourceFiles files, final String src,
++  private void rename(final Data data, final DataFiles files, final String src,
 +      final String trg, final QueryContext qc) throws QueryException {
  
 -    if(src.isDir()) {
@@ -2746,7 +2833,7 @@ index a88b9d973129b21320a4b84f7f4d4e04e6bc1863..66e098cda1ca6b19adfde197e25afbea
            break;
          }
 diff --git a/basex-core/src/main/java/org/basex/query/up/primitives/DBNew.java b/basex-core/src/main/java/org/basex/query/up/primitives/DBNew.java
-index 2974c0e5b352256120d50cde9ac416f758eff5dd..0d975589442a9a778bb75b090b03e131648d47b3 100644
+index 2974c0e5b352256120d50cde9ac416f758eff5dd..fa0fddd4ac2e8d74d9fc766f5d13b03045caa183 100644
 --- a/basex-core/src/main/java/org/basex/query/up/primitives/DBNew.java
 +++ b/basex-core/src/main/java/org/basex/query/up/primitives/DBNew.java
 @@ -120,8 +120,9 @@ public final class DBNew {
@@ -2797,7 +2884,7 @@ index 2974c0e5b352256120d50cde9ac416f758eff5dd..0d975589442a9a778bb75b090b03e131
 -      }
 -    } else {
 -      try(DataOutput out = new DataOutput(file)) {
-+    final ResourceFiles files = d.resources.files();
++    final DataFiles files = d.meta.files();
 +    final String path = files.path(input.path, input.type);
 +    if(files.exists(path)) throw DB_CONFLICT5_X.get(info, input.path);
 +    files.write(path, os -> {
@@ -2820,7 +2907,7 @@ index 2974c0e5b352256120d50cde9ac416f758eff5dd..0d975589442a9a778bb75b090b03e131
      // insert documents
      target.insert(target.nodes(), -1, new DataClip(source));
      // move file resources
-+    final ResourceFiles srcFiles = source.resources.files(), trgFiles = target.resources.files();
++    final DataFiles srcFiles = source.meta.files(), trgFiles = target.meta.files();
      for(final ResourceType type : Resources.BINARIES) {
 -      final IOFile srcDir = source.meta.dir(type), trgDir = target.meta.dir(type);
 -      if(srcDir != null && srcDir.exists()) {
@@ -2866,7 +2953,7 @@ index 0e98190e09afb5045cff430b38f4c5c131c9679f..db908975e859613e9aa7dd83d0a7c8c9
  
    /**
 diff --git a/basex-core/src/main/java/org/basex/query/up/primitives/db/DBDelete.java b/basex-core/src/main/java/org/basex/query/up/primitives/db/DBDelete.java
-index 30ac9d9b60094b4b9cde2a9bf2af355e93111360..0d55a32099b2f440e8f4c6510b635bd1796cc280 100644
+index 30ac9d9b60094b4b9cde2a9bf2af355e93111360..d2dd8e3606fc0dee105582aa42c40b1bb63210ee 100644
 --- a/basex-core/src/main/java/org/basex/query/up/primitives/db/DBDelete.java
 +++ b/basex-core/src/main/java/org/basex/query/up/primitives/db/DBDelete.java
 @@ -4,7 +4,6 @@ import java.util.*;
@@ -2902,7 +2989,7 @@ index 30ac9d9b60094b4b9cde2a9bf2af355e93111360..0d55a32099b2f440e8f4c6510b635bd1
      super(UpdateType.DBDELETE, data, info);
 -    size = path.files();
 -    paths.put(path, type);
-+    final ResourceFiles files = data.resources.files();
++    final DataFiles files = data.meta.files();
 +    final String file = files.path(path, type);
 +    size = files.files(file);
 +    paths.put(file, type);
@@ -2910,7 +2997,7 @@ index 30ac9d9b60094b4b9cde2a9bf2af355e93111360..0d55a32099b2f440e8f4c6510b635bd1
  
    @Override
    public void apply() {
-+    final ResourceFiles files = data.resources.files();
++    final DataFiles files = data.meta.files();
      paths.forEach((path, tp) -> {
 -      path.delete();
 -      path.parent().deleteEmpty(data.meta.dir(tp));
@@ -2921,7 +3008,7 @@ index 30ac9d9b60094b4b9cde2a9bf2af355e93111360..0d55a32099b2f440e8f4c6510b635bd1
    }
  
 diff --git a/basex-core/src/main/java/org/basex/query/up/primitives/db/DBPut.java b/basex-core/src/main/java/org/basex/query/up/primitives/db/DBPut.java
-index 58c9ecf60696b27959f6f00a1cec3238c1783e26..9207b8a97bd8ddae8571774374f790c406109d49 100644
+index 58c9ecf60696b27959f6f00a1cec3238c1783e26..aa96fa981e36127c12c77475c9667e3f7acad16d 100644
 --- a/basex-core/src/main/java/org/basex/query/up/primitives/db/DBPut.java
 +++ b/basex-core/src/main/java/org/basex/query/up/primitives/db/DBPut.java
 @@ -8,7 +8,6 @@ import java.io.*;
@@ -2936,7 +3023,7 @@ index 58c9ecf60696b27959f6f00a1cec3238c1783e26..9207b8a97bd8ddae8571774374f790c4
  
    @Override
    public void apply() throws QueryException {
-+    final ResourceFiles files = data.resources.files();
++    final DataFiles files = data.meta.files();
      for(final byte[] path : paths) {
 -      final IOFile bin = data.meta.file(string(path), ResourceType.VALUE);
 -      if(bin.isDir()) throw DB_PATH_DIR_X.get(info, path);
@@ -2954,14 +3041,14 @@ index 58c9ecf60696b27959f6f00a1cec3238c1783e26..9207b8a97bd8ddae8571774374f790c4
          throw UPDBPUT_X.get(info, path).cause(ex);
        }
 diff --git a/basex-core/src/main/java/org/basex/query/up/primitives/db/DBPutBinary.java b/basex-core/src/main/java/org/basex/query/up/primitives/db/DBPutBinary.java
-index 9acf04ff06a4714264fbbb14fdfb505307a9a351..648a16b194e5d2936660f7159ac5f755815fa9bd 100644
+index 9acf04ff06a4714264fbbb14fdfb505307a9a351..a6a461866d2a4d349fba872585f3ee11e7222c5f 100644
 --- a/basex-core/src/main/java/org/basex/query/up/primitives/db/DBPutBinary.java
 +++ b/basex-core/src/main/java/org/basex/query/up/primitives/db/DBPutBinary.java
 @@ -40,13 +40,14 @@ public final class DBPutBinary extends DBUpdate {
  
    @Override
    public void apply() throws QueryException {
-+    final ResourceFiles files = data.resources.files();
++    final DataFiles files = data.meta.files();
      for(final byte[] path : paths) {
 -      final IOFile bin = data.meta.file(string(path), ResourceType.BINARY);
 -      if(bin.isDir()) throw DB_PATH_DIR_X.get(info, path);
@@ -2976,23 +3063,22 @@ index 9acf04ff06a4714264fbbb14fdfb505307a9a351..648a16b194e5d2936660f7159ac5f755
          throw UPDBPUT_X.get(info, path).cause(ex);
        }
 diff --git a/basex-core/src/main/java/org/basex/query/up/primitives/db/DBRename.java b/basex-core/src/main/java/org/basex/query/up/primitives/db/DBRename.java
-index f56b7e7b125c552ed8dea467f564157584cea377..f408a459e5db1945dcf29f1b4677abc8395d9010 100644
+index f56b7e7b125c552ed8dea467f564157584cea377..05ae4c0995df5eb5283057feed485cfd74355994 100644
 --- a/basex-core/src/main/java/org/basex/query/up/primitives/db/DBRename.java
 +++ b/basex-core/src/main/java/org/basex/query/up/primitives/db/DBRename.java
-@@ -7,7 +7,7 @@ import java.util.*;
+@@ -7,7 +7,6 @@ import java.util.*;
  import java.util.Map.Entry;
  
  import org.basex.data.*;
 -import org.basex.io.*;
-+import org.basex.index.resource.*;
  import org.basex.query.*;
  import org.basex.query.func.*;
  import org.basex.query.up.primitives.*;
-@@ -37,12 +37,17 @@ public final class DBRename extends DBUpdate {
+@@ -37,12 +36,17 @@ public final class DBRename extends DBUpdate {
  
    @Override
    public void apply() throws QueryException {
-+    final ResourceFiles files = data.resources.files();
++    final DataFiles files = data.meta.files();
 +    // a file cannot be moved onto itself: reject the update before any file is changed
      for(final Entry<String, String> entry : map.entrySet()) {
 -      final IOFile src = new IOFile(entry.getKey()), trg = new IOFile(entry.getValue());
