@@ -1,0 +1,37 @@
+  same CREATE DB m <a/> -> ok Database 'm' created.
+  DIFF BINARY PUT TO b <in>/a.bin -> ok Query executed.
+       mem: BINARY PUT TO b <in>/a.bin -> ERR Command is not available in main memory mode.
+  DIFF BINARY PUT TO x/y <in>/a.bin -> ok Query executed.
+       mem: BINARY PUT TO x/y <in>/a.bin -> ERR Command is not available in main memory mode.
+  DIFF BINARY PUT TO y <in>/a.bin -> ok Query executed.
+       mem: BINARY PUT TO y <in>/a.bin -> ERR Command is not available in main memory mode.
+  DIFF BINARY PUT TO b/c <in>/a.bin -> ERR raw/b
+       mem: BINARY PUT TO b/c <in>/a.bin -> ERR Command is not available in main memory mode.
+  DIFF BINARY PUT TO b/c/d <in>/a.bin -> ERR raw/b/c: Not a directory
+       mem: BINARY PUT TO b/c/d <in>/a.bin -> ERR Command is not available in main memory mode.
+  DIFF BINARY PUT TO b/c/d/e <in>/a.bin -> ERR raw/b/c: Not a directory
+       mem: BINARY PUT TO b/c/d/e <in>/a.bin -> ERR Command is not available in main memory mode.
+  DIFF BINARY PUT TO b/c/d/e/f <in>/a.bin -> ERR raw/b/c/d: Not a directory
+       mem: BINARY PUT TO b/c/d/e/f <in>/a.bin -> ERR Command is not available in main memory mode.
+  DIFF BINARY PUT TO x/y/z <in>/a.bin -> ERR raw/x/y
+       mem: BINARY PUT TO x/y/z <in>/a.bin -> ERR Command is not available in main memory mode.
+  DIFF BINARY PUT TO x/y/z/w <in>/a.bin -> ERR raw/x/y/z: Not a directory
+       mem: BINARY PUT TO x/y/z/w <in>/a.bin -> ERR Command is not available in main memory mode.
+  DIFF ADD TO y/ <in>/dir -> ERR raw/y/sub: Not a directory
+       mem: ADD TO y/ <in>/dir -> ERR Command is not available in main memory mode.
+  DIFF ADD TO y/z/ <in>/dir/sub -> ERR raw/y/z: Not a directory
+       mem: ADD TO y/z/ <in>/dir/sub -> ERR Command is not available in main memory mode.
+  DIFF ADD TO y/z/w/ <in>/dir/sub -> ERR raw/y/z: Not a directory
+       mem: ADD TO y/z/w/ <in>/dir/sub -> ERR Command is not available in main memory mode.
+  DIFF ADD TO b/ <in>/dir/sub -> ERR raw/b
+       mem: ADD TO b/ <in>/dir/sub -> ERR Command is not available in main memory mode.
+  DIFF ADD TO b/x.txt <in>/dir/c.txt -> ERR raw/b
+       mem: ADD TO b/x.txt <in>/dir/c.txt -> ERR Command is not available in main memory mode.
+  DIFF ADD TO b/c/x.txt <in>/dir/c.txt -> ERR raw/b/c: Not a directory
+       mem: ADD TO b/c/x.txt <in>/dir/c.txt -> ERR Command is not available in main memory mode.
+  DIFF RENAME x/y b/c/d -> ERR Name 'b/c/d' is invalid. 1 resource(s) renamed.
+       mem: RENAME x/y b/c/d -> ok 0 resource(s) renamed.
+  DIFF db:put-binary('m', xs:hexBinary('01'), 'b/c/d') -> ERR Stopped at /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/work/proof/pristine/basex-core/, 1/14: [FOUP0002] Resource 'b/c/d' cannot be written.
+       mem: db:put-binary('m', xs:hexBinary('01'), 'b/c/d') -> ERR Stopped at /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/work/proof/pristine/basex-core/, 1/14: [db:mainmem] Database 'm' is in main memory.
+  DIFF db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml b binary x/y binary y binary]
+       mem: db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml]

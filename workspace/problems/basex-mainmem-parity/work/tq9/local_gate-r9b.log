@@ -1,0 +1,7 @@
+== build olympus-local-basex-mainmem-parity
+PASS test-base rc=0 cases=968 failed=0 skipped=1 passed=967
+PASS test-new rc=1 cases=14 failed=14 skipped=0 passed=0
+cases=14 failed=14 skipped=0 passed=0
+PASS combined-base rc=0 cases=968 failed=0 skipped=1 passed=967
+PASS combined-new rc=0 cases=14 failed=0 skipped=0 passed=14
+ALL 4 CELLS PASS

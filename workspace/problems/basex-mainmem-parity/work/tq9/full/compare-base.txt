@@ -1,0 +1,21 @@
+classes sol 252 base 253
+only in base: ['org.basex.core.SelfPutProbeef072fTest']
+only in sol: []
+DIFF org.basex.core.MainMemDatabaseef072fTest#binaryResources sol= pass base= fail
+DIFF org.basex.core.MainMemDatabaseef072fTest#fullTextIndexHistories sol= pass base= fail
+DIFF org.basex.core.MainMemDatabaseef072fTest#fullTextIndexIncludes sol= pass base= fail
+DIFF org.basex.core.MainMemDatabaseef072fTest#fullTextIndexLifecycle sol= pass base= fail
+DIFF org.basex.core.MainMemDatabaseef072fTest#fullTextIndexOptions sol= pass base= fail
+DIFF org.basex.core.MainMemDatabaseef072fTest#fullTextIndexUpdates sol= pass base= fail
+DIFF org.basex.core.MainMemDatabaseef072fTest#fullTextQueryOptions sol= pass base= fail
+DIFF org.basex.core.MainMemDatabaseef072fTest#noFiles sol= pass base= fail
+DIFF org.basex.core.MainMemDatabaseef072fTest#rawResources sol= pass base= fail
+DIFF org.basex.core.MainMemDatabaseef072fTest#resourceErrors sol= pass base= fail
+DIFF org.basex.core.MainMemDatabaseef072fTest#resourceExport sol= pass base= fail
+DIFF org.basex.core.MainMemDatabaseef072fTest#resourceListings sol= pass base= fail
+DIFF org.basex.core.MainMemDatabaseef072fTest#samePath sol= pass base= fail
+DIFF org.basex.core.MainMemDatabaseef072fTest#valueResources sol= pass base= fail
+DIFF org.basex.core.SelfPutProbeef072fTest#probe sol= None base= pass
+cases in both: 3895 total sol: 3895
+solution failures: []
+solution skips: ['org.basex.query.func.XQueryModuleConcurrencyTest#stopForkJoin', 'org.basex.index.IndexCacheTest#testPerformance']

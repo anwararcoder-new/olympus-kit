@@ -1,0 +1,180 @@
+diff --git a/basex-api/.project b/basex-api/.project
+index 802e233343..5ce3c74186 100644
+--- a/basex-api/.project
++++ b/basex-api/.project
+@@ -26,4 +26,15 @@
+ 		<nature>org.eclipse.jdt.core.javanature</nature>
+ 		<nature>net.sf.eclipsecs.core.CheckstyleNature</nature>
+ 	</natures>
++	<filteredResources>
++		<filter>
++			<id>1796461469109</id>
++			<name></name>
++			<type>30</type>
++			<matcher>
++				<id>org.eclipse.core.resources.regexFilterMatcher</id>
++				<arguments>node_modules|\.git|__CREATED_BY_JAVA_LANGUAGE_SERVER__</arguments>
++			</matcher>
++		</filter>
++	</filteredResources>
+ </projectDescription>
+diff --git a/basex-core/.project b/basex-core/.project
+index 3b9c2d855d..8791d7e8e4 100644
+--- a/basex-core/.project
++++ b/basex-core/.project
+@@ -26,4 +26,15 @@
+ 		<nature>org.eclipse.jdt.core.javanature</nature>
+ 		<nature>net.sf.eclipsecs.core.CheckstyleNature</nature>
+ 	</natures>
++	<filteredResources>
++		<filter>
++			<id>1796461468954</id>
++			<name></name>
++			<type>30</type>
++			<matcher>
++				<id>org.eclipse.core.resources.regexFilterMatcher</id>
++				<arguments>node_modules|\.git|__CREATED_BY_JAVA_LANGUAGE_SERVER__</arguments>
++			</matcher>
++		</filter>
++	</filteredResources>
+ </projectDescription>
+diff --git a/basex-modules/.project b/basex-modules/.project
+index ee561f07cb..a92f84789f 100644
+--- a/basex-modules/.project
++++ b/basex-modules/.project
+@@ -14,4 +14,15 @@
+ 	<natures>
+ 		<nature>org.eclipse.m2e.core.maven2Nature</nature>
+ 	</natures>
++	<filteredResources>
++		<filter>
++			<id>1796461469114</id>
++			<name></name>
++			<type>30</type>
++			<matcher>
++				<id>org.eclipse.core.resources.regexFilterMatcher</id>
++				<arguments>node_modules|\.git|__CREATED_BY_JAVA_LANGUAGE_SERVER__</arguments>
++			</matcher>
++		</filter>
++	</filteredResources>
+ </projectDescription>
+diff --git a/basex-modules/chat/.project b/basex-modules/chat/.project
+index 78029d9cf5..edb5417ce7 100644
+--- a/basex-modules/chat/.project
++++ b/basex-modules/chat/.project
+@@ -20,4 +20,15 @@
+ 		<nature>org.eclipse.jdt.core.javanature</nature>
+ 		<nature>org.eclipse.m2e.core.maven2Nature</nature>
+ 	</natures>
++	<filteredResources>
++		<filter>
++			<id>1796461469118</id>
++			<name></name>
++			<type>30</type>
++			<matcher>
++				<id>org.eclipse.core.resources.regexFilterMatcher</id>
++				<arguments>node_modules|\.git|__CREATED_BY_JAVA_LANGUAGE_SERVER__</arguments>
++			</matcher>
++		</filter>
++	</filteredResources>
+ </projectDescription>
+diff --git a/basex-modules/dba/.project b/basex-modules/dba/.project
+index 81a41fc301..5fb0026493 100644
+--- a/basex-modules/dba/.project
++++ b/basex-modules/dba/.project
+@@ -20,4 +20,15 @@
+ 		<nature>org.eclipse.jdt.core.javanature</nature>
+ 		<nature>org.eclipse.m2e.core.maven2Nature</nature>
+ 	</natures>
++	<filteredResources>
++		<filter>
++			<id>1796461469121</id>
++			<name></name>
++			<type>30</type>
++			<matcher>
++				<id>org.eclipse.core.resources.regexFilterMatcher</id>
++				<arguments>node_modules|\.git|__CREATED_BY_JAVA_LANGUAGE_SERVER__</arguments>
++			</matcher>
++		</filter>
++	</filteredResources>
+ </projectDescription>
+diff --git a/basex-modules/geo/.project b/basex-modules/geo/.project
+index 7a3f06530d..d8194f96df 100644
+--- a/basex-modules/geo/.project
++++ b/basex-modules/geo/.project
+@@ -26,4 +26,15 @@
+ 		<nature>org.eclipse.m2e.core.maven2Nature</nature>
+ 		<nature>net.sf.eclipsecs.core.CheckstyleNature</nature>
+ 	</natures>
++	<filteredResources>
++		<filter>
++			<id>1796461469125</id>
++			<name></name>
++			<type>30</type>
++			<matcher>
++				<id>org.eclipse.core.resources.regexFilterMatcher</id>
++				<arguments>node_modules|\.git|__CREATED_BY_JAVA_LANGUAGE_SERVER__</arguments>
++			</matcher>
++		</filter>
++	</filteredResources>
+ </projectDescription>
+diff --git a/basex-modules/mail/.project b/basex-modules/mail/.project
+index e3e9550e45..0db4084ed4 100644
+--- a/basex-modules/mail/.project
++++ b/basex-modules/mail/.project
+@@ -26,4 +26,15 @@
+ 		<nature>org.eclipse.jdt.core.javanature</nature>
+ 		<nature>net.sf.eclipsecs.core.CheckstyleNature</nature>
+ 	</natures>
++	<filteredResources>
++		<filter>
++			<id>1796461469129</id>
++			<name></name>
++			<type>30</type>
++			<matcher>
++				<id>org.eclipse.core.resources.regexFilterMatcher</id>
++				<arguments>node_modules|\.git|__CREATED_BY_JAVA_LANGUAGE_SERVER__</arguments>
++			</matcher>
++		</filter>
++	</filteredResources>
+ </projectDescription>
+diff --git a/basex-modules/sftp/.project b/basex-modules/sftp/.project
+index cb5d72da45..a6375aecb6 100644
+--- a/basex-modules/sftp/.project
++++ b/basex-modules/sftp/.project
+@@ -26,4 +26,15 @@
+ 		<nature>org.eclipse.jdt.core.javanature</nature>
+ 		<nature>net.sf.eclipsecs.core.CheckstyleNature</nature>
+ 	</natures>
++	<filteredResources>
++		<filter>
++			<id>1796461469133</id>
++			<name></name>
++			<type>30</type>
++			<matcher>
++				<id>org.eclipse.core.resources.regexFilterMatcher</id>
++				<arguments>node_modules|\.git|__CREATED_BY_JAVA_LANGUAGE_SERVER__</arguments>
++			</matcher>
++		</filter>
++	</filteredResources>
+ </projectDescription>
+diff --git a/basex-modules/webdav/.project b/basex-modules/webdav/.project
+index cf55396cc0..b8e483f7d3 100644
+--- a/basex-modules/webdav/.project
++++ b/basex-modules/webdav/.project
+@@ -20,4 +20,15 @@
+ 		<nature>org.eclipse.jdt.core.javanature</nature>
+ 		<nature>org.eclipse.m2e.core.maven2Nature</nature>
+ 	</natures>
++	<filteredResources>
++		<filter>
++			<id>1796461469136</id>
++			<name></name>
++			<type>30</type>
++			<matcher>
++				<id>org.eclipse.core.resources.regexFilterMatcher</id>
++				<arguments>node_modules|\.git|__CREATED_BY_JAVA_LANGUAGE_SERVER__</arguments>
++			</matcher>
++		</filter>
++	</filteredResources>
+ </projectDescription>

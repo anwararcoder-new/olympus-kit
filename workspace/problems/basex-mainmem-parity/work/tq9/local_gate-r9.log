@@ -1,0 +1,26 @@
+== build olympus-local-basex-mainmem-parity
+PASS test-base rc=0 cases=968 failed=0 skipped=1 passed=967
+PASS test-new rc=1 cases=14 failed=14 skipped=0 passed=0
+cases=14 failed=14 skipped=0 passed=0
+PASS combined-base rc=0 cases=968 failed=0 skipped=1 passed=967
+FAIL combined-new rc=1 (expected zero) cases=14 failed=1 skipped=0 passed=13
+[INFO] 
+[ERROR] Tests run: 14, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  24.590 s
+[INFO] Finished at: 2026-12-05T09:38:32Z
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project basex: There are test failures.
+[ERROR] 
+[ERROR] See /app/basex-core/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

@@ -1,0 +1,579 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------------< org.basex:basex >---------------------------
+[INFO] Building BaseX Core 13.2-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-maven) @ basex ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] 
+[INFO] --- buildnumber:3.4.0:create (default) @ basex ---
+[INFO] maven is executed in offline mode, Updating project files from SCM: skipped.
+[INFO] ShortRevision tag detected. The value is '7'.
+[INFO] Storing buildNumber: 15d4e61 at timestamp: 1796461632250
+[WARNING] Cannot get the branch information from the git repository: 
+Detecting the current branch failed: fatal: ref HEAD is not a symbolic ref
+
+[INFO] ShortRevision tag detected. The value is '7'.
+[INFO] Storing scmBranch: UNKNOWN
+[INFO] 
+[INFO] --- resources:3.4.0:resources (default-resources) @ basex ---
+[INFO] Copying 293 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- flatten:1.10.0:flatten (flatten) @ basex ---
+[INFO] Generating flattened POM of project org.basex:basex:jar:13.2-SNAPSHOT...
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ basex ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.4.0:testResources (default-testResources) @ basex ---
+[INFO] Copying 118 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ basex ---
+[WARNING] I/O error reading dependency state: /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/target/classes: java.nio.file.NoSuchFileException: /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/target/classes/org/basex/query/ExprCaches.class
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 262 source files with javac [debug release 21] to target/test-classes
+[INFO] Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/BaseXStandaloneTest.java:[3,29] cannot find symbol
+  symbol:   class Token
+  location: package org.basex.util
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/api/client/XdmInfoTest.java:[109,23] cannot find symbol
+  symbol:   class ServerCmd
+  location: class org.basex.api.client.XdmInfoTest.TestSession
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/build/AddBinaryOptionTest.java:[27,24] cannot find symbol
+  symbol:   class StringList
+  location: class org.basex.build.AddBinaryOptionTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/build/JsonParserTest.java:[365,18] cannot find symbol
+  symbol:   class XNode
+  location: class org.basex.build.JsonParserTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/build/JsonParserTest.java:[383,18] cannot find symbol
+  symbol:   class XNode
+  location: class org.basex.build.JsonParserTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/build/JsonParserTest.java:[412,18] cannot find symbol
+  symbol:   class XNode
+  location: class org.basex.build.JsonParserTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/build/JsonParserTest.java:[437,18] cannot find symbol
+  symbol:   class XNode
+  location: class org.basex.build.JsonParserTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/build/JsonParserTest.java:[448,35] cannot find symbol
+  symbol:   class XNode
+  location: class org.basex.build.JsonParserTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/build/SpillBuilderTest.java:[4,35] cannot find symbol
+  symbol:   class Function
+  location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/build/SpillBuilderTest.java:[5,29] cannot find symbol
+  symbol:   class Token
+  location: package org.basex.util
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/core/CatalogTest.java:[4,35] cannot find symbol
+  symbol:   class Function
+  location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/core/CommandTest.java:[3,35] cannot find symbol
+  symbol:   class Function
+  location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/core/LocalReadWriteTest.java:[3,35] cannot find symbol
+  symbol:   class Function
+  location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java:[4,29] cannot find symbol
+  symbol:   class Token
+  location: package org.basex.util
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java:[63,24] cannot find symbol
+  symbol:   class Option
+  location: class org.basex.core.MainMemDatabaseef072fTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/core/PermissionTest.java:[4,35] cannot find symbol
+  symbol:   class Function
+  location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/core/locks/CommandLockingTest.java:[3,35] cannot find symbol
+  symbol:   class Function
+  location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/core/locks/LockOrderTest.java:[3,35] cannot find symbol
+  symbol:   class Function
+  location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/core/locks/NonLockingTest.java:[3,35] cannot find symbol
+  symbol:   class Function
+  location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/data/DataUpdateTest.java:[3,29] cannot find symbol
+  symbol:   class Token
+  location: package org.basex.util
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/data/IdPreMapTest.java:[33,11] cannot find symbol
+  symbol:   class IntList
+  location: class org.basex.data.IdPreMapTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/data/IdPreMapTest.java:[35,11] cannot find symbol
+  symbol:   class IntList
+  location: class org.basex.data.IdPreMapTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/data/IndexTest.java:[3,35] cannot find symbol
+  symbol:   class Function
+  location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/data/LegacyStorageTest.java:[3,35] cannot find symbol
+  symbol:   class Function
+  location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/data/MetaUpdateTest.java:[4,35] cannot find symbol
+  symbol:   class Function
+  location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/data/StatisticsTest.java:[4,35] cannot find symbol
+  symbol:   class Function
+  location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/data/StatisticsTest.java:[9,28] package org.basex.query.expr.index does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/data/StoreTest.java:[3,35] cannot find symbol
+  symbol:   class Function
+  location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/gui/text/SearchTest.java:[3,29] cannot find symbol
+  symbol:   class Token
+  location: package org.basex.util
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/gui/text/SyntaxXQueryTest.java:[685,18] cannot find symbol
+  symbol:   class StringList
+  location: class org.basex.gui.text.SyntaxXQueryTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/gui/text/SyntaxXQueryTest.java:[695,18] cannot find symbol
+  symbol:   class StringList
+  location: class org.basex.gui.text.SyntaxXQueryTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/gui/text/SyntaxXQueryTest.java:[14,28] package org.basex.query.util.pkg does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/gui/text/TextLineCacheTest.java:[3,29] cannot find symbol
+  symbol:   class Token
+  location: package org.basex.util
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/index/IndexCacheTest.java:[3,29] cannot find symbol
+  symbol:   class Token
+  location: package org.basex.util
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/index/IndexUpdateConcurrencyTest.java:[3,35] cannot find symbol
+  symbol:   class Function
+  location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/index/ValueIndexTest.java:[3,35] cannot find symbol
+  symbol:   class Function
+  location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/index/ValueIndexTest.java:[4,29] cannot find symbol
+  symbol:   class Token
+  location: package org.basex.util
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/index/ValueIndexTest.java:[16,22] package org.basex.util.hash does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/index/ft/FTIndexUpdateTest.java:[3,35] cannot find symbol
+  symbol:   class Function
+  location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/index/value/SegmentedValuesConcurrencyTest.java:[3,35] cannot find symbol
+  symbol:   class Function
+  location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/index/value/SegmentedValuesTest.java:[3,35] cannot find symbol
+  symbol:   class Function
+  location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/io/parse/json/JsonStringConverter.java:[19,17] cannot find symbol
+  symbol:   class TokenBuilder
+  location: class org.basex.io.parse.json.JsonStringConverter
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/io/parse/json/JsonStringConverter.java:[28,67] cannot find symbol
+  symbol:   class TokenBuilder
+  location: class org.basex.io.parse.json.JsonStringConverter
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/io/parse/json/JsonStringConverter.java:[146,13] cannot find symbol
+  symbol:   class Item
+  location: class org.basex.io.parse.json.JsonStringConverter
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/FTWildcardTest.java:[3,29] cannot find symbol
+  symbol:   class Token
+  location: package org.basex.util
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/FTWildcardTest.java:[6,28] package org.basex.query.expr.ft does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/IterTest.java:[13,23] package org.basex.query.iter does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/ModuleTest.java:[29,24] cannot find symbol
+  symbol:   class UriResolver
+  location: class org.basex.query.ModuleTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/ModuleTest.java:[269,73] cannot find symbol
+  symbol:   class UriResolver
+  location: class org.basex.query.ModuleTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/ModuleTest.java:[285,18] cannot find symbol
+  symbol:   class UriResolver
+  location: class org.basex.query.ModuleTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/NamespaceTest.java:[5,35] cannot find symbol
+  symbol:   class Function
+  location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/NamespaceTest.java:[6,29] cannot find symbol
+  symbol:   class Token
+  location: package org.basex.util
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/NamespaceTest.java:[16,28] package org.basex.query.expr.index does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[3,41] package org.basex.query.value.type does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[4,41] package org.basex.query.value.type does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[5,41] package org.basex.query.value.type does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[6,41] package org.basex.query.value.type does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[7,41] package org.basex.query.value.type does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[28,24] cannot find symbol
+  symbol:   class Occ
+  location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[30,24] cannot find symbol
+  symbol:   class SeqType
+  location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[32,24] cannot find symbol
+  symbol:   class SeqType
+  location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[34,24] cannot find symbol
+  symbol:   class SeqType
+  location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[36,24] cannot find symbol
+  symbol:   class SeqType
+  location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[39,24] cannot find symbol
+  symbol:   class SeqType
+  location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[41,24] cannot find symbol
+  symbol:   class SeqType
+  location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[43,24] cannot find symbol
+  symbol:   class SeqType
+  location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[45,24] cannot find symbol
+  symbol:   class SeqType
+  location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[47,24] cannot find symbol
+  symbol:   class SeqType
+  location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[49,24] cannot find symbol
+  symbol:   class SeqType
+  location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[52,24] cannot find symbol
+  symbol:   class SeqType
+  location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[55,24] cannot find symbol
+  symbol:   class SeqType
+  location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[111,37] cannot find symbol
+  symbol:   class Occ
+  location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[111,69] cannot find symbol
+  symbol:   class Occ
+  location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[111,74] cannot find symbol
+  symbol:   class Occ
+  location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[111,79] cannot find symbol
+  symbol:   class Occ
+  location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[1170,37] cannot find symbol
+  symbol:   class SeqType
+  location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[1170,56] cannot find symbol
+  symbol:   class SeqType
+  location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[1171,13] cannot find symbol
+  symbol:   class SeqType
+  location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[1171,48] cannot find symbol
+  symbol:   class SeqType
+  location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[1171,57] cannot find symbol
+  symbol:   class SeqType
+  location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[1171,66] cannot find symbol
+  symbol:   class SeqType
+  location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[1199,37] cannot find symbol
+  symbol:   class SeqType
+  location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[1199,66] cannot find symbol
+  symbol:   class SeqType
+  location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[1199,75] cannot find symbol
+  symbol:   class SeqType
+  location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[1199,84] cannot find symbol
+  symbol:   class SeqType
+  location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[12,28] package org.basex.query.expr.path does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[13,28] package org.basex.query.util.list does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[15,29] package org.basex.query.value.type does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[17,22] package org.basex.util.hash does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SerializerTest.java:[8,1] cannot access org.basex.util.options.Options
+  class file for org.basex.util.options.Options not found
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/TraceTest.java:[3,35] cannot find symbol
+  symbol:   class Function
+  location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/ast/FuncItemTest.java:[4,35] cannot find symbol
+  symbol:   class Function
+  location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/ast/InlineTest.java:[8,28] package org.basex.query.expr.gflwor does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/ast/NonDeterministicTest.java:[4,35] cannot find symbol
+  symbol:   class Function
+  location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/ast/NonDeterministicTest.java:[12,28] package org.basex.query.expr.gflwor does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/ast/NonDeterministicTest.java:[15,28] package org.basex.query.func.util does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/ast/RecursionTest.java:[4,35] cannot find symbol
+  symbol:   class Function
+  location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/ast/RewritingsTest.java:[4,35] cannot find symbol
+  symbol:   class Function
+  location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/ast/RewritingsTest.java:[10,28] cannot find symbol
+  symbol:   class List
+  location: package org.basex.query.expr
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/ast/RewritingsTest.java:[11,28] package org.basex.query.expr.constr does not exist
+[INFO] 100 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  42.717 s
+[INFO] Finished at: 2026-12-05T09:07:53Z
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.16.0:testCompile (default-testCompile) on project basex: Compilation failure: Compilation failure: 
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/BaseXStandaloneTest.java:[3,29] cannot find symbol
+[ERROR]   symbol:   class Token
+[ERROR]   location: package org.basex.util
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/api/client/XdmInfoTest.java:[109,23] cannot find symbol
+[ERROR]   symbol:   class ServerCmd
+[ERROR]   location: class org.basex.api.client.XdmInfoTest.TestSession
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/build/AddBinaryOptionTest.java:[27,24] cannot find symbol
+[ERROR]   symbol:   class StringList
+[ERROR]   location: class org.basex.build.AddBinaryOptionTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/build/JsonParserTest.java:[365,18] cannot find symbol
+[ERROR]   symbol:   class XNode
+[ERROR]   location: class org.basex.build.JsonParserTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/build/JsonParserTest.java:[383,18] cannot find symbol
+[ERROR]   symbol:   class XNode
+[ERROR]   location: class org.basex.build.JsonParserTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/build/JsonParserTest.java:[412,18] cannot find symbol
+[ERROR]   symbol:   class XNode
+[ERROR]   location: class org.basex.build.JsonParserTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/build/JsonParserTest.java:[437,18] cannot find symbol
+[ERROR]   symbol:   class XNode
+[ERROR]   location: class org.basex.build.JsonParserTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/build/JsonParserTest.java:[448,35] cannot find symbol
+[ERROR]   symbol:   class XNode
+[ERROR]   location: class org.basex.build.JsonParserTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/build/SpillBuilderTest.java:[4,35] cannot find symbol
+[ERROR]   symbol:   class Function
+[ERROR]   location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/build/SpillBuilderTest.java:[5,29] cannot find symbol
+[ERROR]   symbol:   class Token
+[ERROR]   location: package org.basex.util
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/core/CatalogTest.java:[4,35] cannot find symbol
+[ERROR]   symbol:   class Function
+[ERROR]   location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/core/CommandTest.java:[3,35] cannot find symbol
+[ERROR]   symbol:   class Function
+[ERROR]   location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/core/LocalReadWriteTest.java:[3,35] cannot find symbol
+[ERROR]   symbol:   class Function
+[ERROR]   location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java:[4,29] cannot find symbol
+[ERROR]   symbol:   class Token
+[ERROR]   location: package org.basex.util
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java:[63,24] cannot find symbol
+[ERROR]   symbol:   class Option
+[ERROR]   location: class org.basex.core.MainMemDatabaseef072fTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/core/PermissionTest.java:[4,35] cannot find symbol
+[ERROR]   symbol:   class Function
+[ERROR]   location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/core/locks/CommandLockingTest.java:[3,35] cannot find symbol
+[ERROR]   symbol:   class Function
+[ERROR]   location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/core/locks/LockOrderTest.java:[3,35] cannot find symbol
+[ERROR]   symbol:   class Function
+[ERROR]   location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/core/locks/NonLockingTest.java:[3,35] cannot find symbol
+[ERROR]   symbol:   class Function
+[ERROR]   location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/data/DataUpdateTest.java:[3,29] cannot find symbol
+[ERROR]   symbol:   class Token
+[ERROR]   location: package org.basex.util
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/data/IdPreMapTest.java:[33,11] cannot find symbol
+[ERROR]   symbol:   class IntList
+[ERROR]   location: class org.basex.data.IdPreMapTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/data/IdPreMapTest.java:[35,11] cannot find symbol
+[ERROR]   symbol:   class IntList
+[ERROR]   location: class org.basex.data.IdPreMapTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/data/IndexTest.java:[3,35] cannot find symbol
+[ERROR]   symbol:   class Function
+[ERROR]   location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/data/LegacyStorageTest.java:[3,35] cannot find symbol
+[ERROR]   symbol:   class Function
+[ERROR]   location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/data/MetaUpdateTest.java:[4,35] cannot find symbol
+[ERROR]   symbol:   class Function
+[ERROR]   location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/data/StatisticsTest.java:[4,35] cannot find symbol
+[ERROR]   symbol:   class Function
+[ERROR]   location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/data/StatisticsTest.java:[9,28] package org.basex.query.expr.index does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/data/StoreTest.java:[3,35] cannot find symbol
+[ERROR]   symbol:   class Function
+[ERROR]   location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/gui/text/SearchTest.java:[3,29] cannot find symbol
+[ERROR]   symbol:   class Token
+[ERROR]   location: package org.basex.util
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/gui/text/SyntaxXQueryTest.java:[685,18] cannot find symbol
+[ERROR]   symbol:   class StringList
+[ERROR]   location: class org.basex.gui.text.SyntaxXQueryTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/gui/text/SyntaxXQueryTest.java:[695,18] cannot find symbol
+[ERROR]   symbol:   class StringList
+[ERROR]   location: class org.basex.gui.text.SyntaxXQueryTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/gui/text/SyntaxXQueryTest.java:[14,28] package org.basex.query.util.pkg does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/gui/text/TextLineCacheTest.java:[3,29] cannot find symbol
+[ERROR]   symbol:   class Token
+[ERROR]   location: package org.basex.util
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/index/IndexCacheTest.java:[3,29] cannot find symbol
+[ERROR]   symbol:   class Token
+[ERROR]   location: package org.basex.util
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/index/IndexUpdateConcurrencyTest.java:[3,35] cannot find symbol
+[ERROR]   symbol:   class Function
+[ERROR]   location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/index/ValueIndexTest.java:[3,35] cannot find symbol
+[ERROR]   symbol:   class Function
+[ERROR]   location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/index/ValueIndexTest.java:[4,29] cannot find symbol
+[ERROR]   symbol:   class Token
+[ERROR]   location: package org.basex.util
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/index/ValueIndexTest.java:[16,22] package org.basex.util.hash does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/index/ft/FTIndexUpdateTest.java:[3,35] cannot find symbol
+[ERROR]   symbol:   class Function
+[ERROR]   location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/index/value/SegmentedValuesConcurrencyTest.java:[3,35] cannot find symbol
+[ERROR]   symbol:   class Function
+[ERROR]   location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/index/value/SegmentedValuesTest.java:[3,35] cannot find symbol
+[ERROR]   symbol:   class Function
+[ERROR]   location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/io/parse/json/JsonStringConverter.java:[19,17] cannot find symbol
+[ERROR]   symbol:   class TokenBuilder
+[ERROR]   location: class org.basex.io.parse.json.JsonStringConverter
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/io/parse/json/JsonStringConverter.java:[28,67] cannot find symbol
+[ERROR]   symbol:   class TokenBuilder
+[ERROR]   location: class org.basex.io.parse.json.JsonStringConverter
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/io/parse/json/JsonStringConverter.java:[146,13] cannot find symbol
+[ERROR]   symbol:   class Item
+[ERROR]   location: class org.basex.io.parse.json.JsonStringConverter
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/FTWildcardTest.java:[3,29] cannot find symbol
+[ERROR]   symbol:   class Token
+[ERROR]   location: package org.basex.util
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/FTWildcardTest.java:[6,28] package org.basex.query.expr.ft does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/IterTest.java:[13,23] package org.basex.query.iter does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/ModuleTest.java:[29,24] cannot find symbol
+[ERROR]   symbol:   class UriResolver
+[ERROR]   location: class org.basex.query.ModuleTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/ModuleTest.java:[269,73] cannot find symbol
+[ERROR]   symbol:   class UriResolver
+[ERROR]   location: class org.basex.query.ModuleTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/ModuleTest.java:[285,18] cannot find symbol
+[ERROR]   symbol:   class UriResolver
+[ERROR]   location: class org.basex.query.ModuleTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/NamespaceTest.java:[5,35] cannot find symbol
+[ERROR]   symbol:   class Function
+[ERROR]   location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/NamespaceTest.java:[6,29] cannot find symbol
+[ERROR]   symbol:   class Token
+[ERROR]   location: package org.basex.util
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/NamespaceTest.java:[16,28] package org.basex.query.expr.index does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[3,41] package org.basex.query.value.type does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[4,41] package org.basex.query.value.type does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[5,41] package org.basex.query.value.type does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[6,41] package org.basex.query.value.type does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[7,41] package org.basex.query.value.type does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[28,24] cannot find symbol
+[ERROR]   symbol:   class Occ
+[ERROR]   location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[30,24] cannot find symbol
+[ERROR]   symbol:   class SeqType
+[ERROR]   location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[32,24] cannot find symbol
+[ERROR]   symbol:   class SeqType
+[ERROR]   location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[34,24] cannot find symbol
+[ERROR]   symbol:   class SeqType
+[ERROR]   location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[36,24] cannot find symbol
+[ERROR]   symbol:   class SeqType
+[ERROR]   location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[39,24] cannot find symbol
+[ERROR]   symbol:   class SeqType
+[ERROR]   location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[41,24] cannot find symbol
+[ERROR]   symbol:   class SeqType
+[ERROR]   location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[43,24] cannot find symbol
+[ERROR]   symbol:   class SeqType
+[ERROR]   location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[45,24] cannot find symbol
+[ERROR]   symbol:   class SeqType
+[ERROR]   location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[47,24] cannot find symbol
+[ERROR]   symbol:   class SeqType
+[ERROR]   location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[49,24] cannot find symbol
+[ERROR]   symbol:   class SeqType
+[ERROR]   location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[52,24] cannot find symbol
+[ERROR]   symbol:   class SeqType
+[ERROR]   location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[55,24] cannot find symbol
+[ERROR]   symbol:   class SeqType
+[ERROR]   location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[111,37] cannot find symbol
+[ERROR]   symbol:   class Occ
+[ERROR]   location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[111,69] cannot find symbol
+[ERROR]   symbol:   class Occ
+[ERROR]   location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[111,74] cannot find symbol
+[ERROR]   symbol:   class Occ
+[ERROR]   location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[111,79] cannot find symbol
+[ERROR]   symbol:   class Occ
+[ERROR]   location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[1170,37] cannot find symbol
+[ERROR]   symbol:   class SeqType
+[ERROR]   location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[1170,56] cannot find symbol
+[ERROR]   symbol:   class SeqType
+[ERROR]   location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[1171,13] cannot find symbol
+[ERROR]   symbol:   class SeqType
+[ERROR]   location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[1171,48] cannot find symbol
+[ERROR]   symbol:   class SeqType
+[ERROR]   location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[1171,57] cannot find symbol
+[ERROR]   symbol:   class SeqType
+[ERROR]   location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[1171,66] cannot find symbol
+[ERROR]   symbol:   class SeqType
+[ERROR]   location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[1199,37] cannot find symbol
+[ERROR]   symbol:   class SeqType
+[ERROR]   location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[1199,66] cannot find symbol
+[ERROR]   symbol:   class SeqType
+[ERROR]   location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[1199,75] cannot find symbol
+[ERROR]   symbol:   class SeqType
+[ERROR]   location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[1199,84] cannot find symbol
+[ERROR]   symbol:   class SeqType
+[ERROR]   location: class org.basex.query.SeqTypeTest
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[12,28] package org.basex.query.expr.path does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[13,28] package org.basex.query.util.list does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[15,29] package org.basex.query.value.type does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SeqTypeTest.java:[17,22] package org.basex.util.hash does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/SerializerTest.java:[8,1] cannot access org.basex.util.options.Options
+[ERROR]   class file for org.basex.util.options.Options not found
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/TraceTest.java:[3,35] cannot find symbol
+[ERROR]   symbol:   class Function
+[ERROR]   location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/ast/FuncItemTest.java:[4,35] cannot find symbol
+[ERROR]   symbol:   class Function
+[ERROR]   location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/ast/InlineTest.java:[8,28] package org.basex.query.expr.gflwor does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/ast/NonDeterministicTest.java:[4,35] cannot find symbol
+[ERROR]   symbol:   class Function
+[ERROR]   location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/ast/NonDeterministicTest.java:[12,28] package org.basex.query.expr.gflwor does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/ast/NonDeterministicTest.java:[15,28] package org.basex.query.func.util does not exist
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/ast/RecursionTest.java:[4,35] cannot find symbol
+[ERROR]   symbol:   class Function
+[ERROR]   location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/ast/RewritingsTest.java:[4,35] cannot find symbol
+[ERROR]   symbol:   class Function
+[ERROR]   location: package org.basex.query.func
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/ast/RewritingsTest.java:[10,28] cannot find symbol
+[ERROR]   symbol:   class List
+[ERROR]   location: package org.basex.query.expr
+[ERROR] /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/java/org/basex/query/ast/RewritingsTest.java:[11,28] package org.basex.query.expr.constr does not exist
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

@@ -1,0 +1,19 @@
+  CREATE DB m <a/> -> ok Database 'm' created.
+  BINARY PUT TO b <in>/a.bin -> ok Query executed.
+  BINARY PUT TO x/y <in>/a.bin -> ok Query executed.
+  BINARY PUT TO y <in>/a.bin -> ok Query executed.
+  BINARY PUT TO b/c <in>/a.bin -> ERR raw/b
+  BINARY PUT TO b/c/d <in>/a.bin -> ERR raw/b/c: Not a directory
+  BINARY PUT TO b/c/d/e <in>/a.bin -> ERR raw/b/c: Not a directory
+  BINARY PUT TO b/c/d/e/f <in>/a.bin -> ERR raw/b/c/d: Not a directory
+  BINARY PUT TO x/y/z <in>/a.bin -> ERR raw/x/y
+  BINARY PUT TO x/y/z/w <in>/a.bin -> ERR raw/x/y/z: Not a directory
+  ADD TO y/ <in>/dir -> ERR raw/y/sub: Not a directory
+  ADD TO y/z/ <in>/dir/sub -> ERR raw/y/z: Not a directory
+  ADD TO y/z/w/ <in>/dir/sub -> ERR raw/y/z: Not a directory
+  ADD TO b/ <in>/dir/sub -> ERR raw/b
+  ADD TO b/x.txt <in>/dir/c.txt -> ERR raw/b
+  ADD TO b/c/x.txt <in>/dir/c.txt -> ERR raw/b/c: Not a directory
+  RENAME x/y b/c/d -> ERR Name 'b/c/d' is invalid. 1 resource(s) renamed.
+  db:put-binary('m', xs:hexBinary('01'), 'b/c/d') -> ERR Stopped at <dir>, 1/14: [FOUP0002] Resource 'b/c/d' cannot be written.
+  db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml b binary x/y binary y binary]

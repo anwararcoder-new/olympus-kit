@@ -1,0 +1,10 @@
+PASS combined size 181437 bytes < 6 MB
+PASS test-only tree f2a25ff3ef3459a3b2d1c047333d2d367911682f
+PASS solution-only tree 1abfed2fec39f128f764e66bdf33ddcd549e15f2
+PASS test-then-solution tree f4a38f507ed7f47d742a396a470c5a6925252b3f
+PASS solution-then-test tree f4a38f507ed7f47d742a396a470c5a6925252b3f
+PASS test.sh mode 100755
+PASS path sets disjoint
+PASS no unmerged entries
+OK
+ALL PASS

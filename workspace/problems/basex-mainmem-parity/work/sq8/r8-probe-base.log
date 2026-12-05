@@ -1,0 +1,119 @@
+== S1 reported: raw file onto binary
+  same CREATE DB m <a/> -> ok Database 'm' created.
+  DIFF db:put-binary('m', xs:hexBinary('4F4C44'), 'x/r.bin') -> []
+       mem: db:put-binary('m', xs:hexBinary('4F4C44'), 'x/r.bin') -> ERR Stopped at <dir>/, 1/14: [db:mainmem] Database 'm' is in main memory.
+  DIFF db:add('m', '/tmp/Sandbox-192036/probe8/dir', 'x/', { 'addraw': true() }) -> []
+       mem: db:add('m', '/tmp/Sandbox-192036/probe8/dir', 'x/', { 'addraw': true() }) -> ERR Stopped at <dir>/, 1/7: [FOUP0002] Command is not available in main memory mode.
+  DIFF db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml x/d.xml xml x/r.bin binary]
+       mem: db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml]
+  DIFF let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> [x/r.bin=4E4557]
+       mem: let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> ERR Stopped at <dir>/, 1/24: [db:mainmem] Database 'm' is in main memory.
+== S2 same raw dir twice
+  same CREATE DB m <a/> -> ok Database 'm' created.
+  DIFF db:add('m', '/tmp/Sandbox-192036/probe8/dir', 'x/', { 'addraw': true() }) -> []
+       mem: db:add('m', '/tmp/Sandbox-192036/probe8/dir', 'x/', { 'addraw': true() }) -> ERR Stopped at <dir>/, 1/7: [FOUP0002] Command is not available in main memory mode.
+  DIFF db:add('m', '/tmp/Sandbox-192036/probe8/dir', 'x/', { 'addraw': true() }) -> []
+       mem: db:add('m', '/tmp/Sandbox-192036/probe8/dir', 'x/', { 'addraw': true() }) -> ERR Stopped at <dir>/, 1/7: [FOUP0002] Command is not available in main memory mode.
+  DIFF db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml x/d.xml xml x/d.xml xml x/r.bin binary]
+       mem: db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml]
+  DIFF let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> [x/r.bin=4E4557]
+       mem: let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> ERR Stopped at <dir>/, 1/24: [db:mainmem] Database 'm' is in main memory.
+== S3 twice in one query
+  same CREATE DB m <a/> -> ok Database 'm' created.
+  DIFF db:add('m', '/tmp/Sandbox-192036/probe8/dir', 'x/', { 'addraw': true() }), db:add('m', '/tmp/Sandbox-192036/probe8/dir', 'x/', { 'addraw': true() }) -> []
+       mem: db:add('m', '/tmp/Sandbox-192036/probe8/dir', 'x/', { 'addraw': true() }), db:add('m', '/tmp/Sandbox-192036/probe8/dir', 'x/', { 'addraw': true() }) -> ERR Stopped at <dir>/, 1/7: [FOUP0002] Command is not available in main memory mode.
+  DIFF db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml x/d.xml xml x/d.xml xml x/r.bin binary]
+       mem: db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml]
+  DIFF let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> [x/r.bin=4E4557]
+       mem: let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> ERR Stopped at <dir>/, 1/24: [db:mainmem] Database 'm' is in main memory.
+== S4 mixed: raw dir + binary input
+  same CREATE DB m <a/> -> ok Database 'm' created.
+  DIFF db:put-binary('m', xs:hexBinary('4F4C44'), 'x/r.bin') -> []
+       mem: db:put-binary('m', xs:hexBinary('4F4C44'), 'x/r.bin') -> ERR Stopped at <dir>/, 1/14: [db:mainmem] Database 'm' is in main memory.
+  DIFF db:add('m', ('/tmp/Sandbox-192036/probe8/dir', xs:hexBinary('01')), ('x/', 'y.bin'), { 'addraw': true() }) -> ERR Stopped at <dir>/, 1/7: [db:conflict] Resource 'x/r.bin' can only be stored once.
+       mem: db:add('m', ('/tmp/Sandbox-192036/probe8/dir', xs:hexBinary('01')), ('x/', 'y.bin'), { 'addraw': true() }) -> ERR Stopped at <dir>/, 1/7: [db:mainmem] Database 'm' is in main memory.
+  DIFF db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml x/d.xml xml x/r.bin binary y.bin binary]
+       mem: db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml]
+  DIFF let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> [x/r.bin=4F4C44 y.bin=01]
+       mem: let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> ERR Stopped at <dir>/, 1/24: [db:mainmem] Database 'm' is in main memory.
+== S5 db:put dir over docs (ReplaceDoc)
+  same CREATE DB m <a/> -> ok Database 'm' created.
+  DIFF db:add('m', <old/>, 'x/old.xml'), db:put-binary('m', xs:hexBinary('4F4C44'), 'x/r.bin') -> []
+       mem: db:add('m', <old/>, 'x/old.xml'), db:put-binary('m', xs:hexBinary('4F4C44'), 'x/r.bin') -> ERR Stopped at <dir>/, 1/48: [db:mainmem] Database 'm' is in main memory.
+  DIFF db:put('m', '/tmp/Sandbox-192036/probe8/dir', 'x/', { 'addraw': true() }) -> []
+       mem: db:put('m', '/tmp/Sandbox-192036/probe8/dir', 'x/', { 'addraw': true() }) -> ERR Stopped at <dir>/, 1/7: [FOUP0002] Command is not available in main memory mode.
+  DIFF db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml x/d.xml xml x/r.bin binary]
+       mem: db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml]
+  DIFF let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> [x/r.bin=4E4557]
+       mem: let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> ERR Stopped at <dir>/, 1/24: [db:mainmem] Database 'm' is in main memory.
+== S6 db:put dir, no docs below
+  same CREATE DB m <a/> -> ok Database 'm' created.
+  DIFF db:put-binary('m', xs:hexBinary('4F4C44'), 'x/r.bin') -> []
+       mem: db:put-binary('m', xs:hexBinary('4F4C44'), 'x/r.bin') -> ERR Stopped at <dir>/, 1/14: [db:mainmem] Database 'm' is in main memory.
+  DIFF db:put('m', '/tmp/Sandbox-192036/probe8/dir', 'x/', { 'addraw': true() }) -> []
+       mem: db:put('m', '/tmp/Sandbox-192036/probe8/dir', 'x/', { 'addraw': true() }) -> ERR Stopped at <dir>/, 1/7: [FOUP0002] Command is not available in main memory mode.
+  DIFF db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml x/d.xml xml x/r.bin binary]
+       mem: db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml]
+  DIFF let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> [x/r.bin=4E4557]
+       mem: let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> ERR Stopped at <dir>/, 1/24: [db:mainmem] Database 'm' is in main memory.
+== S7 ADD command ADDRAW
+  same CREATE DB m <a/> -> ok Database 'm' created.
+  DIFF db:put-binary('m', xs:hexBinary('4F4C44'), 'x/r.bin') -> []
+       mem: db:put-binary('m', xs:hexBinary('4F4C44'), 'x/r.bin') -> ERR Stopped at <dir>/, 1/14: [db:mainmem] Database 'm' is in main memory.
+  DIFF ADD TO x/ /tmp/Sandbox-192036/probe8/dir -> ok Resource(s) added.
+       mem: ADD TO x/ /tmp/Sandbox-192036/probe8/dir -> ERR Command is not available in main memory mode.
+  DIFF db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml x/d.xml xml x/r.bin binary]
+       mem: db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml]
+  DIFF let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> [x/r.bin=4E4557]
+       mem: let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> ERR Stopped at <dir>/, 1/24: [db:mainmem] Database 'm' is in main memory.
+== S8 raw onto binary dir
+  same CREATE DB m <a/> -> ok Database 'm' created.
+  DIFF db:put-binary('m', xs:hexBinary('01'), 'x/r.bin/z') -> []
+       mem: db:put-binary('m', xs:hexBinary('01'), 'x/r.bin/z') -> ERR Stopped at <dir>/, 1/14: [db:mainmem] Database 'm' is in main memory.
+  DIFF db:add('m', '/tmp/Sandbox-192036/probe8/dir', 'x/', { 'addraw': true() }) -> []
+       mem: db:add('m', '/tmp/Sandbox-192036/probe8/dir', 'x/', { 'addraw': true() }) -> ERR Stopped at <dir>/, 1/7: [FOUP0002] Command is not available in main memory mode.
+  DIFF db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml x/d.xml xml x/r.bin binary]
+       mem: db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml]
+  DIFF let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> [x/r.bin=4E4557]
+       mem: let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> ERR Stopped at <dir>/, 1/24: [db:mainmem] Database 'm' is in main memory.
+== S9 raw below binary file
+  same CREATE DB m <a/> -> ok Database 'm' created.
+  DIFF db:put-binary('m', xs:hexBinary('01'), 'x') -> []
+       mem: db:put-binary('m', xs:hexBinary('01'), 'x') -> ERR Stopped at <dir>/, 1/14: [db:mainmem] Database 'm' is in main memory.
+  DIFF db:add('m', '/tmp/Sandbox-192036/probe8/dir', 'x/', { 'addraw': true() }) -> ERR Stopped at <dir>/, 1/7: [FOUP0002] <dir>/x
+       mem: db:add('m', '/tmp/Sandbox-192036/probe8/dir', 'x/', { 'addraw': true() }) -> ERR Stopped at <dir>/, 1/7: [FOUP0002] Command is not available in main memory mode.
+  DIFF db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml x binary]
+       mem: db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml]
+  DIFF let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> [x=01]
+       mem: let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> ERR Stopped at <dir>/, 1/24: [db:mainmem] Database 'm' is in main memory.
+== S10 parser raw onto binary
+  same CREATE DB m <a/> -> ok Database 'm' created.
+  DIFF db:put-binary('m', xs:hexBinary('4F4C44'), 'x/r.bin') -> []
+       mem: db:put-binary('m', xs:hexBinary('4F4C44'), 'x/r.bin') -> ERR Stopped at <dir>/, 1/14: [db:mainmem] Database 'm' is in main memory.
+  DIFF db:add('m', '/tmp/Sandbox-192036/probe8/dir', 'x/', { 'parser': 'raw' }) -> []
+       mem: db:add('m', '/tmp/Sandbox-192036/probe8/dir', 'x/', { 'parser': 'raw' }) -> ERR Stopped at <dir>/, 1/7: [FOUP0002] Command is not available in main memory mode.
+  DIFF db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml x/d.xml binary x/r.bin binary]
+       mem: db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml]
+  DIFF let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> [x/d.xml=3C642F3E x/r.bin=4F4C44]
+       mem: let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> ERR Stopped at <dir>/, 1/24: [db:mainmem] Database 'm' is in main memory.
+== S11 single raw file onto binary
+  same CREATE DB m <a/> -> ok Database 'm' created.
+  DIFF db:put-binary('m', xs:hexBinary('4F4C44'), 'x/r.bin') -> []
+       mem: db:put-binary('m', xs:hexBinary('4F4C44'), 'x/r.bin') -> ERR Stopped at <dir>/, 1/14: [db:mainmem] Database 'm' is in main memory.
+  same db:add('m', '/tmp/Sandbox-192036/probe8/dir/r.bin', 'x/r.bin', { 'addraw': true() }) -> ERR Stopped at <dir>/, 1/7: [FOUP0002] "<dir>/r.bin" (Line 1): Content is not allowed in prolog.
+  DIFF db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml x/r.bin binary]
+       mem: db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml]
+  DIFF let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> [x/r.bin=4F4C44]
+       mem: let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> ERR Stopped at <dir>/, 1/24: [db:mainmem] Database 'm' is in main memory.
+== S12 raw onto binary + value
+  same CREATE DB m <a/> -> ok Database 'm' created.
+  DIFF db:put-binary('m', xs:hexBinary('4F4C44'), 'x/r.bin') -> []
+       mem: db:put-binary('m', xs:hexBinary('4F4C44'), 'x/r.bin') -> ERR Stopped at <dir>/, 1/14: [db:mainmem] Database 'm' is in main memory.
+  DIFF db:put-value('m', 1, 'x/r.bin') -> []
+       mem: db:put-value('m', 1, 'x/r.bin') -> ERR Stopped at <dir>/, 1/13: [db:mainmem] Database 'm' is in main memory.
+  DIFF db:add('m', '/tmp/Sandbox-192036/probe8/dir', 'x/', { 'addraw': true() }) -> []
+       mem: db:add('m', '/tmp/Sandbox-192036/probe8/dir', 'x/', { 'addraw': true() }) -> ERR Stopped at <dir>/, 1/7: [FOUP0002] Command is not available in main memory mode.
+  DIFF db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml x/d.xml xml x/r.bin binary x/r.bin value]
+       mem: db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml]
+  DIFF let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> [x/r.bin=4E4557]
+       mem: let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> ERR Stopped at <dir>/, 1/24: [db:mainmem] Database 'm' is in main memory.

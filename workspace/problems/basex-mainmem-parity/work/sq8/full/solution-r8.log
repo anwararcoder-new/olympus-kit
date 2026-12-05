@@ -1,0 +1,1084 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------------< org.basex:basex >---------------------------
+[INFO] Building BaseX Core 13.2-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.7.0:enforce (enforce-maven) @ basex ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] 
+[INFO] --- buildnumber:3.4.0:create (default) @ basex ---
+[INFO] maven is executed in offline mode, Updating project files from SCM: skipped.
+[INFO] ShortRevision tag detected. The value is '7'.
+[INFO] Storing buildNumber: 15d4e61 at timestamp: 1796430006042
+[WARNING] Cannot get the branch information from the git repository: 
+Detecting the current branch failed: fatal: ref HEAD is not a symbolic ref
+
+[INFO] ShortRevision tag detected. The value is '7'.
+[INFO] Storing scmBranch: UNKNOWN
+[INFO] 
+[INFO] --- resources:3.4.0:resources (default-resources) @ basex ---
+[INFO] Copying 293 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- flatten:1.10.0:flatten (flatten) @ basex ---
+[INFO] Generating flattened POM of project org.basex:basex:jar:13.2-SNAPSHOT...
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ basex ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.4.0:testResources (default-testResources) @ basex ---
+[INFO] Copying 118 resources from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ basex ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 262 source files with javac [debug release 21] to target/test-classes
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ basex ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running org.basex.api.client.XdmInfoTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.568 s -- in org.basex.api.client.XdmInfoTest
+[INFO] Running org.basex.api.DomAccessTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.040 s -- in org.basex.api.DomAccessTest
+[INFO] Running org.basex.BaseXClientTest
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.555 s -- in org.basex.BaseXClientTest
+[INFO] Running org.basex.BaseXStandaloneTest
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.099 s -- in org.basex.BaseXStandaloneTest
+[INFO] Running org.basex.build.AddBinaryOptionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.205 s -- in org.basex.build.AddBinaryOptionTest
+[INFO] Running org.basex.build.AddDeleteTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.518 s -- in org.basex.build.AddDeleteTest
+[INFO] Running org.basex.build.CollectionPathTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.182 s -- in org.basex.build.CollectionPathTest
+[INFO] Running org.basex.build.CreateTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.178 s -- in org.basex.build.CreateTest
+[INFO] Running org.basex.build.CsvParserTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.140 s -- in org.basex.build.CsvParserTest
+[INFO] Running org.basex.build.JsonParserTest
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.204 s -- in org.basex.build.JsonParserTest
+[INFO] Running org.basex.build.PathTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.074 s -- in org.basex.build.PathTest
+[INFO] Running org.basex.build.SpillBuilderTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.059 s -- in org.basex.build.SpillBuilderTest
+[INFO] Running org.basex.build.XMLParserTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.186 s -- in org.basex.build.XMLParserTest
+[INFO] Running org.basex.core.CatalogTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.647 s -- in org.basex.core.CatalogTest
+[INFO] Running org.basex.core.CommandTest
+[INFO] Tests run: 46, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.974 s -- in org.basex.core.CommandTest
+[INFO] Running org.basex.core.jobs.JobTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in org.basex.core.jobs.JobTest
+[INFO] Running org.basex.core.LangTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.043 s -- in org.basex.core.LangTest
+[INFO] Running org.basex.core.LocalConcurrencyTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.263 s -- in org.basex.core.LocalConcurrencyTest
+[INFO] Running org.basex.core.LocalReadWriteTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.149 s -- in org.basex.core.LocalReadWriteTest
+[INFO] Running org.basex.core.locks.CommandLockingTest
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.086 s -- in org.basex.core.locks.CommandLockingTest
+[INFO] Running org.basex.core.locks.LockingTest
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.089 s -- in org.basex.core.locks.LockingTest
+[INFO] Running org.basex.core.locks.LockOrderTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.399 s -- in org.basex.core.locks.LockOrderTest
+[INFO] Running org.basex.core.locks.NonLockingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in org.basex.core.locks.NonLockingTest
+[INFO] Running org.basex.core.locks.ServerLockingTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.639 s -- in org.basex.core.locks.ServerLockingTest
+[INFO] Running org.basex.core.MainMemDatabaseef072fTest
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.349 s -- in org.basex.core.MainMemDatabaseef072fTest
+[INFO] Running org.basex.core.PermissionTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.710 s -- in org.basex.core.PermissionTest
+[INFO] Running org.basex.core.PoolTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.128 s -- in org.basex.core.PoolTest
+[INFO] Running org.basex.core.ServerCommandTest
+[INFO] Tests run: 47, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.879 s -- in org.basex.core.ServerCommandTest
+[INFO] Running org.basex.core.XMLCommandTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.146 s -- in org.basex.core.XMLCommandTest
+[INFO] Running org.basex.data.DiskDataTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.045 s -- in org.basex.data.DiskDataTest
+[INFO] Running org.basex.data.DiskTableTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.169 s -- in org.basex.data.DiskTableTest
+[INFO] Running org.basex.data.IdPreMapBulkFixedTest
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in org.basex.data.IdPreMapBulkFixedTest
+[INFO] Running org.basex.data.IdPreMapBulkTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.242 s -- in org.basex.data.IdPreMapBulkTest
+[INFO] Running org.basex.data.IdPreMapTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.206 s -- in org.basex.data.IdPreMapTest
+[INFO] Running org.basex.data.IndexTest
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.277 s -- in org.basex.data.IndexTest
+[INFO] Running org.basex.data.InspectionTest
+/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/resources/input.xml: Updates are not written back.
+/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/resources/input.xml: Updates are not written back.
+/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/resources/input.xml: Updates are not written back.
+/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/resources/input.xml: Updates are not written back.
+/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/resources/input.xml: Updates are not written back.
+/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/resources/input.xml: Updates are not written back.
+/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/resources/input.xml: Updates are not written back.
+/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/resources/input.xml: Updates are not written back.
+/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/resources/input.xml: Updates are not written back.
+/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/resources/input.xml: Updates are not written back.
+/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/resources/input.xml: Updates are not written back.
+/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/resources/input.xml: Updates are not written back.
+/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/resources/input.xml: Updates are not written back.
+/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/resources/input.xml: Updates are not written back.
+/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/resources/input.xml: Updates are not written back.
+/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/resources/input.xml: Updates are not written back.
+/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/resources/input.xml: Updates are not written back.
+/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/resources/input.xml: Updates are not written back.
+/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/resources/input.xml: Updates are not written back.
+/mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/repo/basex-core/src/test/resources/input.xml: Updates are not written back.
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.126 s -- in org.basex.data.InspectionTest
+[INFO] Running org.basex.data.LegacyStorageTest
+[INFO] Tests run: 56, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.785 s -- in org.basex.data.LegacyStorageTest
+[INFO] Running org.basex.data.MemDataTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in org.basex.data.MemDataTest
+[INFO] Running org.basex.data.MetaUpdateTest
+Sandbox.xml: Updates are not written back.
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.456 s -- in org.basex.data.MetaUpdateTest
+[INFO] Running org.basex.data.NamespaceConcurrencyTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.483 s -- in org.basex.data.NamespaceConcurrencyTest
+[INFO] Running org.basex.data.StatisticsTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in org.basex.data.StatisticsTest
+[INFO] Running org.basex.data.StoreTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.636 s -- in org.basex.data.StoreTest
+[INFO] Running org.basex.data.TableReaderConcurrencyTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.057 s -- in org.basex.data.TableReaderConcurrencyTest
+[INFO] Running org.basex.data.TableTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.099 s -- in org.basex.data.TableTest
+[INFO] Running org.basex.data.UpdateAttributesTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.046 s -- in org.basex.data.UpdateAttributesTest
+[INFO] Running org.basex.data.UpdateDeleteTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.076 s -- in org.basex.data.UpdateDeleteTest
+[INFO] Running org.basex.data.UpdateElementTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.091 s -- in org.basex.data.UpdateElementTest
+[INFO] Running org.basex.data.UpdateTextTest
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.090 s -- in org.basex.data.UpdateTextTest
+[INFO] Running org.basex.gui.layout.LayoutTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in org.basex.gui.layout.LayoutTest
+[INFO] Running org.basex.gui.text.JSONFormatterTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.116 s -- in org.basex.gui.text.JSONFormatterTest
+[INFO] Running org.basex.gui.text.SearchTest
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s -- in org.basex.gui.text.SearchTest
+[INFO] Running org.basex.gui.text.SyntaxJSONTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in org.basex.gui.text.SyntaxJSONTest
+[INFO] Running org.basex.gui.text.SyntaxJSTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in org.basex.gui.text.SyntaxJSTest
+[INFO] Running org.basex.gui.text.SyntaxMDTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in org.basex.gui.text.SyntaxMDTest
+[INFO] Running org.basex.gui.text.SyntaxXMLTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in org.basex.gui.text.SyntaxXMLTest
+[INFO] Running org.basex.gui.text.SyntaxXQueryTest
+[INFO] Tests run: 35, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.069 s -- in org.basex.gui.text.SyntaxXQueryTest
+[INFO] Running org.basex.gui.text.TextEditorTest
+[INFO] Tests run: 34, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s -- in org.basex.gui.text.TextEditorTest
+[INFO] Running org.basex.gui.text.TextLineCacheTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in org.basex.gui.text.TextLineCacheTest
+[INFO] Running org.basex.gui.text.XMLFormatterTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in org.basex.gui.text.XMLFormatterTest
+[INFO] Running org.basex.gui.text.XQueryFormatterTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s -- in org.basex.gui.text.XQueryFormatterTest
+[INFO] Running org.basex.gui.view.project.ProjectFilesTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.157 s -- in org.basex.gui.view.project.ProjectFilesTest
+[INFO] Running org.basex.gui.view.table.TableDataTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in org.basex.gui.view.table.TableDataTest
+[INFO] Running org.basex.index.ft.FTIndexUpdateTest
+[INFO] Tests run: 36, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.122 s -- in org.basex.index.ft.FTIndexUpdateTest
+[INFO] Running org.basex.index.IndexCacheTest
+[WARNING] Tests run: 4, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.010 s -- in org.basex.index.IndexCacheTest
+[INFO] Running org.basex.index.IndexFormatTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in org.basex.index.IndexFormatTest
+[INFO] Running org.basex.index.IndexUpdateConcurrencyTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.287 s -- in org.basex.index.IndexUpdateConcurrencyTest
+[INFO] Running org.basex.index.SelectiveIndexTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.334 s -- in org.basex.index.SelectiveIndexTest
+[INFO] Running org.basex.index.value.SegmentedValuesConcurrencyTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.830 s -- in org.basex.index.value.SegmentedValuesConcurrencyTest
+[INFO] Running org.basex.index.value.SegmentedValuesTest
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.711 s -- in org.basex.index.value.SegmentedValuesTest
+[INFO] Running org.basex.index.ValueIndexTest
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.103 s -- in org.basex.index.ValueIndexTest
+[INFO] Running org.basex.io.GlobTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in org.basex.io.GlobTest
+[INFO] Running org.basex.io.in.TarInputTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in org.basex.io.in.TarInputTest
+[INFO] Running org.basex.io.in.TextInputTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.035 s -- in org.basex.io.in.TextInputTest
+[INFO] Running org.basex.io.IOTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.045 s -- in org.basex.io.IOTest
+[INFO] Running org.basex.io.out.ArrayOutputTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in org.basex.io.out.ArrayOutputTest
+[INFO] Running org.basex.io.out.BufferOutputTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in org.basex.io.out.BufferOutputTest
+[INFO] Running org.basex.io.out.SpillOutputTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.663 s -- in org.basex.io.out.SpillOutputTest
+[INFO] Running org.basex.io.parse.json.JsonParserTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in org.basex.io.parse.json.JsonParserTest
+[INFO] Running org.basex.io.random.DataAccessConcurrencyTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.051 s -- in org.basex.io.random.DataAccessConcurrencyTest
+[INFO] Running org.basex.io.random.DataAccessTest
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.567 s -- in org.basex.io.random.DataAccessTest
+[INFO] Running org.basex.io.random.TableMemAccessTest
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.353 s -- in org.basex.io.random.TableMemAccessTest
+[INFO] Running org.basex.io.serial.json.BaseXSerializerTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.032 s -- in org.basex.io.serial.json.BaseXSerializerTest
+[INFO] Running org.basex.io.serial.json.JsonSerializerTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.050 s -- in org.basex.io.serial.json.JsonSerializerTest
+[INFO] Running org.basex.io.StoppableInputStreamTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.975 s -- in org.basex.io.StoppableInputStreamTest
+[INFO] Running org.basex.query.ast.FuncItemTest
+<a/>
+<b/>
+[INFO] Tests run: 60, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.527 s -- in org.basex.query.ast.FuncItemTest
+[INFO] Running org.basex.query.ast.InlineTest
+v
+v
+1st
+2nd
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.256 s -- in org.basex.query.ast.InlineTest
+[INFO] Running org.basex.query.ast.NonDeterministicTest
+[INFO] Tests run: 55, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.078 s -- in org.basex.query.ast.NonDeterministicTest
+[INFO] Running org.basex.query.ast.RecursionTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.486 s -- in org.basex.query.ast.RecursionTest
+[INFO] Running org.basex.query.ast.RewritingsTest
+<a/>
+<a/>
+2
+[INFO] Tests run: 217, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.409 s -- in org.basex.query.ast.RewritingsTest
+[INFO] Running org.basex.query.ast.TCOTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.318 s -- in org.basex.query.ast.TCOTest
+[INFO] Running org.basex.query.ErrorMessageTest
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s -- in org.basex.query.ErrorMessageTest
+[INFO] Running org.basex.query.expr.AnnotationsTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in org.basex.query.expr.AnnotationsTest
+[INFO] Running org.basex.query.expr.ArrayTest
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.061 s -- in org.basex.query.expr.ArrayTest
+[INFO] Running org.basex.query.expr.CastTest
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.034 s -- in org.basex.query.expr.CastTest
+[INFO] Running org.basex.query.expr.ContextTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in org.basex.query.expr.ContextTest
+[INFO] Running org.basex.query.expr.ExprTest
+[INFO] Tests run: 39, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.211 s -- in org.basex.query.expr.ExprTest
+[INFO] Running org.basex.query.expr.FilterTest
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.410 s -- in org.basex.query.expr.FilterTest
+[INFO] Running org.basex.query.expr.GFLWORTest
+1
+2
+3
+1
+4
+9
+1
+Halted on error().
+3
+1
+2
+3
+x
+1
+2
+3
+4
+5
+6
+[INFO] Tests run: 59, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.191 s -- in org.basex.query.expr.GFLWORTest
+[INFO] Running org.basex.query.expr.HigherOrderTest
+<a/>
+<b/>
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in org.basex.query.expr.HigherOrderTest
+[INFO] Running org.basex.query.expr.LookupTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.026 s -- in org.basex.query.expr.LookupTest
+[INFO] Running org.basex.query.expr.MapTest
+[INFO] Tests run: 30, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.493 s -- in org.basex.query.expr.MapTest
+[INFO] Running org.basex.query.expr.MixedTest
+[INFO] Tests run: 29, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.811 s -- in org.basex.query.expr.MixedTest
+[INFO] Running org.basex.query.expr.PackageAPITest
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.782 s -- in org.basex.query.expr.PackageAPITest
+[INFO] Running org.basex.query.expr.PathTest
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+[INFO] Tests run: 61, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.542 s -- in org.basex.query.expr.PathTest
+[INFO] Running org.basex.query.expr.RecordTest
+[INFO] Tests run: 40, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.230 s -- in org.basex.query.expr.RecordTest
+[INFO] Running org.basex.query.expr.SimpleMapTest
+1
+<_>1</_>
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.041 s -- in org.basex.query.expr.SimpleMapTest
+[INFO] Running org.basex.query.expr.XQuery4Test
+context: { "i": 7, "f": fn($arg) as item()* { trace($arg, "context")?i } }
+context: { "i": 11, "g": fn($arg) as item()* { trace($arg, "context")?i } }
+done
+[INFO] Tests run: 40, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.243 s -- in org.basex.query.expr.XQuery4Test
+[INFO] Running org.basex.query.ft.FTIndexQueryTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.237 s -- in org.basex.query.ft.FTIndexQueryTest
+[INFO] Running org.basex.query.ft.FTQueryTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.703 s -- in org.basex.query.ft.FTQueryTest
+[INFO] Running org.basex.query.ft.FTSeqTest
+[INFO] Tests run: 36, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.325 s -- in org.basex.query.ft.FTSeqTest
+[INFO] Running org.basex.query.ft.FTTest
+[INFO] Tests run: 36, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.367 s -- in org.basex.query.ft.FTTest
+[INFO] Running org.basex.query.FTWildcardTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in org.basex.query.FTWildcardTest
+[INFO] Running org.basex.query.func.FetchModuleTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.161 s -- in org.basex.query.func.FetchModuleTest
+[INFO] Running org.basex.query.func.MathModuleTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in org.basex.query.func.MathModuleTest
+[INFO] Running org.basex.query.func.FileModuleTest
+[INFO] Tests run: 40, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.117 s -- in org.basex.query.func.FileModuleTest
+[INFO] Running org.basex.query.func.fn.FnFormatDateTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.333 s -- in org.basex.query.func.fn.FnFormatDateTest
+[INFO] Running org.basex.query.func.fn.FnFormatIntegerDeTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in org.basex.query.func.fn.FnFormatIntegerDeTest
+[INFO] Running org.basex.query.func.fn.FnFormatIntegerTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in org.basex.query.func.fn.FnFormatIntegerTest
+[INFO] Running org.basex.query.func.fn.FnFormatNumberTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in org.basex.query.func.fn.FnFormatNumberTest
+[INFO] Running org.basex.query.func.fn.FnIdTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in org.basex.query.func.fn.FnIdTest
+[INFO] Running org.basex.query.func.fn.FnNotTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in org.basex.query.func.fn.FnNotTest
+[INFO] Running org.basex.query.func.fn.RegexTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in org.basex.query.func.fn.RegexTest
+[INFO] Running org.basex.query.func.FnModuleTest
+Items differ: 1 vs. 2
+Different number of items: 0, 1
+Different number of items: 2, 3
+Items differ: "1" vs. "2"
+Items differ: 1 vs. 2
+Connection failed.
+a
+a
+[INFO] Tests run: 173, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.432 s -- in org.basex.query.func.FnModuleTest
+[INFO] Running org.basex.query.func.FtModuleTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.279 s -- in org.basex.query.func.FtModuleTest
+[INFO] Running org.basex.query.func.FunctionArgsTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.509 s -- in org.basex.query.func.FunctionArgsTest
+[INFO] Running org.basex.query.func.HtmlModuleTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in org.basex.query.func.HtmlModuleTest
+[INFO] Running org.basex.query.func.IndexModuleTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.036 s -- in org.basex.query.func.IndexModuleTest
+[INFO] Running org.basex.query.func.InspectModuleTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.069 s -- in org.basex.query.func.InspectModuleTest
+[INFO] Running org.basex.query.func.JavaFunctionTest
+[INFO] Tests run: 38, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.129 s -- in org.basex.query.func.JavaFunctionTest
+[INFO] Running org.basex.query.func.JobModuleConcurrencyTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.122 s -- in org.basex.query.func.JobModuleConcurrencyTest
+[INFO] Running org.basex.query.func.JobModuleTest
+true
+[INFO] Tests run: 57, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.82 s -- in org.basex.query.func.JobModuleTest
+[INFO] Running org.basex.query.func.JsonModuleTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.030 s -- in org.basex.query.func.JsonModuleTest
+[INFO] Running org.basex.query.func.LazyModuleTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in org.basex.query.func.LazyModuleTest
+[INFO] Running org.basex.query.func.MapModuleTest
+m
+m
+m
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.101 s -- in org.basex.query.func.MapModuleTest
+[INFO] Running org.basex.query.func.AdminModuleTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in org.basex.query.func.AdminModuleTest
+[INFO] Running org.basex.query.func.ArchiveModuleTest
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.903 s -- in org.basex.query.func.ArchiveModuleTest
+[INFO] Running org.basex.query.func.ArrayModuleTest
+[INFO] Tests run: 29, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.247 s -- in org.basex.query.func.ArrayModuleTest
+[INFO] Running org.basex.query.func.BinModuleTest
+[INFO] Tests run: 30, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in org.basex.query.func.BinModuleTest
+[INFO] Running org.basex.query.func.BitModuleTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in org.basex.query.func.BitModuleTest
+[INFO] Running org.basex.query.func.CacheModuleTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.605 s -- in org.basex.query.func.CacheModuleTest
+[INFO] Running org.basex.query.func.ClientModuleTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.082 s -- in org.basex.query.func.ClientModuleTest
+[INFO] Running org.basex.query.func.ConvertModuleTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in org.basex.query.func.ConvertModuleTest
+[INFO] Running org.basex.query.func.CryptoModuleTest
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.494 s -- in org.basex.query.func.CryptoModuleTest
+[INFO] Running org.basex.query.func.CsvModuleTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.029 s -- in org.basex.query.func.CsvModuleTest
+[INFO] Running org.basex.query.func.CsvRoundtripTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.037 s -- in org.basex.query.func.CsvRoundtripTest
+[INFO] Running org.basex.query.func.DbModuleConcurrencyTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.313 s -- in org.basex.query.func.DbModuleConcurrencyTest
+[INFO] Running org.basex.query.func.DbModuleServerTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.132 s -- in org.basex.query.func.DbModuleServerTest
+[INFO] Running org.basex.query.func.DbModuleTest
+[INFO] Tests run: 57, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.875 s -- in org.basex.query.func.DbModuleTest
+[INFO] Running org.basex.query.func.ElementMapRoundtripTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.074 s -- in org.basex.query.func.ElementMapRoundtripTest
+[INFO] Running org.basex.query.func.ProcModuleTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.355 s -- in org.basex.query.func.ProcModuleTest
+[INFO] Running org.basex.query.func.ProfModuleTest
+0 B
+0 B
+label: 40 B
+1.3 kB (avg, 2 runs)
+Assignments: 
+  $x := 1
+Assignments: 
+  $x := 2
+Assignments: 
+Assignments: 
+Assignments: 
+Assignments: 
+  $arg := 1
+  . := 1
+Assignments: 
+Assignments: 
+Assignments: 
+Assignments: 
+Assignments: 
+0.01 ms
+0.00 ms
+label: 0.00 ms
+0.00 ms (2 runs, avg: 0.0, min: 0.0, max: 0.0)
+IterFilter (xs:integer*) -> RangeSeq (xs:integer+, 2 items)
+Empty (empty-sequence())
+Itr (xs:integer)
+RangeSeq (xs:integer+, 3 items)
+FnData (xs:untypedAtomic+) -> StrSeq (xs:untypedAtomic+, 3 items)
+ItemSeq (enum("x", "y")+, 2 items)
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.818 s -- in org.basex.query.func.ProfModuleTest
+[INFO] Running org.basex.query.func.RandomModuleTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in org.basex.query.func.RandomModuleTest
+[INFO] Running org.basex.query.func.RepoModuleTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.161 s -- in org.basex.query.func.RepoModuleTest
+[INFO] Running org.basex.query.func.SqlModuleTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.065 s -- in org.basex.query.func.SqlModuleTest
+[INFO] Running org.basex.query.func.StoreModuleConcurrencyTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.152 s -- in org.basex.query.func.StoreModuleConcurrencyTest
+[INFO] Running org.basex.query.func.StoreModuleTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.112 s -- in org.basex.query.func.StoreModuleTest
+[INFO] Running org.basex.query.func.StringModuleTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.072 s -- in org.basex.query.func.StringModuleTest
+[INFO] Running org.basex.query.func.UnitModuleTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in org.basex.query.func.UnitModuleTest
+[INFO] Running org.basex.query.func.UnitSuiteTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.133 s -- in org.basex.query.func.UnitSuiteTest
+[INFO] Running org.basex.query.func.UpdateModuleTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in org.basex.query.func.UpdateModuleTest
+[INFO] Running org.basex.query.func.UserModuleTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.277 s -- in org.basex.query.func.UserModuleTest
+[INFO] Running org.basex.query.func.UtilModuleTest
+1
+1
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.189 s -- in org.basex.query.func.UtilModuleTest
+[INFO] Running org.basex.query.func.ValidateModuleTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.386 s -- in org.basex.query.func.ValidateModuleTest
+[INFO] Running org.basex.query.func.WebModuleTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.046 s -- in org.basex.query.func.WebModuleTest
+[INFO] Running org.basex.query.func.XQueryModuleConcurrencyTest
+[WARNING] Tests run: 3, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.016 s -- in org.basex.query.func.XQueryModuleConcurrencyTest
+[INFO] Running org.basex.query.func.XQueryModuleTest
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.471 s -- in org.basex.query.func.XQueryModuleTest
+[INFO] Running org.basex.query.func.XsltModuleTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.082 s -- in org.basex.query.func.XsltModuleTest
+[INFO] Running org.basex.query.index.IndexOptimizeTest
+[INFO] Tests run: 42, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.371 s -- in org.basex.query.index.IndexOptimizeTest
+[INFO] Running org.basex.query.index.MaxLenIndexTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.042 s -- in org.basex.query.index.MaxLenIndexTest
+[INFO] Running org.basex.query.index.PathSummaryTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.034 s -- in org.basex.query.index.PathSummaryTest
+[INFO] Running org.basex.query.index.StringRangeTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.066 s -- in org.basex.query.index.StringRangeTest
+[INFO] Running org.basex.query.index.ValueIndexTest
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+Sandbox.xml: Updates are not written back.
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.104 s -- in org.basex.query.index.ValueIndexTest
+[INFO] Running org.basex.query.IterTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.728 s -- in org.basex.query.IterTest
+[INFO] Running org.basex.query.ModuleTest
+[INFO] Tests run: 32, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.065 s -- in org.basex.query.ModuleTest
+[INFO] Running org.basex.query.NamespaceTest
+[INFO] Tests run: 97, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.764 s -- in org.basex.query.NamespaceTest
+[INFO] Running org.basex.query.ParallelQueryTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.246 s -- in org.basex.query.ParallelQueryTest
+[INFO] Running org.basex.query.QueryInfoTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in org.basex.query.QueryInfoTest
+[INFO] Running org.basex.query.QueryStringTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.029 s -- in org.basex.query.QueryStringTest
+[INFO] Running org.basex.query.SeqTypeTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in org.basex.query.SeqTypeTest
+[INFO] Running org.basex.query.SerializerTest
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.047 s -- in org.basex.query.SerializerTest
+[INFO] Running org.basex.query.simple.ArithTest
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.059 s -- in org.basex.query.simple.ArithTest
+[INFO] Running org.basex.query.simple.DocTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in org.basex.query.simple.DocTest
+[INFO] Running org.basex.query.simple.IdIdrefTest
+[INFO] Tests run: 48, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.154 s -- in org.basex.query.simple.IdIdrefTest
+[INFO] Running org.basex.query.simple.TypeTest
+2
+2
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in org.basex.query.simple.TypeTest
+[INFO] Running org.basex.query.simple.XPathMarkFTTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in org.basex.query.simple.XPathMarkFTTest
+[INFO] Running org.basex.query.simple.XQuery30Test
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in org.basex.query.simple.XQuery30Test
+[INFO] Running org.basex.query.simple.XQueryExtensionsTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in org.basex.query.simple.XQueryExtensionsTest
+[INFO] Running org.basex.query.TraceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in org.basex.query.TraceTest
+[INFO] Running org.basex.query.up.AtomicUpdatesTest
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in org.basex.query.up.AtomicUpdatesTest
+[INFO] Running org.basex.query.up.FastReplaceTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.458 s -- in org.basex.query.up.FastReplaceTest
+[INFO] Running org.basex.query.up.MultiUpdateTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in org.basex.query.up.MultiUpdateTest
+[INFO] Running org.basex.query.up.NodeUpdateComparatorTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.045 s -- in org.basex.query.up.NodeUpdateComparatorTest
+[INFO] Running org.basex.query.up.ReplaceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.103 s -- in org.basex.query.up.ReplaceTest
+[INFO] Running org.basex.query.up.UpdateTest
+[INFO] Tests run: 139, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.600 s -- in org.basex.query.up.UpdateTest
+[INFO] Running org.basex.query.util.CollationTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in org.basex.query.util.CollationTest
+[INFO] Running org.basex.query.util.format.FormatterTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in org.basex.query.util.format.FormatterTest
+[INFO] Running org.basex.query.util.SharedDataTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in org.basex.query.util.SharedDataTest
+[INFO] Running org.basex.query.util.TempFilesTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in org.basex.query.util.TempFilesTest
+[INFO] Running org.basex.query.util.TransferVisitorTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in org.basex.query.util.TransferVisitorTest
+[INFO] Running org.basex.query.value.array.ArrayInsertTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.413 s -- in org.basex.query.value.array.ArrayInsertTest
+[INFO] Running org.basex.query.value.array.ArrayMembersTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.142 s -- in org.basex.query.value.array.ArrayMembersTest
+[INFO] Running org.basex.query.value.array.ArrayPutTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.156 s -- in org.basex.query.value.array.ArrayPutTest
+[INFO] Running org.basex.query.value.array.ArrayRemoveTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.181 s -- in org.basex.query.value.array.ArrayRemoveTest
+[INFO] Running org.basex.query.value.array.ArrayReverseTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.344 s -- in org.basex.query.value.array.ArrayReverseTest
+[INFO] Running org.basex.query.value.array.ArraySliceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.168 s -- in org.basex.query.value.array.ArraySliceTest
+[INFO] Running org.basex.query.value.array.TreeArrayBuilderTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.094 s -- in org.basex.query.value.array.TreeArrayBuilderTest
+[INFO] Running org.basex.query.value.array.VariousArrayTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.651 s -- in org.basex.query.value.array.VariousArrayTest
+[INFO] Running org.basex.query.value.item.ADateTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in org.basex.query.value.item.ADateTest
+[INFO] Running org.basex.query.value.item.UriTest
+[INFO] Tests run: 91, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.057 s -- in org.basex.query.value.item.UriTest
+[INFO] Running org.basex.query.value.jnode.JNodeTest
+[INFO] Tests run: 36, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.134 s -- in org.basex.query.value.jnode.JNodeTest
+[INFO] Running org.basex.query.value.map.MapOrderTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.244 s -- in org.basex.query.value.map.MapOrderTest
+[INFO] Running org.basex.query.value.node.DBNodeTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in org.basex.query.value.node.DBNodeTest
+[INFO] Running org.basex.query.value.node.FNodeTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s -- in org.basex.query.value.node.FNodeTest
+[INFO] Running org.basex.query.value.seq.ItemSeqTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in org.basex.query.value.seq.ItemSeqTest
+[INFO] Running org.basex.query.value.seq.ItrSeqTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in org.basex.query.value.seq.ItrSeqTest
+[INFO] Running org.basex.query.value.ValueBuilderTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in org.basex.query.value.ValueBuilderTest
+[INFO] Running org.basex.query.var.StaticVarTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.507 s -- in org.basex.query.var.StaticVarTest
+[INFO] Running org.basex.server.AdminStressTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.093 s -- in org.basex.server.AdminStressTest
+[INFO] Running org.basex.server.ClientInfoTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in org.basex.server.ClientInfoTest
+[INFO] Running org.basex.server.ClientLoginTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.523 s -- in org.basex.server.ClientLoginTest
+[INFO] Running org.basex.server.ClientSessionOutTest
+[INFO] Tests run: 52, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.136 s -- in org.basex.server.ClientSessionOutTest
+[INFO] Running org.basex.server.ClientSessionTest
+[INFO] Tests run: 52, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.149 s -- in org.basex.server.ClientSessionTest
+[INFO] Running org.basex.server.ConcurrencyTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.334 s -- in org.basex.server.ConcurrencyTest
+[INFO] Running org.basex.server.LocalSessionOutTest
+[INFO] Tests run: 52, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.060 s -- in org.basex.server.LocalSessionOutTest
+[INFO] Running org.basex.server.LocalSessionTest
+[INFO] Tests run: 52, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.048 s -- in org.basex.server.LocalSessionTest
+[INFO] Running org.basex.util.ArrayTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in org.basex.util.ArrayTest
+[INFO] Running org.basex.util.CompressTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.158 s -- in org.basex.util.CompressTest
+[INFO] Running org.basex.util.CronTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in org.basex.util.CronTest
+[INFO] Running org.basex.util.FTBitapSearchTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in org.basex.util.FTBitapSearchTest
+[INFO] Running org.basex.util.FTTokenTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in org.basex.util.FTTokenTest
+[INFO] Running org.basex.util.HistoryTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.026 s -- in org.basex.util.HistoryTest
+[INFO] Running org.basex.util.http.PayloadTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.127 s -- in org.basex.util.http.PayloadTest
+[INFO] Running org.basex.util.InlineTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in org.basex.util.InlineTest
+[INFO] Running org.basex.util.IntMapTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in org.basex.util.IntMapTest
+[INFO] Running org.basex.util.IntObjectMapTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in org.basex.util.IntObjectMapTest
+[INFO] Running org.basex.util.IntSetTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in org.basex.util.IntSetTest
+[INFO] Running org.basex.util.list.BoolListTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in org.basex.util.list.BoolListTest
+[INFO] Running org.basex.util.list.IntListTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in org.basex.util.list.IntListTest
+[INFO] Running org.basex.util.log.LogTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in org.basex.util.log.LogTest
+[INFO] Running org.basex.util.options.OptionsTest
+/tmp/Sandbox-225780/Sandbox: Updates are not written back.
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in org.basex.util.options.OptionsTest
+[INFO] Running org.basex.util.PerformanceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.077 s -- in org.basex.util.PerformanceTest
+[INFO] Running org.basex.util.RemovedTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in org.basex.util.RemovedTest
+[INFO] Running org.basex.util.StringsTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in org.basex.util.StringsTest
+[INFO] Running org.basex.util.TokenDblMapTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in org.basex.util.TokenDblMapTest
+[INFO] Running org.basex.util.TokenIntMapTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in org.basex.util.TokenIntMapTest
+[INFO] Running org.basex.util.TokenObjectMapTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in org.basex.util.TokenObjectMapTest
+[INFO] Running org.basex.util.TokenSetTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.074 s -- in org.basex.util.TokenSetTest
+[INFO] Running org.basex.util.TokenTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.081 s -- in org.basex.util.TokenTest
+[INFO] Running org.basex.util.UTF8Test
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.122 s -- in org.basex.util.UTF8Test
+[INFO] Running org.basex.util.VersionTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in org.basex.util.VersionTest
+[INFO] Running org.basex.util.WeakTokenSetTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.400 s -- in org.basex.util.WeakTokenSetTest
+[INFO] Running org.basex.util.WesternTokenizerTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in org.basex.util.WesternTokenizerTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 3895, Failures: 0, Errors: 0, Skipped: 2
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:57 min
+[INFO] Finished at: 2026-12-05T02:22:02+02:00
+[INFO] ------------------------------------------------------------------------
+rc=0

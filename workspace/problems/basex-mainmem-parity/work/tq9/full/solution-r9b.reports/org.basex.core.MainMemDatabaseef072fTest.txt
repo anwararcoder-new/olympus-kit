@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: org.basex.core.MainMemDatabaseef072fTest
+-------------------------------------------------------------------------------
+Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.288 s -- in org.basex.core.MainMemDatabaseef072fTest

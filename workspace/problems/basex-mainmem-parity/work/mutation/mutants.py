@@ -182,3 +182,26 @@ _set('B5', 'time of a main-memory file is the time it was created, not of its la
 ''', ''),
  (J+'io/random/MemFile.java', '''    time = System.currentTimeMillis();
 ''', '')])
+
+# ---- round 8 (SQ round 8): raw files of directories that are added to main-memory databases
+_set('A29', 'raw files added to a main-memory database pass a temporary instance (SQ round 8)', [
+ (J+'query/up/primitives/DBNew.java', '''    else if(!files) builder.binaries(target.meta.files());
+''', '')])
+
+# ---- round 9 (TQ round 9): resources stored more than one level below a binary
+_CP = '''      final String parent = path.substring(0, s);
+      if(!files.containsKey(parent)) continue;
+      final int n = path.indexOf('/', s + 1);
+      if(n == -1) throw new FileAlreadyExistsException(parent);
+      throw new FileSystemException(path.substring(0, n), null, "Not a directory");'''
+_NAD = '''      throw new FileSystemException(path.substring(0, n), null, "Not a directory");'''
+_set('A30', 'a file parent is always reported as the existing file in main memory (TQ round 9)', [
+ (D+'MemFiles.java', _CP, '''      final String parent = path.substring(0, s);
+      if(files.containsKey(parent)) throw new FileAlreadyExistsException(parent);''')])
+_set('A31', 'below a file parent, the parent directory is always reported (TQ round 9, sibling)', [
+ (D+'MemFiles.java', _NAD, '''      throw new FileSystemException(path.substring(0, path.lastIndexOf('/')), null,
+        "Not a directory");''')])
+_set('B6', 'below a file parent, the paths reported by Java 21 (deeper paths name a deeper directory)', [
+ (D+'MemFiles.java', _NAD, '''      final String dir = path.substring(0, path.lastIndexOf('/'));
+      throw new FileSystemException(dir.lastIndexOf('/') == s ? dir :
+        dir.substring(0, dir.lastIndexOf('/')), null, "Not a directory");''')])

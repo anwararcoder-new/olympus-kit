@@ -1,0 +1,3 @@
+-rwxr-xr-x 1 anwararcoder anwararcoder 121670 Dec  5 02:19 /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/solution.patch
+-rwxr-xr-x 1 anwararcoder anwararcoder  59767 Dec  5 02:19 /mnt/Tota/olympus-kit/workspace/problems/basex-mainmem-parity/test.patch
+intended trees: test=f2a25ff3ef3459a3b2d1c047333d2d367911682f solution=1abfed2fec39f128f764e66bdf33ddcd549e15f2 combined=f4a38f507ed7f47d742a396a470c5a6925252b3f

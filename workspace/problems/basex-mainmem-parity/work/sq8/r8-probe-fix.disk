@@ -1,0 +1,72 @@
+== S1 reported: raw file onto binary
+  CREATE DB m <a/> -> ok Database 'm' created.
+  db:put-binary('m', xs:hexBinary('4F4C44'), 'x/r.bin') -> []
+  db:add('m', '<dir>', 'x/', { 'addraw': true() }) -> []
+  db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml x/d.xml xml x/r.bin binary]
+  let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> [x/r.bin=4E4557]
+== S2 same raw dir twice
+  CREATE DB m <a/> -> ok Database 'm' created.
+  db:add('m', '<dir>', 'x/', { 'addraw': true() }) -> []
+  db:add('m', '<dir>', 'x/', { 'addraw': true() }) -> []
+  db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml x/d.xml xml x/d.xml xml x/r.bin binary]
+  let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> [x/r.bin=4E4557]
+== S3 twice in one query
+  CREATE DB m <a/> -> ok Database 'm' created.
+  db:add('m', '<dir>', 'x/', { 'addraw': true() }), db:add('m', '<dir>', 'x/', { 'addraw': true() }) -> []
+  db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml x/d.xml xml x/d.xml xml x/r.bin binary]
+  let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> [x/r.bin=4E4557]
+== S4 mixed: raw dir + binary input
+  CREATE DB m <a/> -> ok Database 'm' created.
+  db:put-binary('m', xs:hexBinary('4F4C44'), 'x/r.bin') -> []
+  db:add('m', ('<dir>', xs:hexBinary('01')), ('x/', 'y.bin'), { 'addraw': true() }) -> ERR Stopped at <dir>/, 1/7: [db:conflict] Resource 'x/r.bin' can only be stored once.
+  db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml x/d.xml xml x/r.bin binary y.bin binary]
+  let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> [x/r.bin=4F4C44 y.bin=01]
+== S5 db:put dir over docs (ReplaceDoc)
+  CREATE DB m <a/> -> ok Database 'm' created.
+  db:add('m', <old/>, 'x/old.xml'), db:put-binary('m', xs:hexBinary('4F4C44'), 'x/r.bin') -> []
+  db:put('m', '<dir>', 'x/', { 'addraw': true() }) -> []
+  db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml x/d.xml xml x/r.bin binary]
+  let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> [x/r.bin=4E4557]
+== S6 db:put dir, no docs below
+  CREATE DB m <a/> -> ok Database 'm' created.
+  db:put-binary('m', xs:hexBinary('4F4C44'), 'x/r.bin') -> []
+  db:put('m', '<dir>', 'x/', { 'addraw': true() }) -> []
+  db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml x/d.xml xml x/r.bin binary]
+  let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> [x/r.bin=4E4557]
+== S7 ADD command ADDRAW
+  CREATE DB m <a/> -> ok Database 'm' created.
+  db:put-binary('m', xs:hexBinary('4F4C44'), 'x/r.bin') -> []
+  ADD TO x/ <dir> -> ok Resource(s) added.
+  db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml x/d.xml xml x/r.bin binary]
+  let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> [x/r.bin=4E4557]
+== S8 raw onto binary dir
+  CREATE DB m <a/> -> ok Database 'm' created.
+  db:put-binary('m', xs:hexBinary('01'), 'x/r.bin/z') -> []
+  db:add('m', '<dir>', 'x/', { 'addraw': true() }) -> []
+  db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml x/d.xml xml x/r.bin binary]
+  let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> [x/r.bin=4E4557]
+== S9 raw below binary file
+  CREATE DB m <a/> -> ok Database 'm' created.
+  db:put-binary('m', xs:hexBinary('01'), 'x') -> []
+  db:add('m', '<dir>', 'x/', { 'addraw': true() }) -> ERR Stopped at <dir>/, 1/7: [FOUP0002] <dir>/x
+  db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml x binary]
+  let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> [x=01]
+== S10 parser raw onto binary
+  CREATE DB m <a/> -> ok Database 'm' created.
+  db:put-binary('m', xs:hexBinary('4F4C44'), 'x/r.bin') -> []
+  db:add('m', '<dir>', 'x/', { 'parser': 'raw' }) -> []
+  db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml x/d.xml binary x/r.bin binary]
+  let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> [x/d.xml=3C642F3E x/r.bin=4F4C44]
+== S11 single raw file onto binary
+  CREATE DB m <a/> -> ok Database 'm' created.
+  db:put-binary('m', xs:hexBinary('4F4C44'), 'x/r.bin') -> []
+  db:add('m', '<dir>/r.bin', 'x/r.bin', { 'addraw': true() }) -> ERR Stopped at <dir>/, 1/7: [FOUP0002] "<dir>/r.bin" (Line 1): Content is not allowed in prolog.
+  db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml x/r.bin binary]
+  let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> [x/r.bin=4F4C44]
+== S12 raw onto binary + value
+  CREATE DB m <a/> -> ok Database 'm' created.
+  db:put-binary('m', xs:hexBinary('4F4C44'), 'x/r.bin') -> []
+  db:put-value('m', 1, 'x/r.bin') -> []
+  db:add('m', '<dir>', 'x/', { 'addraw': true() }) -> []
+  db:list-details('m') ! string-join((string(), @type), ' ') -> [m.xml xml x/d.xml xml x/r.bin binary x/r.bin value]
+  let $m := db:get-binary('m') return sort(map:keys($m)) ! (. || '=' || string(xs:hexBinary($m(.)))) -> [x/r.bin=4E4557]

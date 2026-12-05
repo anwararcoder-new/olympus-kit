@@ -925,10 +925,10 @@ index d9eead911446df8b65527f3901dbd27f6dcd90d1..0812bbf90daaaa9232045f1b188bb264
    @Override
 diff --git a/basex-core/src/main/java/org/basex/data/MemFiles.java b/basex-core/src/main/java/org/basex/data/MemFiles.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..c3e9add3eff978a86974ee5dc7cc3436bb6af107
+index 0000000000000000000000000000000000000000..9c6ff58244ceed283113e12f6d3d121fdd15b0b0
 --- /dev/null
 +++ b/basex-core/src/main/java/org/basex/data/MemFiles.java
-@@ -0,0 +1,301 @@
+@@ -0,0 +1,305 @@
 +package org.basex.data;
 +
 +import java.io.*;
@@ -1199,15 +1199,19 @@ index 0000000000000000000000000000000000000000..c3e9add3eff978a86974ee5dc7cc3436
 +  }
 +
 +  /**
-+   * Checks that no parent of the specified path is a file.
-+   * As on disk, an exception is raised for the first parent that exists as a file.
++   * Checks that no parent of the specified path is a file. The same exceptions are raised as on
++   * disk, where the missing parent directories are created: if the parent directory is a file, it
++   * already exists; otherwise, the path one level below the file is not a directory.
 +   * @param path path
 +   * @throws IOException I/O exception
 +   */
 +  private void checkParents(final String path) throws IOException {
 +    for(int s = path.indexOf('/'); s != -1; s = path.indexOf('/', s + 1)) {
 +      final String parent = path.substring(0, s);
-+      if(files.containsKey(parent)) throw new FileAlreadyExistsException(parent);
++      if(!files.containsKey(parent)) continue;
++      final int n = path.indexOf('/', s + 1);
++      if(n == -1) throw new FileAlreadyExistsException(parent);
++      throw new FileSystemException(path.substring(0, n), null, "Not a directory");
 +    }
 +  }
 +
@@ -2856,33 +2860,37 @@ index a88b9d973129b21320a4b84f7f4d4e04e6bc1863..66e098cda1ca6b19adfde197e25afbea
            break;
          }
 diff --git a/basex-core/src/main/java/org/basex/query/up/primitives/DBNew.java b/basex-core/src/main/java/org/basex/query/up/primitives/DBNew.java
-index 2974c0e5b352256120d50cde9ac416f758eff5dd..d646247c2e36d54e810cbc2c62885ed0528ba6c3 100644
+index 2974c0e5b352256120d50cde9ac416f758eff5dd..e2b9080ef0bf2ff00f5c11499d287c112b04cad7 100644
 --- a/basex-core/src/main/java/org/basex/query/up/primitives/DBNew.java
 +++ b/basex-core/src/main/java/org/basex/query/up/primitives/DBNew.java
-@@ -120,8 +120,9 @@ public final class DBNew {
+@@ -120,9 +120,10 @@ public final class DBNew {
     * @throws IOException I/O exception
     */
    private Data build(final String name, final Data target) throws IOException {
 -    final boolean create = target == null;
 -    // binary and value resources, and raw files of new databases, require an on-disk instance
+-    boolean disk = false;
 +    final boolean create = target == null, mem = !create && target.inMemory();
-+    // binary and value resources, and raw files of new databases, require an on-disk instance,
-+    // unless they are added to a main-memory database
-     boolean disk = false;
++    // binary and value resources, and raw files of new databases, are written to the files of the
++    // temporary instance, which is created on disk unless the target is a main-memory database
++    boolean files = false;
      final List<Parser> parsers = new ArrayList<>();
      final int is = inputs.size();
-@@ -131,8 +132,8 @@ public final class DBNew {
+     for(int i = 0; i < is; i++) {
+@@ -131,7 +132,7 @@ public final class DBNew {
        final boolean xml = input.type == ResourceType.XML;
        if(xml) parsers.add(input.node != null ? new NodeParser(input, mopts) :
          new DirParser(input.io, mopts).target(input.path));
 -      disk |= !xml || create && (mopts.get(MainOptions.PARSER) == MainParser.RAW ||
--          mopts.get(MainOptions.ADDRAW) == Boolean.TRUE);
-+      disk |= !mem && (!xml || create && (mopts.get(MainOptions.PARSER) == MainParser.RAW ||
-+          mopts.get(MainOptions.ADDRAW) == Boolean.TRUE));
++      files |= !xml || create && (mopts.get(MainOptions.PARSER) == MainParser.RAW ||
+           mopts.get(MainOptions.ADDRAW) == Boolean.TRUE);
      }
  
-     final MainOptions mopts = options.getFirst();
-@@ -142,9 +143,9 @@ public final class DBNew {
+@@ -139,12 +140,16 @@ public final class DBNew {
+     final Parser parser = parsers.isEmpty() ? Parser.emptyParser(mopts) :
+       parsers.size() == 1 ? parsers.getFirst() : new MultiParser(parsers);
+     final StaticOptions sopts = qc.context.soptions;
++    final boolean disk = files && !mem;
      final String dbName = disk ? sopts.createTempDb(name) : name;
      // main memory mode: never write to disk
      final Builder builder = disk ? new DiskBuilder(dbName, parser, sopts, mopts) :
@@ -2890,11 +2898,14 @@ index 2974c0e5b352256120d50cde9ac416f758eff5dd..d646247c2e36d54e810cbc2c62885ed0
 +      mopts.get(MainOptions.MAINMEM) || mem ? new MemBuilder(name, parser) :
        new SpillBuilder(name, parser, sopts);
 -    if(create || !target.inMemory()) builder.binariesDir(sopts.dbPath(dbName));
++    // raw files are written to the files of the temporary instance or, if it has none, directly
++    // to the target database
 +    if(!mem) builder.binaries(DataFiles.get(sopts.dbPath(dbName)));
++    else if(!files) builder.binaries(target.meta.files());
      try {
        return qc.pushJob(builder).build();
      } finally {
-@@ -172,18 +173,21 @@ public final class DBNew {
+@@ -172,18 +177,21 @@ public final class DBNew {
     */
    private void writeFileResource(final Data d, final NewInput input)
        throws IOException, QueryException {
@@ -2926,7 +2937,7 @@ index 2974c0e5b352256120d50cde9ac416f758eff5dd..d646247c2e36d54e810cbc2c62885ed0
    }
  
    /**
-@@ -201,19 +205,19 @@ public final class DBNew {
+@@ -201,19 +209,19 @@ public final class DBNew {
      // insert documents
      target.insert(target.nodes(), -1, new DataClip(source));
      // move file resources

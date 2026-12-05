@@ -23,10 +23,10 @@ index 5a2bd96405263f75796f9a82e2809fb30cdef382..f90a973090c2ac4e5f3264c067de2dec
    @Test public final void alterBackup() {
 diff --git a/basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java b/basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..117e4c9496ae9444bb19c87aa9b7bc29e94a1a48
+index 0000000000000000000000000000000000000000..6ba1782a999b1757161843736fb80bfea031e943
 --- /dev/null
 +++ b/basex-core/src/test/java/org/basex/core/MainMemDatabaseef072fTest.java
-@@ -0,0 +1,1155 @@
+@@ -0,0 +1,1175 @@
 +package org.basex.core;
 +
 +import static java.nio.file.StandardWatchEventKinds.*;
@@ -504,6 +504,24 @@ index 0000000000000000000000000000000000000000..117e4c9496ae9444bb19c87aa9b7bc29
 +      r.out(new BinaryGet("sub/d.bin"));
 +      r.query("db:get('" + NAME + "') ! string()");
 +    });
++    // raw files of directories that are added at the paths of existing resources or below a binary
++    compare(r -> {
++      r.cmd(new CreateDB(NAME, "<root/>"));
++      r.query("db:put-binary('" + NAME + "', xs:hexBinary('01'), 'x/c.txt'), " +
++        "db:put-binary('" + NAME + "', xs:hexBinary('02'), 'x/sub/d.bin/e'), " +
++        "db:put-binary('" + NAME + "', xs:hexBinary('03'), 'y'), " +
++        "db:add('" + NAME + "', <old/>, 'z/old.xml')");
++      for(final String target : new String[] { "x/", "x/", "y/" }) {
++        r.query("db:add('" + NAME + "', '" + path("dir") + "', '" + target + "', " +
++          "{ 'addraw': true() })");
++        r.resources();
++      }
++      r.cmd(new Set(MainOptions.ADDRAW, true));
++      r.cmd(new Add("y/", path("dir")));
++      r.cmd(new Add("y/z/", path("dir/sub")));
++      r.query("db:put('" + NAME + "', '" + path("dir") + "', 'z/', { 'addraw': true() })");
++      r.resources();
++    });
 +    completed();
 +  }
 +
@@ -684,7 +702,9 @@ index 0000000000000000000000000000000000000000..117e4c9496ae9444bb19c87aa9b7bc29
 +      r.query("db:rename('" + NAME + "', 'dir', 'b')");
 +      r.query("db:rename('" + NAME + "', 'b', 'dir')");
 +      r.cmd(new BinaryPut("dir", path("a.bin")));
-+      r.cmd(new BinaryPut("b/c", path("a.bin")));
++      for(final String target : new String[] { "b/c", "b/c/d", "b/c/d/e" }) {
++        r.cmd(new BinaryPut(target, path("a.bin")));
++      }
 +      r.cmd(new Rename("dir", "dir/sub"));
 +      r.cmd(new Rename("vdir", "vdir/sub"));
 +      r.resources();
